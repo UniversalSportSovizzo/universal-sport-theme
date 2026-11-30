@@ -2,7 +2,7 @@
 
 <main id="contenuto-principale" class="home">
     <section class="champion-hero-image">
-        <?php if ( get_locale() === 'en_GB' || get_locale() === 'en_US' ) : ?>
+        <?php if ( function_exists( 'uss_is_english' ) && uss_is_english() ) : ?>
             <img src="/wp-content/uploads/2026/11/uss_foto_home-scaled.png" alt="The Universal Sport Sovizzo team celebrates, raising the cup with medals around their necks" class="hero-team-photo" onerror="this.classList.add('hide-on-error');">
         <?php else : ?>
             <img src="/wp-content/uploads/2026/11/uss_foto_home-scaled.png" alt="La squadra Universal Sport Sovizzo esulta alzando la coppa con le medaglie al collo" class="hero-team-photo" onerror="this.classList.add('hide-on-error');">
@@ -31,8 +31,8 @@
         </div>
     </section>
     <?php 
-    // Controlla se ci sono eventi futuri programmati
-    $future_events = function_exists( 'tribe_get_events' ) ? tribe_get_events( [ 'posts_per_page' => 1, 'start_date' => 'now' ] ) : array();
+    // Controlla se ci sono eventi futuri programmati (riutilizzato in cache da [eventi_home_split])
+    $future_events = function_exists( 'uss_get_upcoming_events' ) ? uss_get_upcoming_events( 2 ) : array();
     if ( ! empty( $future_events ) ) : 
     ?>
     <section class="upcoming-events container" aria-labelledby="titolo-eventi">

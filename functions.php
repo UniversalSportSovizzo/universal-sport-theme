@@ -29,10 +29,24 @@ add_action( 'after_setup_theme', 'universal_sport_setup' );
 
 // Questa funzione dice a WordPress quali file CSS e JS caricare
 function universal_sport_scripts() {
+    // Font esterni e icone via wp_enqueue_style (pipeline standard WP)
+    wp_enqueue_style(
+        'universal-sport-fontawesome',
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+        array(),
+        '6.4.0'
+    );
+    wp_enqueue_style(
+        'universal-sport-fonts',
+        'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap',
+        array(),
+        null
+    );
+
     wp_enqueue_style(
         'universal-sport-style',
         get_stylesheet_uri(),
-        array(),
+        array( 'universal-sport-fontawesome', 'universal-sport-fonts' ),
         filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
@@ -42,6 +56,23 @@ function universal_sport_scripts() {
         array( 'jquery' ),
         filemtime( get_template_directory() . '/assets/js/custom-slider.js' ),
         true
+    );
+
+    // Registra lo script AJAX del mini-calendario (caricato on-demand dallo shortcode [eventi_home_split])
+    wp_register_script(
+        'universal-sport-mini-calendar',
+        get_template_directory_uri() . '/assets/js/mini-calendar.js',
+        array( 'jquery' ),
+        filemtime( get_template_directory() . '/assets/js/mini-calendar.js' ),
+        true
+    );
+    wp_localize_script(
+        'universal-sport-mini-calendar',
+        'ussMiniCalendar',
+        array(
+            'ajaxUrl' => esc_url( admin_url( 'admin-ajax.php' ) ),
+            'nonce'   => wp_create_nonce( 'uss_calendar_nonce' ),
+        )
     );
 
     // Carica il CSS per la stampa (solo quando l'utente stampa)
@@ -76,10 +107,14 @@ function uss_get_league_id_by_slug($slug) {
 // 2. FUNZIONE CHIAVE: Trova l'ID della Tabella o Lista associata a un Campionato
 function uss_get_sp_post_by_league($post_type, $league_id) {
     $args = array(
-        'post_type'      => $post_type,
-        'posts_per_page' => 1,
-        'post_status'    => 'publish',
-        'tax_query'      => array(
+        'post_type'              => $post_type,
+        'posts_per_page'         => 1,
+        'post_status'            => 'publish',
+        'fields'                 => 'ids',
+        'no_found_rows'          => true,
+        'update_post_meta_cache' => false,
+        'update_post_term_cache' => false,
+        'tax_query'              => array(
             array(
                 'taxonomy' => 'sp_league',
                 'field'    => 'term_id',
@@ -88,11 +123,71 @@ function uss_get_sp_post_by_league($post_type, $league_id) {
         )
     );
     $query = new WP_Query($args);
-    if ($query->have_posts()) {
-        return $query->posts[0]->ID; // Ritorna l'ID esatto della tabella trovata!
+    if (!empty($query->posts)) {
+        return (int) $query->posts[0]; // Ritorna l'ID esatto della tabella trovata!
     }
     return false;
 }
+
+// 3. Helper condiviso (con cache in-request) per evitare doppie query eventi in Homepage
+function uss_get_upcoming_events( $limit = 2 ) {
+    static $cache = array();
+    $limit = max( 1, intval( $limit ) );
+    if ( isset( $cache[ $limit ] ) ) {
+        return $cache[ $limit ];
+    }
+
+    if ( ! post_type_exists( 'tribe_events' ) ) {
+        $cache[ $limit ] = array();
+        return $cache[ $limit ];
+    }
+
+    $query = new WP_Query( array(
+        'post_type'              => 'tribe_events',
+        'posts_per_page'         => $limit,
+        'post_status'            => 'publish',
+        'no_found_rows'          => true,
+        'update_post_term_cache' => false,
+        'meta_key'               => '_EventStartDate',
+        'orderby'                => 'meta_value',
+        'order'                  => 'ASC',
+        'meta_query'             => array(
+            array(
+                'key'     => '_EventStartDate',
+                'value'   => current_time( 'mysql' ),
+                'compare' => '>=',
+                'type'    => 'DATETIME',
+            ),
+        ),
+    ) );
+
+    $cache[ $limit ] = $query->posts;
+    return $cache[ $limit ];
+}
+
+// 4. Invalidazione automatica cache transient (Marcatori & Sponsor)
+function uss_bump_scorers_cache( $post_id = 0 ) {
+    if ( $post_id && get_post_type( $post_id ) !== 'sp_event' ) {
+        return;
+    }
+    update_option( 'uss_scorers_cache_ver', time(), true );
+}
+add_action( 'save_post_sp_event', 'uss_bump_scorers_cache' );
+add_action( 'trashed_post', 'uss_bump_scorers_cache' );
+add_action( 'deleted_post', 'uss_bump_scorers_cache' );
+
+function uss_bump_sponsors_cache( $post_id = 0 ) {
+    if ( $post_id && current_filter() !== 'edited_livello_sponsor' && current_filter() !== 'created_livello_sponsor' && current_filter() !== 'delete_livello_sponsor' && get_post_type( $post_id ) !== 'sponsor' ) {
+        return;
+    }
+    update_option( 'uss_sponsors_cache_ver', time(), true );
+}
+add_action( 'save_post_sponsor', 'uss_bump_sponsors_cache' );
+add_action( 'trashed_post', 'uss_bump_sponsors_cache' );
+add_action( 'deleted_post', 'uss_bump_sponsors_cache' );
+add_action( 'edited_livello_sponsor', 'uss_bump_sponsors_cache' );
+add_action( 'created_livello_sponsor', 'uss_bump_sponsors_cache' );
+add_action( 'delete_livello_sponsor', 'uss_bump_sponsors_cache' );
 
 /* ==========================================
    RINOMINA "EVENTI" DI SPORTSPRESS IN "PARTITE"
@@ -147,6 +242,10 @@ function uss_rinomina_stadi_sportspress( $args, $taxonomy ) {
    SOSTITUZIONE DINAMICA E OTTIMIZZAZIONE INTERFACCIA
    ========================================== */
 function uss_enhance_sportspress_ui() {
+    // Eseguito solo sulla singola partita (tutti gli altri template emettono già <h2> nativamente)
+    if ( ! is_singular( 'sp_event' ) ) {
+        return;
+    }
     ?>
     <script>
     jQuery(document).ready(function($) {
@@ -743,9 +842,12 @@ function uss_generate_mini_calendar($month, $year) {
 
     // Query Eventi
     $cal_args = array(
-        'post_type'      => 'tribe_events',
-        'posts_per_page' => -1,
-        'post_status'    => 'publish',
+        'post_type'              => 'tribe_events',
+        'posts_per_page'         => -1,
+        'post_status'            => 'publish',
+        'fields'                 => 'ids',
+        'no_found_rows'          => true,
+        'update_post_term_cache' => false,
         'meta_query' => array(
             array(
                 'key'     => '_EventStartDate',
@@ -758,17 +860,18 @@ function uss_generate_mini_calendar($month, $year) {
     $cal_query = new WP_Query($cal_args);
     $event_days = array();
     
-    if ($cal_query->have_posts()) {
-        while ($cal_query->have_posts()) {
-            $cal_query->the_post();
-            $event_date = get_post_meta(get_the_ID(), '_EventStartDate', true);
+    if (!empty($cal_query->posts)) {
+        foreach ($cal_query->posts as $event_post_id) {
+            $event_date = get_post_meta($event_post_id, '_EventStartDate', true);
+            if (!$event_date) {
+                continue;
+            }
             $day_of_event = intval(date('d', strtotime($event_date)));
-            if(!isset($event_days[$day_of_event])) {
+            if (!isset($event_days[$day_of_event])) {
                 // Invece del singolo evento, creiamo il link alla pagina "Giorno" di The Events Calendar
                 $event_days[$day_of_event] = home_url( '/eventi/' . date('Y-m-d', strtotime($event_date)) . '/' );
             }
         }
-        wp_reset_postdata();
     }
 
     ob_start();
@@ -849,39 +952,13 @@ function uss_ajax_load_calendar() {
 }
 
 /* ==========================================================================
-   TASTO TORNA SU (BACK TO TOP)
+   TASTO TORNA SU (BACK TO TOP) - Logica JS spostata in assets/js/custom-slider.js
    ========================================================================== */
 function uss_add_back_to_top_button() {
     ?>
     <button id="uss-back-to-top" class="back-to-top-btn" aria-label="Torna all'inizio della pagina">
-        <i class="fas fa-chevron-up"></i>
+        <i class="fas fa-chevron-up" aria-hidden="true"></i>
     </button>
-
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const backToTopBtn = document.getElementById('uss-back-to-top');
-        
-        if (backToTopBtn) {
-            // Mostra/Nascondi il tasto allo scroll
-            window.addEventListener('scroll', function() {
-                if (window.scrollY > 300) {
-                    backToTopBtn.classList.add('show');
-                } else {
-                    backToTopBtn.classList.remove('show');
-                }
-            });
-
-            // Torna su in modo fluido al click
-            backToTopBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-            });
-        }
-    });
-    </script>
     <?php
 }
 // Agganciamo la funzione al footer di WordPress
@@ -915,23 +992,30 @@ add_filter( 'rank_math/opengraph/facebook/image', function( $attachment_url ) {
 });
 
 /* ==========================================================================
-   DISATTIVA CSS E JS DI SPORTSPRESS NEL FRONTEND
+   DISATTIVA CSS E JS NON NECESSARI NEL FRONTEND (SPORTSPRESS + CF7)
    ========================================================================== */
 add_action( 'wp_enqueue_scripts', 'uss_clean_sportspress_assets', 999 );
 function uss_clean_sportspress_assets() {
     // Eseguiamo la pulizia SOLO sul sito pubblico, non nel pannello wp-admin
     if ( ! is_admin() ) {
         
-        // Deregistra i fogli di stile (CSS)
+        // Deregistra i fogli di stile (CSS) di SportsPress
         wp_dequeue_style( 'sportspress-general' );
         wp_dequeue_style( 'sportspress-style' );
         wp_dequeue_style( 'sportspress-style-ltr' );
         wp_dequeue_style( 'sportspress-icons' );
         wp_dequeue_style( 'sportspress-roboto' );
         
-        // Deregistra gli script (JS)
+        // Deregistra gli script (JS) di SportsPress
         wp_dequeue_script( 'sportspress' );
         wp_dequeue_script( 'jquery-datatables' );
+
+        // Carica Contact Form 7 solo nella pagina Contatti
+        if ( ! is_page( 'contatti' ) ) {
+            wp_dequeue_style( 'contact-form-7' );
+            wp_dequeue_script( 'contact-form-7' );
+            wp_dequeue_script( 'swv' );
+        }
         
         // NOTA: Non stiamo disattivando 'leaflet_stylesheet' e 'leaflet_js'.
         // Questi sono i file della mappa (OpenStreetMaps) che ci servono ancora 

@@ -169,4 +169,24 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    // === TASTO TORNA SU (BACK TO TOP) ===
+    const backToTopBtn = document.getElementById('uss-back-to-top');
+    if (backToTopBtn) {
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        }, { passive: true });
+
+        backToTopBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+
 });

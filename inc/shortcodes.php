@@ -19,11 +19,21 @@ function universal_sport_sponsors_shortcode($atts) {
         'dimensione' => 'medium'
     ), $atts );
 
+    $is_en      = function_exists( 'uss_is_english' ) && uss_is_english();
+    $cache_ver  = get_option( 'uss_sponsors_cache_ver', 1 );
+    $cache_key  = 'uss_spn_' . md5( $a['livello'] . '|' . $a['dimensione'] . '|' . ( $is_en ? 'en' : 'it' ) . '|' . $cache_ver );
+    $cached     = get_transient( $cache_key );
+    if ( false !== $cached ) {
+        return $cached;
+    }
+
     $args = array(
-        'post_type'      => 'sponsor',
-        'posts_per_page' => -1, 
-        'orderby'        => 'title',
-        'order'          => 'ASC'
+        'post_type'              => 'sponsor',
+        'posts_per_page'         => -1,
+        'orderby'                => 'title',
+        'order'                  => 'ASC',
+        'no_found_rows'          => true,
+        'update_post_term_cache' => false,
     );
 
     if ( !empty($a['livello']) ) {
@@ -73,6 +83,7 @@ function universal_sport_sponsors_shortcode($atts) {
     }
     
     $output .= '</div>';
+    set_transient( $cache_key, $output, 12 * HOUR_IN_SECONDS );
     return $output;
 }
 add_shortcode( 'lista_sponsor', 'universal_sport_sponsors_shortcode' );
@@ -278,8 +289,10 @@ function universal_sport_mancity_style($atts) {
     );
 
     // PRENDIAMO TUTTE LE PARTITE (Senza limite, lo applichiamo dopo)
-    $args['posts_per_page'] = -1;
-    $args['post_status'] = array('publish', 'future');
+    $args['posts_per_page']         = -1;
+    $args['post_status']            = array('publish', 'future');
+    $args['no_found_rows']          = true;
+    $args['update_post_term_cache'] = false;
     if($a['status'] == 'past') {
         $args['order'] = 'DESC'; // Dal più recente al più vecchio
     } else {
@@ -452,7 +465,12 @@ function uss_dynamic_standings_shortcode($atts) {
         if (!empty($value)) $attr_string .= $key . '="' . esc_attr($value) . '" ';
     }
     
-    $legenda = '<p class="sp-table-legend"><strong>Legenda:</strong> POS = Posizione in classifica | PG = Partite Giocate | V = Vittorie | N = Pareggi | P = Sconfitte | GF = Gol Fatti | GS = Gol Subiti | DR = Differenza Reti | PT = Punti</p>';
+    $is_en = function_exists( 'uss_is_english' ) && uss_is_english();
+    if ( $is_en ) {
+        $legenda = '<p class="sp-table-legend"><strong>Legend:</strong> POS = Position | GP = Games Played | W = Wins | D = Draws | L = Losses | GF = Goals For | GA = Goals Against | GD = Goal Difference | PTS = Points</p>';
+    } else {
+        $legenda = '<p class="sp-table-legend"><strong>Legenda:</strong> POS = Posizione in classifica | PG = Partite Giocate | V = Vittorie | N = Pareggi | P = Sconfitte | GF = Gol Fatti | GS = Gol Subiti | DR = Differenza Reti | PT = Punti</p>';
+    }
     
     return do_shortcode('[team_standings ' . $attr_string . ']') . $legenda;
 }
@@ -470,20 +488,46 @@ function uss_dynamic_players_shortcode($atts) {
         'limit'        => 100
     ), $atts);
 
-    $active_comp = isset($_GET['comp']) ? sanitize_text_field($_GET['comp']) : $a['default_comp'];
+    $active_comp = isset($_GET['comp']) ? sanitize_text_field(wp_unslash($_GET['comp'])) : $a['default_comp'];
     if (empty($active_comp)) {
         $active_comp = $a['default_comp'];
     }
 
     $team_id = intval($a['team']);
-    $caption_title = 'Classifica Marcatori di sempre';
+    $limit   = intval($a['limit']);
+    $is_en   = function_exists('uss_is_english') && uss_is_english();
+
+    $cache_ver = get_option('uss_scorers_cache_ver', 1);
+    $cache_key = 'uss_scr_' . md5($active_comp . '|' . $team_id . '|' . $limit . '|' . ($is_en ? 'en' : 'it') . '|' . $cache_ver);
+    $cached    = get_transient($cache_key);
+    if (false !== $cached) {
+        return $cached;
+    }
+
+    $caption_title = $is_en ? 'All-Time Top Scorers' : 'Classifica Marcatori di sempre';
+    $no_scorers_msg = $is_en
+        ? '<div class="mancity-fixtures"><p class="text-center no-matches">No goalscorers available for this competition yet.</p></div>'
+        : '<div class="mancity-fixtures"><p class="text-center no-matches">Non ci sono ancora marcatori per questa competizione.</p></div>';
 
     // 1. Imposta la query per prendere le partite
     $args = array(
-        'post_type'      => 'sp_event',
-        'posts_per_page' => -1,
-        'post_status'    => array('publish', 'future'),
+        'post_type'              => 'sp_event',
+        'posts_per_page'         => -1,
+        'post_status'            => array('publish', 'future'),
+        'fields'                 => 'ids',
+        'no_found_rows'          => true,
+        'update_post_term_cache' => false,
     );
+
+    if ($team_id > 0) {
+        $args['meta_query'] = array(
+            array(
+                'key'     => 'sp_team',
+                'value'   => $team_id,
+                'compare' => '=',
+            ),
+        );
+    }
 
     // Se è selezionata una competizione specifica, filtra per quella lega (inclusi i gironi figli)
     if ($active_comp !== 'tutte') {
@@ -492,10 +536,10 @@ function uss_dynamic_players_shortcode($atts) {
             : get_term_by('slug', $active_comp, 'sp_league');
 
         if (!$term || is_wp_error($term)) {
-            return '<div class="mancity-fixtures"><p class="text-center no-matches">Non ci sono ancora marcatori per questa competizione.</p></div>';
+            return $no_scorers_msg;
         }
 
-        $caption_title = 'Classifica Marcatori ' . $term->name;
+        $caption_title = ($is_en ? 'Top Scorers ' : 'Classifica Marcatori ') . $term->name;
 
         $args['tax_query'] = array(
             array(
@@ -507,13 +551,11 @@ function uss_dynamic_players_shortcode($atts) {
         );
     }
 
-    $events = get_posts($args);
+    $event_ids = get_posts($args);
     $players_stats = array();
 
     // 2. Scansiona ogni partita e somma Gol e Presenze
-    foreach ($events as $event) {
-        $event_id = $event->ID;
-
+    foreach ($event_ids as $event_id) {
         // Verifica che la partita sia stata effettivamente giocata (abbia un risultato numerico)
         $results = get_post_meta($event_id, 'sp_results', true);
         $teams   = get_post_meta($event_id, 'sp_team', false);
@@ -579,7 +621,8 @@ function uss_dynamic_players_shortcode($atts) {
     });
 
     if (empty($scorers)) {
-        return '<div class="mancity-fixtures"><p class="text-center no-matches">Non ci sono ancora marcatori per questa competizione.</p></div>';
+        set_transient($cache_key, $no_scorers_msg, 12 * HOUR_IN_SECONDS);
+        return $no_scorers_msg;
     }
 
     // 4. Arricchisci con Nome e Ruolo e ordina la classifica
@@ -600,22 +643,31 @@ function uss_dynamic_players_shortcode($atts) {
         return strcasecmp($a['name'], $b['name']); // Ordine alfabetico
     });
 
-    if (intval($a['limit']) > 0) {
-        $scorers = array_slice($scorers, 0, intval($a['limit']));
+    if ($limit > 0) {
+        $scorers = array_slice($scorers, 0, $limit);
     }
 
-    // 5. Costruisci l'HTML identico al markup originale della vecchia pagina (5 colonne)
+    // 5. Costruisci l'HTML identico al markup originale (5 colonne, con <h2> nativo e supporto IT/EN)
+    $th_pos_aria   = $is_en ? 'Rank' : 'Posizione in classifica';
+    $th_name_aria  = $is_en ? 'Player name' : 'Nome del giocatore';
+    $th_name_lbl   = $is_en ? 'Player' : 'Giocatore';
+    $th_role_aria  = $is_en ? 'Player role' : 'Ruolo del giocatore';
+    $th_goals_aria = $is_en ? 'Goals scored' : 'Gol segnati';
+    $th_goals_lbl  = $is_en ? 'Goals' : 'Gol';
+    $th_pg_aria    = $is_en ? 'Matches played' : 'Numero di partite giocate';
+    $th_pg_lbl     = $is_en ? 'GP' : 'PG';
+
     $output  = '<div class="sportspress">';
-    $output .= '<h4 class="sp-table-caption">' . esc_html($caption_title) . '</h4>';
+    $output .= '<h2 class="sp-table-caption">' . esc_html($caption_title) . '</h2>';
     $output .= '<div class="sp-template sp-template-player-list">';
     $output .= '<div class="sp-table-wrapper">';
     $output .= '<table class="sp-player-list sp-data-table sp-sortable-table sp-scrollable-table" data-sp-rows="10">';
     $output .= '<thead><tr>';
-    $output .= '<th class="data-rank" aria-label="Posizione in classifica">Pos</th>';
-    $output .= '<th class="data-name" aria-label="Nome del giocatore">Giocatore</th>';
-    $output .= '<th class="data-position" aria-label="Ruolo del giocatore"><span class="sr-only">Ruolo del giocatore</span></th>';
-    $output .= '<th class="data-goals" aria-label="Gol segnati">Gol</th>';
-    $output .= '<th class="data-appearances" aria-label="Numero di partite giocate">PG</th>';
+    $output .= '<th class="data-rank" aria-label="' . esc_attr($th_pos_aria) . '">Pos</th>';
+    $output .= '<th class="data-name" aria-label="' . esc_attr($th_name_aria) . '">' . esc_html($th_name_lbl) . '</th>';
+    $output .= '<th class="data-position" aria-label="' . esc_attr($th_role_aria) . '"><span class="sr-only">' . esc_html($th_role_aria) . '</span></th>';
+    $output .= '<th class="data-goals" aria-label="' . esc_attr($th_goals_aria) . '">' . esc_html($th_goals_lbl) . '</th>';
+    $output .= '<th class="data-appearances" aria-label="' . esc_attr($th_pg_aria) . '">' . esc_html($th_pg_lbl) . '</th>';
     $output .= '</tr></thead>';
     $output .= '<tbody>';
 
@@ -634,16 +686,21 @@ function uss_dynamic_players_shortcode($atts) {
 
         $output .= '<tr class="' . $row_class . '">';
         $output .= '<td class="data-rank' . $rank_class . '" data-label="Pos">' . $display_rank . '</td>';
-        $output .= '<td class="data-name" data-label="Giocatore"><span class="sp-no-link-name">' . esc_html($scorer['name']) . '</span></td>';
-        $output .= '<td class="data-position" data-label="Posizione">' . esc_html($scorer['role']) . '</td>';
-        $output .= '<td class="data-goals" data-label="Goals">' . $scorer['goals'] . '</td>';
-        $output .= '<td class="data-appearances" data-label="Appearances">' . $scorer['appearances'] . '</td>';
+        $output .= '<td class="data-name" data-label="' . esc_attr($th_name_lbl) . '"><span class="sp-no-link-name">' . esc_html($scorer['name']) . '</span></td>';
+        $output .= '<td class="data-position" data-label="' . esc_attr($is_en ? 'Role' : 'Posizione') . '">' . esc_html($scorer['role']) . '</td>';
+        $output .= '<td class="data-goals" data-label="Goals">' . intval($scorer['goals']) . '</td>';
+        $output .= '<td class="data-appearances" data-label="Appearances">' . intval($scorer['appearances']) . '</td>';
         $output .= '</tr>';
     }
 
     $output .= '</tbody></table></div></div></div>';
-    $output .= '<p class="wp-block-paragraph"><strong>Legenda:</strong> POS = Posizione in classifica | PG = Partite Giocate</p>';
+    if ($is_en) {
+        $output .= '<p class="wp-block-paragraph"><strong>Legend:</strong> POS = Position | GP = Games Played</p>';
+    } else {
+        $output .= '<p class="wp-block-paragraph"><strong>Legenda:</strong> POS = Posizione in classifica | PG = Partite Giocate</p>';
+    }
 
+    set_transient($cache_key, $output, 12 * HOUR_IN_SECONDS);
     return $output;
 }
 add_shortcode('marcatori_dinamici', 'uss_dynamic_players_shortcode');
@@ -795,6 +852,9 @@ function shortcode_eventi_split_layout_custom($atts) {
         'limite' => 2
     ), $atts);
 
+    // Carica lo script AJAX del mini-calendario solo quando questo shortcode è effettivamente usato
+    wp_enqueue_script( 'universal-sport-mini-calendar' );
+
     ob_start();
     ?>
     <div class="eventi-split-container">
@@ -802,37 +862,22 @@ function shortcode_eventi_split_layout_custom($atts) {
         <!-- COLONNA SINISTRA: Lista Eventi -->
         <div class="eventi-lista-compatta">
             <?php
-            $events_args = array(
-                'post_type'      => 'tribe_events',
-                'posts_per_page' => intval($a['limite']),
-                'post_status'    => 'publish',
-                'meta_key'       => '_EventStartDate',
-                'orderby'        => 'meta_value',
-                'order'          => 'ASC',
-                'meta_query' => array(
-                    array(
-                        'key'     => '_EventStartDate',
-                        'value'   => current_time( 'mysql' ),
-                        'compare' => '>=',
-                        'type'    => 'DATETIME'
-                    )
-                )
-            );
-            $events_query = new WP_Query($events_args);
+            $upcoming_events = function_exists( 'uss_get_upcoming_events' ) ? uss_get_upcoming_events( intval( $a['limite'] ) ) : array();
 
-            if ($events_query->have_posts()) {
-                while ($events_query->have_posts()) {
-                    $events_query->the_post();
-                    $event_id = get_the_ID();
+            if ( ! empty( $upcoming_events ) ) {
+                global $post;
+                foreach ( $upcoming_events as $post ) {
+                    setup_postdata( $post );
+                    $event_id = $post->ID;
                     
                     $start_date = get_post_meta($event_id, '_EventStartDate', true);
                     $formatted_date = strtoupper(date_i18n('d M Y', strtotime($start_date)));
                     $formatted_time = date_i18n('H:i', strtotime($start_date));
-                    $testo_pulito = wp_strip_all_tags(get_the_excerpt());
+                    $testo_pulito = wp_strip_all_tags(get_the_excerpt($event_id));
                     $excerpt = mb_strimwidth($testo_pulito, 0, 70, '...');
                     
-                    $link = get_permalink();
-                    $title = get_the_title();
+                    $link = get_permalink($event_id);
+                    $title = get_the_title($event_id);
                     $image_url = get_the_post_thumbnail_url($event_id, 'medium'); 
 
                     echo '<article class="evento-compatto-card">';
@@ -863,47 +908,12 @@ function shortcode_eventi_split_layout_custom($atts) {
 
         <!-- COLONNA DESTRA: Calendario AJAX -->
         <div class="eventi-calendario-widget">
-            <div id="uss-calendar-ajax-wrap">
+            <div id="uss-calendar-ajax-wrap" class="uss-calendar-ajax-wrap">
                 <?php 
                 // Al primo caricamento della pagina, stampa il mese corrente
-                echo uss_generate_mini_calendar(date('m'), date('Y')); 
+                echo uss_generate_mini_calendar( wp_date('n'), wp_date('Y') ); 
                 ?>
             </div>
-            
-            <!-- SCRIPT AJAX PER IL CAMBIO MESE (Transizione Morbida) -->
-            <script>
-            jQuery(document).ready(function($) {
-                $(document).on('click', '.ajax-cal-btn', function(e) {
-                    e.preventDefault();
-                    var btn = $(this);
-                    var targetMonth = btn.data('m');
-                    var targetYear = btn.data('y');
-                    var wrap = $('#uss-calendar-ajax-wrap');
-
-                    // Abbassa leggermente l'opacità durante il caricamento per feedback visivo
-                    wrap.css({'opacity': '0.5', 'pointer-events': 'none', 'transition': 'opacity 0.2s'});
-
-                    $.ajax({
-                        url: '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>',
-                        type: 'POST',
-                        data: {
-                            action: 'uss_load_calendar',
-                            nonce: '<?php echo esc_js( wp_create_nonce( 'uss_calendar_nonce' ) ); ?>',
-                            month: targetMonth,
-                            year: targetYear
-                        },
-                        success: function(response) {
-                            wrap.html(response);
-                            wrap.css({'opacity': '1', 'pointer-events': 'auto'});
-                        },
-                        error: function() {
-                            // In caso di errore ripristina la visibilità
-                            wrap.css({'opacity': '1', 'pointer-events': 'auto'});
-                        }
-                    });
-                });
-            });
-            </script>
         </div>
 
     </div>

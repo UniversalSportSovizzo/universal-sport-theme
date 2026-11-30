@@ -3,14 +3,13 @@
 <head>
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     
     <?php wp_head(); ?>
 </head>
-<body>
+<body <?php body_class(); ?>>
+    <?php wp_body_open(); ?>
     
     <a href="#contenuto-principale" class="skip-link">Salta al contenuto principale</a>
 
@@ -19,7 +18,7 @@
             <div class="logo-area">
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Torna alla Home Page">
                     
-                    <?php if ( get_locale() === 'en_GB' || get_locale() === 'en_US' || ( isset( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], '/en/' ) !== false ) ) : ?>
+                    <?php if ( function_exists( 'uss_is_english' ) && uss_is_english() ) : ?>
                         <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="Universal Sport Sovizzo - Back to Home page" class="main-logo" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">
                     <?php else : ?>
                         <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="Universal Sport Sovizzo - Torna alla Home page" class="main-logo" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">

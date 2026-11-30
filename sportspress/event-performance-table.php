@@ -49,7 +49,7 @@ $i = 0;
 																?>
 ">
 	<?php if ( $caption ) : ?>
-		<h4 class="sp-table-caption"><?php echo wp_kses_post( $caption ); ?></h4>
+		<h2 class="sp-table-caption"><?php echo wp_kses_post( $caption ); ?></h2>
 	<?php endif; ?>
 	<div class="sp-table-wrapper">
 		<table class="sp-event-performance sp-data-table

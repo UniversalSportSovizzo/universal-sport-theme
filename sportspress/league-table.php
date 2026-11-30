@@ -68,7 +68,7 @@ $identifier = uniqid( 'table_' );
 $output = '';
 
 if ( $title ) {
-	$output .= '<h4 class="sp-table-caption">' . $title . '</h4>';
+	$output .= '<h2 class="sp-table-caption">' . $title . '</h2>';
 }
 
 $output .= '<div class="sp-table-wrapper">';
