@@ -95,22 +95,20 @@ function sport_nav_shortcode() {
     );
 
     $default_comp = uss_get_default_comp();
-    $active_comp = isset($_GET['comp']) ? sanitize_text_field($_GET['comp']) : '';
+    $active_comp  = isset( $_GET['comp'] ) ? sanitize_text_field( wp_unslash( $_GET['comp'] ) ) : '';
 
-    foreach ($menu_items as $slug => $label) {
+    foreach ( $menu_items as $slug => $label ) {
+        $url = home_url( '/' . $slug . '/' );
+
         // Se il link punta a 'classifica' e siamo su 'tutte', non passiamo il parametro (torna al default pulito)
-        if ($slug === 'classifica' && $active_comp === 'tutte') {
-            $comp_param = '';
-        } else {
-            $comp_param = (!empty($active_comp) && $active_comp !== $default_comp) ? '?comp=' . $active_comp : '';
+        if ( ! ( $slug === 'classifica' && $active_comp === 'tutte' ) && ! empty( $active_comp ) && $active_comp !== $default_comp ) {
+            $url = add_query_arg( 'comp', rawurlencode( $active_comp ), $url );
         }
 
-        $url = home_url('/' . $slug . '/') . $comp_param;
-        
-        if ( is_page($slug) ) {
-            $output .= '<li><span class="active-sport-link">' . $label . '</span></li>';
+        if ( is_page( $slug ) ) {
+            $output .= '<li><span class="active-sport-link">' . esc_html( $label ) . '</span></li>';
         } else {
-            $output .= '<li><a href="' . $url . '">' . $label . '</a></li>';
+            $output .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></li>';
         }
     }
     $output .= '</ul></nav>';
@@ -221,7 +219,8 @@ function uss_selettore_competizioni($atts) {
     $output .= '<span class="comp-label"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Competizione:</span>';
 
     // URL base pulito (es. /partite-giocate/)
-    $base_url = strtok($_SERVER["REQUEST_URI"], '?');
+    $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+    $base_url = strtok( $request_uri, '?' );
 
     foreach ($leagues as $league) {
         if ($league->slug === $active_comp) {
@@ -348,7 +347,7 @@ function universal_sport_mancity_style($atts) {
             if($a['show_month'] == 'yes') {
                 $event_month = get_the_date('F Y', $event_id);
                 if($event_month !== $current_month) {
-                    $output .= '<h2 class="mancity-month">' . strtoupper($event_month) . '</h2>';
+                    $output .= '<h2 class="mancity-month">' . esc_html(strtoupper($event_month)) . '</h2>';
                     $current_month = $event_month;
                 }
             }
@@ -380,24 +379,24 @@ function universal_sport_mancity_style($atts) {
                 $output .= '<div class="mc-excerpt">' . esc_html($event_excerpt) . '</div>';
             }
             $output .= '<div class="mancity-row">';
-            $output .= '<div class="mc-date"><strong>' . $event_day . '</strong><br><small>' . $event_time . '</small></div>';
+            $output .= '<div class="mc-date"><strong>' . esc_html($event_day) . '</strong><br><small>' . esc_html($event_time) . '</small></div>';
             
-            if($wdl) { $output .= '<div class="mc-badge"><span class="badge-' . $wdl_class . '">' . $wdl . '</span></div>'; } 
+            if($wdl) { $output .= '<div class="mc-badge"><span class="badge-' . esc_attr($wdl_class) . '">' . esc_html($wdl) . '</span></div>'; } 
             else { $output .= '<div class="mc-badge"></div>'; }
 
             $output .= '<div class="mc-match">';
-            $output .= '<div class="mc-team mc-home"><span class="sr-only-mobile">' . $home_name . '</span> ' . $home_logo . '</div>';
+            $output .= '<div class="mc-team mc-home"><span class="sr-only-mobile">' . esc_html($home_name) . '</span> ' . $home_logo . '</div>';
             
             if($a['status'] == 'past') {
-                $output .= '<div class="mc-score">' . $home_score . ' <span>-</span> ' . $away_score . '</div>';
+                $output .= '<div class="mc-score">' . esc_html($home_score) . ' <span>-</span> ' . esc_html($away_score) . '</div>';
             } else {
-                $output .= '<div class="mc-score time">' . $event_time . '</div>';
+                $output .= '<div class="mc-score time">' . esc_html($event_time) . '</div>';
             }
-            $output .= '<div class="mc-team mc-away">' . $away_logo . ' <span class="sr-only-mobile">' . $away_name . '</span></div>';
+            $output .= '<div class="mc-team mc-away">' . $away_logo . ' <span class="sr-only-mobile">' . esc_html($away_name) . '</span></div>';
             $output .= '</div>';
 
             $link_text = ($a['status'] == 'past') ? 'REPORT <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>' : 'DETTAGLI <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
-            $output .= '<div class="mc-links"><a href="' . $permalink . '">' . $link_text . '</a></div>';
+            $output .= '<div class="mc-links"><a href="' . esc_url($permalink) . '">' . $link_text . '</a></div>';
             
             $output .= '</div></div>';
         }
@@ -885,10 +884,11 @@ function shortcode_eventi_split_layout_custom($atts) {
                     wrap.css({'opacity': '0.5', 'pointer-events': 'none', 'transition': 'opacity 0.2s'});
 
                     $.ajax({
-                        url: '<?php echo admin_url('admin-ajax.php'); ?>',
+                        url: '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>',
                         type: 'POST',
                         data: {
                             action: 'uss_load_calendar',
+                            nonce: '<?php echo esc_js( wp_create_nonce( 'uss_calendar_nonce' ) ); ?>',
                             month: targetMonth,
                             year: targetYear
                         },

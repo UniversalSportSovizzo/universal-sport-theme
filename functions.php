@@ -266,13 +266,18 @@ add_filter( 'rank_math/frontend/canonical', function( $canonical ) {
 	$default_comp = uss_get_default_comp();
 
 	if ( isset( $_GET['comp'] ) ) {
-		$slug = sanitize_text_field( $_GET['comp'] );
+		$slug = sanitize_text_field( wp_unslash( $_GET['comp'] ) );
 
 		if ( $slug === $default_comp ) {
 			return remove_query_arg( 'comp', $canonical );
 		}
 
-		return add_query_arg( 'comp', $slug, remove_query_arg( 'comp', $canonical ) );
+		$is_valid_tutte = ( 'tutte' === $slug && ! is_page( 'classifica' ) );
+		$is_valid_term  = (bool) get_term_by( 'slug', $slug, 'sp_league' );
+
+		if ( $is_valid_tutte || $is_valid_term ) {
+			return add_query_arg( 'comp', rawurlencode( $slug ), remove_query_arg( 'comp', $canonical ) );
+		}
 	}
 
 	return remove_query_arg( 'comp', $canonical );
@@ -408,8 +413,16 @@ function uss_edit_league_status_field($term, $taxonomy) {
 add_action('created_sp_league', 'uss_save_league_status_meta');
 add_action('edited_sp_league', 'uss_save_league_status_meta');
 function uss_save_league_status_meta($term_id) {
+    $tax = get_taxonomy('sp_league');
+    if ( ! $tax || ! current_user_can($tax->cap->edit_terms) ) {
+        return;
+    }
+
     if (isset($_POST['league_status'])) {
-        update_term_meta($term_id, 'league_status', sanitize_text_field($_POST['league_status']));
+        $status = sanitize_text_field( wp_unslash($_POST['league_status']) );
+        if ( in_array($status, array('in_corso', 'non_iniziata', 'finita'), true) ) {
+            update_term_meta($term_id, 'league_status', $status);
+        }
     }
 }
 
@@ -452,12 +465,18 @@ function uss_edit_league_visibility_field($term) {
 add_action('created_sp_league', 'uss_save_league_visibility_meta');
 add_action('edited_sp_league', 'uss_save_league_visibility_meta');
 function uss_save_league_visibility_meta($term_id) {
-    // Controlliamo che stiamo salvando da un form valido (Normale o Modifica Rapida)
-    if ( !isset($_POST['action']) || !in_array($_POST['action'], array('add-tag', 'editedtag', 'inline-save-tax')) ) {
+    $tax = get_taxonomy('sp_league');
+    if ( ! $tax || ! current_user_can($tax->cap->edit_terms) ) {
         return;
     }
 
-    if (isset($_POST['league_hide']) && $_POST['league_hide'] == '1') {
+    // Controlliamo che stiamo salvando da un form valido (Normale o Modifica Rapida)
+    $action = isset($_POST['action']) ? sanitize_text_field( wp_unslash($_POST['action']) ) : '';
+    if ( ! in_array($action, array('add-tag', 'editedtag', 'inline-save-tax'), true) ) {
+        return;
+    }
+
+    if (isset($_POST['league_hide']) && '1' === (string) wp_unslash($_POST['league_hide'])) {
         update_term_meta($term_id, 'league_hide', '1');
     } else {
         // Se togliamo la spunta, eliminiamo il dato
@@ -632,13 +651,16 @@ function uss_deepl_auto_translate_alt( $original_alt ) {
         return $original_alt;
     }
 
-    // INSERISCI QUI LA TUA VERA CHIAVE API
-    $api_key = 'fdf1e5d7-f07f-4a73-b512-961a4ed6ff94:fx';
-
     $cache_key = 'alt_engb_' . md5( $original_alt );
     $cached_translation = get_transient( $cache_key );
 
     if ( $cached_translation ) { return $cached_translation; }
+
+    // Legge la chiave API da wp-config.php (se assente, es. in locale, salta senza errori)
+    if ( ! defined( 'USS_DEEPL_API_KEY' ) || '' === trim( USS_DEEPL_API_KEY ) ) {
+        return $original_alt;
+    }
+    $api_key = USS_DEEPL_API_KEY;
 
     $response = wp_remote_post( 'https://api-free.deepl.com/v2/translate', array(
         'headers' => array( 'Authorization' => 'DeepL-Auth-Key ' . $api_key, 'Content-Type'  => 'application/x-www-form-urlencoded' ),
@@ -784,6 +806,15 @@ add_filter( 'tribe_events_event_schedule_details', function( $details ) {
    MOTORE CALENDARIO (Usato dal caricamento pagina e da AJAX)
    ========================================================================== */
 function uss_generate_mini_calendar($month, $year) {
+    $month = intval($month);
+    $year  = intval($year);
+    if ($month < 1 || $month > 12) {
+        $month = intval(wp_date('n'));
+    }
+    if ($year < 2000 || $year > 2100) {
+        $year = intval(wp_date('Y'));
+    }
+
     $days_in_month = cal_days_in_month(CAL_GREGORIAN, $month, $year);
     $first_day = date('w', strtotime("$year-$month-01"));
     $first_day = $first_day == 0 ? 7 : $first_day; 
@@ -890,11 +921,17 @@ function uss_generate_mini_calendar($month, $year) {
 add_action('wp_ajax_uss_load_calendar', 'uss_ajax_load_calendar');
 add_action('wp_ajax_nopriv_uss_load_calendar', 'uss_ajax_load_calendar'); // Permette anche agli utenti non loggati di usarlo
 function uss_ajax_load_calendar() {
-    $month = isset($_POST['month']) ? intval($_POST['month']) : date('m');
-    $year = isset($_POST['year']) ? intval($_POST['year']) : date('Y');
+    check_ajax_referer( 'uss_calendar_nonce', 'nonce' );
+
+    $month = isset( $_POST['month'] ) ? intval( $_POST['month'] ) : intval( wp_date( 'n' ) );
+    $year  = isset( $_POST['year'] ) ? intval( $_POST['year'] ) : intval( wp_date( 'Y' ) );
+
+    if ( $month < 1 || $month > 12 || $year < 2020 || $year > 2040 ) {
+        wp_die( 'Invalid date parameters', 400 );
+    }
     
     // Stampa il nuovo calendario aggiornato
-    echo uss_generate_mini_calendar($month, $year);
+    echo uss_generate_mini_calendar( $month, $year );
     wp_die();
 }
 

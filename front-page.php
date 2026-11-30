@@ -46,7 +46,7 @@
         </div>
         
         <div class="text-center">
-            <a href="<?php echo tribe_get_events_link(); ?>" class="btn-all-events">Tutti i nostri eventi</a>
+            <a href="<?php echo esc_url( tribe_get_events_link() ); ?>" class="btn-all-events">Tutti i nostri eventi</a>
         </div>
     </section>
     <?php endif; ?>

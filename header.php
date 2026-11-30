@@ -19,7 +19,7 @@
             <div class="logo-area">
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Torna alla Home Page">
                     
-                    <?php if ( get_locale() === 'en_GB' || get_locale() === 'en_US' || strpos( $_SERVER['REQUEST_URI'], '/en/' ) !== false ) : ?>
+                    <?php if ( get_locale() === 'en_GB' || get_locale() === 'en_US' || ( isset( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], '/en/' ) !== false ) ) : ?>
                         <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="Universal Sport Sovizzo - Back to Home page" class="main-logo" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">
                     <?php else : ?>
                         <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="Universal Sport Sovizzo - Torna alla Home page" class="main-logo" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">

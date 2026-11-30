@@ -102,17 +102,19 @@
                     }
                 }
 
-                // 3. Costruisce l'estensione dell'URL (?comp=slug) solo se è diversa da quella di default
-                $query_param = '';
-                if (!empty($parent_league_slug) && $parent_league_slug !== $default_comp) {
-                    $query_param = '?comp=' . $parent_league_slug;
+                // 3. Costruisce l'URL di ritorno con ?comp=slug solo se diversa da quella di default
+                $back_base_url = $is_played ? home_url( '/partite-giocate/' ) : home_url( '/prossime-partite/' );
+                if ( ! empty( $parent_league_slug ) && $parent_league_slug !== $default_comp ) {
+                    $back_url = add_query_arg( 'comp', rawurlencode( $parent_league_slug ), $back_base_url );
+                } else {
+                    $back_url = $back_base_url;
                 }
                 ?>
 
                 <?php if ($is_played) : ?>
-                    <a href="/partite-giocate/<?php echo esc_attr($query_param); ?>" class="back-link-match"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Torna alle partite giocate</a>
+                    <a href="<?php echo esc_url( $back_url ); ?>" class="back-link-match"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Torna alle partite giocate</a>
                 <?php else : ?>
-                    <a href="/prossime-partite/<?php echo esc_attr($query_param); ?>" class="back-link-match"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Torna alle prossime partite</a>
+                    <a href="<?php echo esc_url( $back_url ); ?>" class="back-link-match"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Torna alle prossime partite</a>
                 <?php endif; ?>
             </div>
 
