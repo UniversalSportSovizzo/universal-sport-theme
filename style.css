@@ -83,7 +83,7 @@ h1 { line-height: 1.3;}
 .nav-links .sub-menu { list-style: none !important; padding-left: 0 !important; }
 .nav-links .sub-menu li { list-style-type: none !important; }
 
-@media (min-width: 900px) {
+@media (min-width: 900.02px) {
     .nav-links li { position: relative; }
     .nav-links .sub-menu { display: none; position: absolute; top: 100%; left: 0; background-color: #ffffff; min-width: 270px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 0; z-index: 9999; }
     .nav-links li:hover > .sub-menu, .nav-links li:focus-within > .sub-menu { display: block; }
@@ -121,13 +121,13 @@ body.no-scroll {
     .offcanvas-menu { position: fixed; top: 0; right: 0; width: 320px; max-width: 100%; height: 100vh; background-color: var(--primary-blue); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease-in-out; box-shadow: -5px 0 20px rgba(0,0,0,0.5); z-index: 2000; max-height: 100vh; overflow: hidden; }
     .offcanvas-menu.open { transform: translateX(0); }
     .offcanvas-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-    .menu-close { background: transparent; border: none; color: #FFFAF4; font-size: 2rem; cursor: pointer; padding: 0; }
+    .menu-close { background: transparent; border: none; color: var(--bg-light); font-size: 2rem; cursor: pointer; padding: 0; }
     .offcanvas-logo { height: 45px; width: auto; }
     
     /* Links del menu */
     .nav-links { flex-direction: column; justify-content: flex-start; padding: 20px 25px; overflow-y: auto; flex-grow: 1; scrollbar-width: thin; flex-wrap: nowrap !important; overflow-x: hidden !important; }
     .nav-links li { margin: 0; text-align: left; width: 100%; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-    .nav-links li a { color: #FFFAF4; font-size: 1.1rem; padding: 16px 20px; margin: 4px 0; border-radius: 6px; }
+    .nav-links li a { color: var(--bg-light); font-size: 1.1rem; padding: 16px 20px; margin: 4px 0; border-radius: 6px; }
     .nav-links li a:hover, .nav-links li a.active, .nav-links li a[aria-current="page"], .nav-links li.current-menu-ancestor > a { background-color: rgba(255, 255, 255, 0.05) !important; color: #ffffff !important; box-shadow: inset 4px 0 0 var(--secondary-orange) !important; border-radius: 0 6px 6px 0 !important; }
     /* Sottomenu */
     .nav-links .sub-menu { display: none; background-color: rgba(0, 0, 0, 0.15); padding-left: 15px; border-left: 2px solid rgba(255, 255, 255, 0.15); margin: 5px 0 15px 0; border-radius: 0 0 6px 0; }
@@ -161,13 +161,13 @@ body.no-scroll {
 main.home { padding: 0px !important; }
 
 /* Hero e Banner Campioni */
-.champion-hero-image { width: 100%; background: var(--bg-light); background-color: var(--primary-blue); }
+.champion-hero-image { width: 100%; background-color: var(--primary-blue); }
 .hero-team-photo { width: 100%; margin: auto; max-height: 550px; object-fit: cover; display: block; }
 .champion-banner { background-color: var(--primary-blue); padding: 30px 20px; margin-bottom: 20px; border-bottom: 5px solid var(--secondary-orange); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
 .champion-banner .title-gold { font-size: 4rem; color: var(--accent-yellow); text-transform: uppercase; font-weight: 900; margin-bottom: 20px; text-shadow: none; line-height: 1.1; }
 .champion-banner .subtitle-epic { font-size: 1.5rem; color: var(--secondary-orange); font-weight: 700; margin: 0; text-shadow: none; }
 
-.champion-banner .paragraph-title {margin-bottom: 25px; font-weight: normal; font-size: 1.25rem; color: var(--text-light); font-weight: 400; line-height: 1.6;}
+.champion-banner .paragraph-title { margin-bottom: 25px; font-size: 1.25rem; color: var(--text-light); font-weight: 400; line-height: 1.6; }
 .btn-yellow { border: solid 2px white; }
 .campioni {color: var(--accent-yellow); font-size: 1.5rem; font-weight: 700; }
 
@@ -539,10 +539,12 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
    ========================================================================== */
 
 .single-news-meta {
-    margin-top: 25px; /* Lascia respiro dalla riga arancione del titolo */
-    margin-bottom: 10px;
     display: flex;
     align-items: center;
+    flex-wrap: wrap; /* Fondamentale: permette agli elementi di andare a capo su mobile */
+    gap: 12px;
+    margin-top: 25px; /* Lascia respiro dalla riga arancione del titolo */
+    margin-bottom: 25px;
 }
 
 /* Applichiamo lo stesso identico stile sia alle News che agli Eventi */
@@ -599,24 +601,14 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
         margin-top: 20px;
     }
     .single-news-date {
-        font-size: 0.85rem;
-        padding: 6px 12px;
+        font-size: 0.85rem !important;
+        padding: 6px 12px !important;
     }
 }
 
 /* ==========================================================================
    CATEGORIE ARTICOLO (Accanto alla data)
    ========================================================================== */
-
-/* Aggiorniamo il contenitore per affiancare data e categorie in modo fluido */
-.single-news-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap; /* Fondamentale: permette agli elementi di andare a capo su mobile */
-    gap: 12px;
-    margin-top: 25px;
-    margin-bottom: 25px;
-}
 
 .single-news-categories {
     display: flex;
@@ -708,9 +700,9 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
     }
 }
 
-/* Riga arancione squadrata sotto al titolo principale degli articoli (H1) e degli Eventi */
-.single-news-title, .tribe-events-single-event-title {text-transform: uppercase !important; position: relative !important; padding-bottom: 20px !important; }
-.single-news-title::after, .tribe-events-single-event-title::after { content: '' !important; position: absolute !important; bottom: 0 !important; left: 0 !important; width: 80px !important; height: 4px !important; background-color: var(--secondary-orange) !important; border-radius: 0 !important; }
+/* Riga arancione squadrata sotto al titolo principale degli articoli (H1) */
+.single-news-title { text-transform: uppercase !important; position: relative !important; padding-bottom: 20px !important; }
+.single-news-title::after { content: '' !important; position: absolute !important; bottom: 0 !important; left: 0 !important; width: 80px !important; height: 4px !important; background-color: var(--secondary-orange) !important; border-radius: 0 !important; }
 
 .single-news-content { display: block !important; }
 .single-news-content p { color: #333333 !important; margin-bottom: 20px !important; }
@@ -798,7 +790,7 @@ ul.contact-list li { padding-left: 0 !important; display: grid; grid-template-co
 .galleria-slider .wp-block-image img { width: 100% !important; max-height: 550px !important; object-fit: cover !important; border-radius: 0 !important; }
 .slider-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 40px; }
 .slider-dots .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary-blue); background-color: transparent; cursor: pointer; transition: all 0.3s ease; padding: 0; }
-.slider-dots .dot:hover, .slider-dots .dot:focus-visible { background-color: var(--primary-blue); outline: none; }
+.slider-dots .dot:hover, .slider-dots .dot:focus-visible { background-color: var(--primary-blue); }
 .slider-dots .dot.active { background-color: var(--secondary-orange); border-color: var(--secondary-orange); transform: scale(1.2); }
 @media (max-width: 768px) { .galleria-slider .wp-block-image img { max-height: 350px !important; } }
 
@@ -909,14 +901,8 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
     h1 .subtitle-comp { font-size: 1.4rem; }
 }
 
-@media (max-width: 768px) {
-    /* Assicura che la ricerca e i pulsanti si impilino bene su cellulare */
-    .news-search-box { flex-direction: column; }
-    .news-search-box .btn-all-events, .news-search-box .news-reset-btn { width: 100%; text-align: center; justify-content: center; }
-}
-
-/* Gestione Tabelle su schermi medi e piccoli */
-@media (max-width: 1000px) { table { font-size: 0.85em; } th, td { padding: 10px 10px; } }
+/* Gestione Tabelle Gutenberg su schermi medi e piccoli (isolata per non alterare mini-calendario/plugin) */
+@media (max-width: 1000px) { .wp-block-table table { font-size: 0.85em; } .wp-block-table th, .wp-block-table td { padding: 10px 10px; } }
 /* Gestione Tabella sui cellulari (sotto i 700px) */
 @media (max-width: 700px) {
     .wp-block-table { 
@@ -931,7 +917,7 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
         font-size: 0.85rem !important; 
         min-width: 600px !important; /* IL SEGRETO: vieta alla tabella di schiacciarsi! */
     }
-    th, td { padding: 12px 8px !important; }
+    .wp-block-table th, .wp-block-table td { padding: 12px 8px !important; }
 }
 /* ==========================================================================
    ARCHIVIO NEWS (Topbar, Filtri, Griglia Larga e Paginazione)
@@ -983,7 +969,7 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
 @media (max-width: 768px) {
     .news-archive-grid { grid-template-columns: 1fr; gap: 30px; }
     .news-search-box { flex-direction: column; }
-    .news-search-box .btn-all-events { width: 100%; }
+    .news-search-box .btn-all-events, .news-search-box .news-reset-btn { width: 100%; text-align: center; justify-content: center; }
 }
 
 /* ==========================================================================
@@ -1061,7 +1047,7 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
    ========================================================================== */
 
 /* --- 1. VARIABILI, RESET E CONTENITORE --- */
-:root, .tribe-common, .tribe-events, .tribe-events-single { --tec-font-family-sans-serif: 'Atkinson Hyperlegible', sans-serif !important; --tec-color-text-primary: #333 !important; --tec-color-link-primary: #1a4273 !important; }
+:root, .tribe-common, .tribe-events, .tribe-events-single { --tec-font-family-sans-serif: 'Atkinson Hyperlegible', sans-serif !important; --tec-color-text-primary: #333 !important; --tec-color-link-primary: var(--primary-blue) !important; }
 .tribe-common * { font-family: 'Atkinson Hyperlegible', sans-serif !important; }
 .tribe-common--breakpoint-medium.tribe-events .tribe-events-header__top-bar { margin: 0px !important; }
 .tribe-common--breakpoint-medium.tribe-common .tribe-common-l-container { padding-bottom: 40px !important; padding-top: 40px !important; }
@@ -1154,7 +1140,8 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
 .tribe-common .tribe-events-calendar-day__event-title a { color: var(--primary-blue) !important; }
 
 .tribe-common .tribe-events-calendar-list__event-description,
-.tribe-common .tribe-events-calendar-day__event-description { font-size: 0.95rem !important; color: #555 !important; line-height: 1.4 !important; margin-bottom: 0 !important; display: -webkit-box !important; -webkit-line-clamp: 3 !important; line-clamp: 3 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; visibility: visible !important; height: auto !important; }
+.tribe-common .tribe-events-calendar-day__event-description { font-size: 0.95rem !important; color: #555 !important; line-height: 1.4 !important; margin-bottom: 0 !important; visibility: visible !important; height: auto !important; }
+.tribe-common .tribe-events-calendar-list__event-description { display: -webkit-box !important; -webkit-line-clamp: 3 !important; line-clamp: 3 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
 
 /* Centra la card SE è l'unica in quella fascia oraria, bloccandola alla sua larghezza ideale */
 .tribe-events-calendar-day__time-separator + .tribe-events-calendar-day__event:has(+ .tribe-events-calendar-day__time-separator),
@@ -1167,18 +1154,15 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
     width: 100% !important;
 }
 
-/* Annulla il limite di 3 righe imposto dal plugin sotto i 768px */
+/* Su vista giornaliera desktop/tablet mostra il riassunto completo; tronca a 4 righe sotto i 550px */
 .tribe-common .tribe-events-calendar-day__event-description,
 .tribe-common .tribe-events-calendar-day__event-description p {
     display: block !important;
-    -webkit-line-clamp: unset !important;
-    line-clamp: unset !important;
     overflow: visible !important;
     height: auto !important;
 }
 
-/* Riattiva il limite di 3 righe per il riassunto sugli schermi più piccoli */
-@media (max-width: 550px) { /* <--- Scegli tu a quale larghezza far scattare il taglio */
+@media (max-width: 550px) {
     .tribe-common .tribe-events-calendar-day__event-description,
     .tribe-common .tribe-events-calendar-day__event-description p {
         display: -webkit-box !important;
@@ -1239,7 +1223,7 @@ html body div.tribe-events-calendar-latest-past__event-description.tribe-common-
 /* --- 5. EVENTO SINGOLO: CONTENUTO E IMMAGINE --- */
 .tribe-events-single, .tribe-events-single-main, .tribe-events-single-event-description { display: block !important; width: 100% !important; clear: none !important; }
 .tribe-events-single .type-tribe_events { display: block !important; }
-.tribe-events-single-event-title { color: var(--primary-blue) !important; font-weight: 900 !important; font-size: 2.5rem !important; margin-bottom: 30px !important; line-height: 1.2 !important; position: relative !important; padding-bottom: 20px !important; }
+.tribe-events-single-event-title { color: var(--primary-blue) !important; font-weight: 900 !important; font-size: 2.5rem !important; text-transform: uppercase !important; margin-bottom: 30px !important; line-height: 1.2 !important; position: relative !important; padding-bottom: 20px !important; }
 .tribe-events-single-event-title::after { content: '' !important; position: absolute !important; bottom: 0 !important; left: 0 !important; width: 80px !important; height: 4px !important; background-color: var(--secondary-orange) !important; border-radius: 0 !important; }
 .tribe-events-event-image, .tribe-events-single .tribe-events-event-image { float: left !important; width: 45% !important; margin: 0 40px 20px 0 !important; display: block !important; clear: none !important; }
 .tribe-events-event-image img { width: 100% !important; height: auto !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important; }
@@ -1268,6 +1252,7 @@ html body div.tribe-events-calendar-latest-past__event-description.tribe-common-
 .tribe-events-back a { font-size: 0 !important; display: inline-flex !important; align-items: center !important; text-decoration: none !important; transition: all 0.3s ease !important; }
 .tribe-events-back a::before { content: '\f060' !important; font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; font-size: 0.85rem !important; color: var(--primary-blue) !important; margin-right: 10px !important; transition: transform 0.3s ease !important; }
 .tribe-events-back a::after { content: 'TUTTI GLI EVENTI' !important; font-size: 0.85rem !important; font-weight: 900 !important; color: var(--primary-blue) !important; transition: color 0.3s ease !important; font-family: var(--font-main) !important; }
+html[lang^="en"] .tribe-events-back a::after { content: 'ALL EVENTS' !important; }
 .tribe-events-back a:hover::before, .tribe-events-back a:hover::after { color: var(--secondary-orange) !important; }
 .tribe-events-back a:hover::before { transform: translateX(-5px) !important; }
 
@@ -1630,7 +1615,7 @@ header.page-header:has(.subtitle-comp) { padding-top: 20px; }
 
 /* Tabelle Base e Clean Look */
 .sp-template { border: none !important; margin-bottom: 50px !important; background: transparent !important; }
-.sp-data-table { width: 100% !important; border-collapse: collapse !important; background: transparent !important; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); font-family: var(--font-main); min-width: 700px; }
+.sp-data-table { width: 100% !important; border-collapse: collapse !important; background: transparent !important; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); font-family: var(--font-main); }
 .sp-data-table thead th { background: transparent !important; color: var(--primary-blue) !important; text-transform: uppercase; padding: 20px 5px 15px !important; font-size: 0.95rem !important; font-weight: 700 !important; border-bottom: none !important; text-align: center !important; }
 .sp-data-table td { padding: 18px 5px !important; border: none !important; font-weight: 400 !important; color: var(--primary-blue) !important; text-align: center !important; font-size: 1.1rem !important; }
 .sp-data-table a { pointer-events: none !important; cursor: default !important; color: inherit !important; text-decoration: none !important; }
@@ -1638,40 +1623,47 @@ header.page-header:has(.subtitle-comp) { padding-top: 20px; }
 .sp-table-wrapper { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
 .sp-table-caption { display: none !important; }
 
-/* Widget Classifica SportsPress */
-.sp-data-table thead, .sp-data-table tbody { display: block; width: 100%; }
-.sp-data-table tr { display: grid; grid-template-columns: 40px 1fr 40px 40px 40px 40px max-content max-content max-content max-content; align-items: center; border-bottom: 1px solid #f0f0f0; transition: background 0.3s ease; }
-.sp-data-table thead tr { border-bottom: 2px solid #e0e0e0 !important; }
-.sp-data-table tbody tr:nth-child(odd) { background-color: #fff !important; }
-.sp-data-table tbody tr:hover { background-color: #fafafa !important; }
-.sp-data-table .data-rank { font-weight: 700 !important; font-size: 1.15rem !important; }
-.sp-data-table .data-name { text-align: left !important; font-weight: 700 !important; display: flex !important; align-items: center; font-size: 1.2rem !important; max-width: fit-content; }
-.sp-data-table .data-name img { margin-right: 15px; max-width: 35px; height: auto; display: block; }
-.sp-data-table .data-f { margin-left: 20px !important; width: 50px !important; }
-.sp-data-table .data-a { width: 50px !important; }
-.sp-data-table .data-gd { width: 50px !important; }
-.sp-data-table .data-pts { margin-left: 25px !important; width: 60px !important; font-weight: 700 !important; font-size: 1.2rem !important; }
-.sp-data-table .data-position_change, .sp-data-table .data-movement { display: none !important; }
+/* Struttura Grid condivisa solo tra Classifica e Marcatori (isolata da Formazioni e Mappa Venue) */
+.sp-league-table thead, .sp-league-table tbody,
+.sp-player-list thead, .sp-player-list tbody { display: block; width: 100%; }
+.sp-league-table tr, .sp-player-list tr { display: grid; align-items: center; border-bottom: 1px solid #f0f0f0; transition: background 0.3s ease; }
+.sp-league-table thead tr, .sp-player-list thead tr { border-bottom: 2px solid #e0e0e0 !important; }
+.sp-league-table tbody tr:nth-child(odd), .sp-player-list tbody tr:nth-child(odd) { background-color: #fff !important; }
+.sp-league-table tbody tr:hover, .sp-player-list tbody tr:hover { background-color: #fafafa !important; }
+.sp-league-table .data-rank, .sp-player-list .data-rank { font-weight: 700 !important; font-size: 1.15rem !important; }
+.sp-league-table .data-name, .sp-player-list .data-name { text-align: left !important; font-weight: 700 !important; display: flex !important; align-items: center; font-size: 1.2rem !important; max-width: fit-content; }
+.sp-league-table .data-name img, .sp-player-list .data-name img { margin-right: 15px; max-width: 35px; height: auto; display: block; }
+
+/* Widget Classifica SportsPress (isolato su .sp-league-table) */
+.sp-league-table { min-width: 700px; }
+.sp-league-table tr { grid-template-columns: 40px 1fr 40px 40px 40px 40px max-content max-content max-content max-content; }
+.sp-league-table .data-f { margin-left: 20px !important; width: 50px !important; }
+.sp-league-table .data-a { width: 50px !important; }
+.sp-league-table .data-gd { width: 50px !important; }
+.sp-league-table .data-pts { margin-left: 25px !important; width: 60px !important; font-weight: 700 !important; font-size: 1.2rem !important; }
+.sp-league-table .data-position_change, .sp-league-table .data-movement { display: none !important; }
 
 @media (max-width: 756px) {
-    .sp-data-table { min-width: 600px !important; }
-    .sp-data-table tr { grid-template-columns: 40px 1fr 60px 40px 40px 40px 40px max-content max-content max-content !important; }
-    .sp-data-table .data-rank { order: 1; }
-    .sp-data-table .data-name { order: 2; font-size: 1.1rem !important; }
-    .sp-data-table .data-pts { order: 3; margin-left: 0 !important; }
-    .sp-data-table .data-p { order: 4; margin-left: 15px !important; }
-    .sp-data-table .data-w { order: 5; }
-    .sp-data-table .data-d { order: 6; }
-    .sp-data-table .data-l { order: 7; }
-    .sp-data-table .data-f { order: 8; margin-left: 15px !important; }
-    .sp-data-table .data-a { order: 9; }
-    .sp-data-table .data-gd { order: 10; }
+    .sp-league-table { min-width: 600px !important; }
+    .sp-league-table tr { grid-template-columns: 40px 1fr 60px 40px 40px 40px 40px max-content max-content max-content !important; }
+    .sp-league-table .data-rank { order: 1; }
+    .sp-league-table .data-name { order: 2; font-size: 1.1rem !important; }
+    .sp-league-table .data-pts { order: 3; margin-left: 0 !important; }
+    .sp-league-table .data-p { order: 4; margin-left: 15px !important; }
+    .sp-league-table .data-w { order: 5; }
+    .sp-league-table .data-d { order: 6; }
+    .sp-league-table .data-l { order: 7; }
+    .sp-league-table .data-f { order: 8; margin-left: 15px !important; }
+    .sp-league-table .data-a { order: 9; }
+    .sp-league-table .data-gd { order: 10; }
 }
 @media (max-width: 400px) {
-    .sp-data-table { min-width: 400px !important; }
-    .sp-data-table tr { grid-template-columns: 30px 1fr 40px 30px 30px 30px 30px max-content max-content max-content !important; }
-    .sp-data-table .data-rank { font-weight: 700 !important; font-size: 0.95rem !important; }
-    .sp-data-table .data-name { font-size: 0.95rem !important; }
+    .sp-league-table { min-width: 420px !important; }
+    .sp-league-table tr { grid-template-columns: 36px 1fr 44px 34px 30px 30px 30px max-content max-content max-content !important; }
+    .sp-league-table .data-rank { font-weight: 700 !important; font-size: 0.95rem !important; }
+    .sp-league-table .data-name { font-size: 0.95rem !important; }
+    .sp-league-table .data-p { margin-left: 0 !important; }
+    .sp-league-table .data-f { margin-left: 8px !important; }
 }
 
 /* Partite Stile Manchester City */
@@ -1722,7 +1714,7 @@ h2.mancity-month { font-size: 2.2rem; color: var(--primary-blue); text-transform
 
 .mc-excerpt { font-size: 0.9rem; text-align: center; line-height: 0.9rem; font-weight: 900; }
 
-@media (min-width: 650px) {
+@media (min-width: 650.02px) {
   .mancity-row { display: grid; grid-template-columns: 110px 60px minmax(0, 1fr) 170px; align-items: center; gap: 0; justify-content: unset; }
   .mc-date { grid-column: 1; }
   .mc-badge { grid-column: 2; }
@@ -1786,14 +1778,13 @@ h2.mancity-month { font-size: 2.2rem; color: var(--primary-blue); text-transform
 .sp-template-player-list .sp-player-list thead th { font-size: 1.2rem !important; }
 .sp-template-player-list .sp-data-table td:nth-last-child(2) { font-size: 1.8rem !important; font-weight: 900 !important; color: var(--primary-blue) !important; }
 .sp-template-player-list .sp-data-table td.data-name { font-size: 1.3rem !important; }
-.sp-data-table tbody td.data-rank { display: flex !important; align-items: center !important; justify-content: center !important; margin: auto !important; font-weight: 900 !important; color: var(--primary-blue) !important; width: 36px !important; height: 36px !important; font-size: 1.2rem !important; border-radius: 50% !important; }
-.sp-data-table tbody td.data-rank.rank-1 { background: linear-gradient(135deg, #FBB712, #D4AF37) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(251, 183, 18, 0.4) !important; }
-.sp-data-table tbody td.data-rank.rank-2 { background: linear-gradient(135deg, #E0E0E0, #9E9E9E) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(158, 158, 158, 0.4) !important; }
-.sp-data-table tbody td.data-rank.rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(205, 127, 50, 0.4) !important; }
+.sp-player-list tbody td.data-rank { display: flex !important; align-items: center !important; justify-content: center !important; margin: auto !important; font-weight: 900 !important; color: var(--primary-blue) !important; width: 36px !important; height: 36px !important; font-size: 1.2rem !important; border-radius: 50% !important; }
+.sp-player-list tbody td.data-rank.rank-1 { background: linear-gradient(135deg, var(--accent-yellow), #D4AF37) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(251, 183, 18, 0.4) !important; }
+.sp-player-list tbody td.data-rank.rank-2 { background: linear-gradient(135deg, #E0E0E0, #9E9E9E) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(158, 158, 158, 0.4) !important; }
+.sp-player-list tbody td.data-rank.rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(205, 127, 50, 0.4) !important; }
 @media (max-width: 768px) {
     .sp-template-player-list .sp-data-table { min-width: 0 !important; max-width: 700px !important; }
     .sp-template-player-list .sp-data-table thead tr, .sp-template-player-list .sp-data-table tbody tr { grid-template-columns: 80px max-content 1fr 80px 80px !important; }
-    .sp-template-player-list .sp-data-table .data-rank, .sp-template-player-list .sp-data-table .data-name, .sp-template-player-list .sp-data-table .data-goals, .sp-template-player-list .sp-data-table .data-pts, .sp-template-player-list .sp-data-table .data-p, .sp-template-player-list .sp-data-table .data-w, .sp-template-player-list .sp-data-table .data-d, .sp-template-player-list .sp-data-table .data-l, .sp-template-player-list .sp-data-table .data-f, .sp-template-player-list .sp-data-table .data-a, .sp-template-player-list .sp-data-table .data-gd { order: initial !important; margin-left: 0 !important; width: auto !important; }
     .sp-template-player-list .sp-data-table td:nth-last-child(2) { font-size: 1.8rem !important; }
     .sp-template-player-list .sp-data-table td.data-name { font-size: 1.3rem !important; }
     .sp-template-player-list .sp-data-table tbody td.data-rank { margin: auto !important; width: 36px !important; height: 36px !important; font-size: 1.2rem !important; }
@@ -1812,13 +1803,11 @@ h2.mancity-month { font-size: 2.2rem; color: var(--primary-blue); text-transform
     .sp-template-player-list .sp-data-table thead tr { grid-template-columns: 52px max-content 1fr 42px 42px !important; }
     .sp-template-player-list .sp-data-table tbody td.data-rank { grid-area: rank !important; }
     .sp-template-player-list .sp-data-table tbody td.data-name { grid-area: name !important; }
-    .sp-template-player-list .sp-data-table tbody td.data-position { grid-area: role !important; margin-top: -6px !important; font-size: 0.9rem !important; opacity: 0.9; }
+    .sp-template-player-list .sp-data-table tbody td.data-position { grid-area: role !important; margin-top: -6px !important; padding-top: 0 !important; font-size: 0.9rem !important; opacity: 0.9; }
     .sp-template-player-list .sp-data-table tbody td.data-goals { grid-area: goals !important; }
     .sp-template-player-list .sp-data-table tbody td.data-appearances { grid-area: pg !important; }
     .sp-template-player-list .sp-data-table tbody td.data-name, .sp-template-player-list .sp-data-table tbody td.data-position { text-align: left !important; }
     .sp-template-player-list .sp-data-table tbody td.data-name { padding-bottom: 0 !important; }
-    .sp-template-player-list .sp-data-table tbody td.data-position { padding-top: 0 !important; margin-top: -6px !important; }
-    .sp-table-wrapper .sp-template-player-list .sp-data-table { min-width: 400px; }
 }
 
 /* ==========================================================================
@@ -1831,7 +1820,7 @@ main.page-content.single-match-custom .page-header { padding: 40px 0 0 0 !import
 .back-link-match:hover i { transform: translateX(-5px) !important; }
 
 /* --- 1. TESTATA LOGHI E PUNTEGGIO (IDENTICA ALL'ORIGINALE) --- */
-main.page-content .sp-template { margin-bottom: 0 !important; }
+main.page-content.single-match-custom .sp-template { margin-bottom: 0 !important; }
 .sp-event-logos-2 { display: flex !important; align-items: center !important; justify-content: center !important; gap: 15px !important; margin: 40px auto !important; max-width: 1100px !important; }
 .sp-team-logo { display: flex !important; align-items: center !important; gap: 20px !important; flex: 1 !important; }
 .sp-event-logos-2 .sp-team-logo:first-of-type { justify-content: flex-end !important; text-align: right !important; }
@@ -1853,7 +1842,7 @@ main.page-content .sp-template { margin-bottom: 0 !important; }
 .sp-template-event-performance .sp-table-wrapper > table { order: 2 !important; display: table !important; min-width: 0px !important; width: 100% !important; margin: 0 !important; background: #ffffff !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important; border-bottom: 4px solid var(--secondary-orange) !important; border-collapse: separate !important; border-spacing: 0 !important; overflow: hidden !important; table-layout: auto !important; }
 .sp-template-event-performance .sp-table-wrapper > .sp-template-event-staff { order: 1 !important; margin-top: 0 !important; margin-bottom: 15px !important; border-bottom: 5px solid var(--secondary-orange) !important; background: #ffffff !important; border-radius: 12px !important; padding: 15px 20px !important; display: block !important; box-shadow: 0 6px 20px rgba(0,0,0,0.04) !important; }
 .sp-template-event-staff::before { content: 'Staff Tecnico' !important; display: block !important; font-family: var(--font-main) !important; font-size: 1.3rem !important; color: var(--primary-blue) !important; font-weight: 900 !important; text-transform: uppercase !important; margin-bottom: 10px !important; line-height: 1.2 !important; }
-html[lang="en-GB"] .sp-template-event-staff::before { content: "Technical Staff " !important; }
+html[lang^="en"] .sp-template-event-staff::before { content: "Technical Staff" !important; }
 .sp-template-event-staff .sp-event-staff { margin: 0 !important; line-height: 2.2 !important; color: #555 !important; font-weight: 700 !important; text-transform: uppercase !important; font-size: 0.85rem !important; letter-spacing: 0.5px !important; }
 .sp-event-staff .sp-no-link-name { color: var(--primary-blue) !important; font-size: 1.1rem !important; font-weight: 900 !important; text-transform: none !important; letter-spacing: normal !important; margin-left: 8px !important; }
 
@@ -1874,12 +1863,12 @@ html[lang="en-GB"] .sp-template-event-staff::before { content: "Technical Staff 
 
 /* FIX FONT PALLONE E NUMERI GOL */
 .sp-icon-multiplier { line-height: 1.5; font-size: 1.1rem; font-weight: 900 !important; font-family: var(--font-main) !important; color: var(--primary-blue) !important; }
-.sp-icon-soccerball { line-height: 1.5; font-size: 1.2rem; color: var(--primary-blue) !important; margin-left: 3px; font-family: 'sportspress' !important; } /* Reverted font for icon */
+.sp-icon-soccerball { line-height: 1.5; font-size: 1.2rem; color: var(--primary-blue) !important; margin-left: 3px; }
 .sp-event-performance td.data-name .sp-no-link-name { color: var(--primary-blue) !important; font-weight: 900 !important; }
 
 /* --- 3. NUOVE SEZIONI MODERNE (PARZIALI, DETTAGLI, LUOGO) --- */
 .match-modern-sections { max-width: 1000px; margin: 0 auto 40px auto; display: flex; flex-direction: column; gap: 30px; }
-.match-info-card { background: #fff; border-radius: 12px; padding: 28px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-bottom: 5px solid var(--secondary-orange); }
+.match-info-card { background: #fff; border-radius: 12px; padding: 28px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-bottom: 5px solid var(--secondary-orange); min-width: 0; overflow: hidden; }
 .match-info-card h3 { color: var(--primary-blue); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; margin: 0 0 22px 0; border-left: 5px solid var(--accent-yellow); padding-left: 15px; display: flex; align-items: center; gap: 12px; }
 .match-info-card h3 i { color: var(--secondary-orange); font-size: 1.25rem; }
 
@@ -1894,16 +1883,12 @@ html[lang="en-GB"] .sp-template-event-staff::before { content: "Technical Staff 
 .q-total-col { font-weight: 900 !important; color: var(--secondary-orange) !important; background: rgba(235, 90, 45, 0.08); padding: 6px 0; border-radius: 6px; }
 .quarters-header .q-total-col { background: transparent; color: var(--primary-blue) !important; }
 
-/* Griglia 50/50 rigorosa per Dettagli e Luogo */
+/* Griglia 40/60 rigorosa per Dettagli e Luogo */
 .single-match-info-grid { 
     display: grid; 
     grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
     gap: 30px; 
     align-items: stretch; 
-}
-.match-info-card {
-    min-width: 0; /* Impedisce al contenuto interno di allargare la colonna oltre il 50% */
-    overflow: hidden;
 }
 .info-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid #f0f4f8; }
 .info-row:last-of-type { border-bottom: none; padding-bottom: 0; }
@@ -1937,7 +1922,7 @@ main.page-content .match-map-wrapper h4.sp-table-caption,
 .match-map-wrapper .sp-template-event-venue td { 
     display: block !important; 
     width: 100% !important; 
-    min-width: 0 !important; /* ANNULLA IL MIN-WIDTH: 700PX GLOBALE */
+    min-width: 0 !important;
     max-width: 100% !important;
     padding: 0 !important; 
     margin: 0 !important;
@@ -1956,7 +1941,7 @@ main.page-content .match-map-wrapper h4.sp-table-caption,
 /* Sostituisce l'icona mancante di SportsPress con FontAwesome */
 .sp-icon-soccerball::before {
     font-family: "Font Awesome 6 Free";
-    font-weight: 500;
+    font-weight: 400;
     content: "\f1e3"; /* Codice unicode del pallone di FontAwesome */
     display: inline-block;
     font-style: normal; /* <-- Corregge l'inclinazione del corsivo */
@@ -2075,14 +2060,14 @@ main.page-content .match-map-wrapper h4.sp-table-caption,
     opacity: 0.8;
 }
 
-/* Hover effect: richiama il colore arancione dei titoli del footer */
+/* Hover effect: richiama il colore giallo/accent dei titoli del footer */
 .developer-link:hover {
-    color: #ff9800; /* Cambia con l'esatto codice esadecimale del tuo arancione se diverso */
+    color: var(--accent-yellow);
     text-decoration: none;
 }
 
 /* Solo su schermi Desktop: proporzioni personalizzate */
-@media (min-width: 700px) {
+@media (min-width: 700.02px) {
     .footer-content > .footer-col:nth-child(1) { flex: 2; max-width: 45%; }
     .footer-content > .footer-col:nth-child(2) { flex: 1; max-width: 25%; }
     .footer-content > .footer-col:nth-child(3) { flex: 1.5; max-width: 30%; }
@@ -2112,19 +2097,19 @@ main.page-content .match-map-wrapper h4.sp-table-caption,
    FIX COMPLIANZ: Correzione bug "The title" nel banner inglese
    ========================================================================== */
 /* 1. Rimpicciolisce a zero il testo originale rotto (solo nella versione inglese) */
-html[lang="en-GB"] a.cmplz-link.cookie-statement,
-html[lang="en-GB"] a.cmplz-link.privacy-statement {
+html[lang^="en"] a.cmplz-link.cookie-statement,
+html[lang^="en"] a.cmplz-link.privacy-statement {
     font-size: 0 !important;
 }
 
 /* 2. Inietta la dicitura corretta per la Cookie Policy */
-html[lang="en-GB"] a.cmplz-link.cookie-statement::after {
+html[lang^="en"] a.cmplz-link.cookie-statement::after {
     content: "Cookie Policy" !important;
     font-size: var(--cmplz_link_font_size) !important;
 }
 
 /* 3. Inietta la dicitura corretta per la Privacy Policy */
-html[lang="en-GB"] a.cmplz-link.privacy-statement::after {
+html[lang^="en"] a.cmplz-link.privacy-statement::after {
     content: "Privacy Policy" !important;
     font-size: var(--cmplz_link_font_size) !important;
 }
@@ -2604,7 +2589,6 @@ html[lang="en-GB"] a.cmplz-link.privacy-statement::after {
     color: #ffffff;
     transform: translateY(-5px); /* Si solleva verso l'alto */
     box-shadow: 0 8px 20px rgba(235, 90, 45, 0.4);
-    outline: none;
 }
 
 /* Responsive per schermi piccoli */
