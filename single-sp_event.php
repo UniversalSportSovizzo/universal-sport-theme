@@ -140,7 +140,7 @@
 
             <!-- ROSE E STAFF TECNICO -->
             <div class="sp-section-content sp-section-content-performance">
-                <?php sp_get_template('event-performance.php'); ?>
+                <?php if ( function_exists( 'sp_get_template' ) ) { sp_get_template( 'event-performance.php' ); } ?>
             </div>
 
             <!-- NUOVA SEZIONE INFORMAZIONI -->
@@ -222,7 +222,7 @@
                             
                             <!-- Stampa la mappa nativa di SportsPress -->
                             <div class="match-map-wrapper">
-                                <?php sp_get_template( 'event-venue.php' ); ?>
+                                <?php if ( function_exists( 'sp_get_template' ) ) { sp_get_template( 'event-venue.php' ); } ?>
                             </div>
 
                             <?php if ($venue_address) : ?>
@@ -236,16 +236,6 @@
                 </div>
 
             </div>
-            
-            <!-- SCRIPT PER CORREGGERE L'ARIA LABEL "NESSUN GOL FATTO" -->
-            <script>
-            jQuery(document).ready(function($) {
-                $('.sp-event-performance tr[aria-label*="Nessun gol subito"]').each(function() {
-                    var oldLabel = $(this).attr('aria-label');
-                    $(this).attr('aria-label', oldLabel.replace('Nessun gol subito', 'Nessun gol fatto'));
-                });
-            });
-            </script>
 
             <?php
         endwhile;

@@ -19,29 +19,33 @@ function universal_sport_setup() {
     // Opzionale: aggiunge il supporto per il titolo della scheda nel browser
     add_theme_support( 'title-tag' );
 
-    // Registra la "posizione" del menu nel tema
+    // Registra le posizioni dei menu nel tema
     register_nav_menus( array(
-        'primary' => 'Menu Principale Alto',
+        'primary'      => 'Menu Principale Alto',
+        'footer-utili' => 'Menu Footer: Link Utili',
     ) );
 }
 add_action( 'after_setup_theme', 'universal_sport_setup' );
 
 // Questa funzione dice a WordPress quali file CSS e JS caricare
 function universal_sport_scripts() {
-    // Carica il CSS
-    //wp_enqueue_style( 'universal-sport-style', get_stylesheet_uri() );
     wp_enqueue_style(
-    'universal-sport-style', 
-    get_stylesheet_uri(), 
-    array(), 
-    filemtime( get_stylesheet_directory() . '/style.css' ) /* Genera la versione in base al salvataggio */
-);
+        'universal-sport-style',
+        get_stylesheet_uri(),
+        array(),
+        filemtime( get_stylesheet_directory() . '/style.css' )
+    );
 
-    // Carica il nostro nuovo JavaScript per lo slider
-    wp_enqueue_script( 'universal-sport-slider', get_template_directory_uri() . '/assets/js/custom-slider.js', array(), '1.0', true );
+    wp_enqueue_script(
+        'universal-sport-slider',
+        get_template_directory_uri() . '/assets/js/custom-slider.js',
+        array( 'jquery' ),
+        filemtime( get_template_directory() . '/assets/js/custom-slider.js' ),
+        true
+    );
 
     // Carica il CSS per la stampa (solo quando l'utente stampa)
-    wp_enqueue_style( 'universal-sport-print-style', get_stylesheet_directory_uri() . '/print.css', array(), '1.0', 'print' );
+    wp_enqueue_style( 'universal-sport-print-style', get_stylesheet_directory_uri() . '/print.css', array(), filemtime( get_stylesheet_directory() . '/print.css' ), 'print' );
 }
 // Aggancia questa funzione al momento in cui WordPress prepara la pagina
 add_action( 'wp_enqueue_scripts', 'universal_sport_scripts' );
@@ -58,30 +62,6 @@ function universal_sport_disable_current_link( $atts, $item, $args ) {
 }
 // Aggancia questa funzione alla creazione degli attributi dei link del menu
 add_filter( 'nav_menu_link_attributes', 'universal_sport_disable_current_link', 10, 3 );
-
-// Aggiunge opzioni al Personalizzatore di WordPress
-function universal_sport_customize_register( $wp_customize ) {
-    
-    // 1. Crea una sezione chiamata "Immagini Home"
-    $wp_customize->add_section( 'universal_hero_section' , array(
-        'title'      => 'Immagine Hero Home',
-        'priority'   => 30,
-    ) );
-
-    // 2. Crea l'impostazione per l'immagine
-    $wp_customize->add_setting( 'hero_background_image', array(
-        'default'   => get_template_directory_uri() . '/assets/img/vittoria.jpg', // Immagine di fallback
-        'transport' => 'refresh',
-    ) );
-
-    // 3. Crea il controllo per caricare l'immagine (il tasto "Sfoglia")
-    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'hero_background_image', array(
-        'label'      => 'Carica l\'immagine della vittoria',
-        'section'    => 'universal_hero_section',
-        'settings'   => 'hero_background_image',
-    ) ) );
-}
-add_action( 'customize_register', 'universal_sport_customize_register' );
 
 /* ==========================================================================
    CLASSIFICHE E MARCATORI DINAMICI
@@ -170,58 +150,13 @@ function uss_enhance_sportspress_ui() {
     ?>
     <script>
     jQuery(document).ready(function($) {
-        
-        <?php if ( is_singular( 'sp_event' ) ) : ?>
-        /* ========================================================
-           1. ESEGUITO SOLO SULLA PAGINA DELLA PARTITA SINGOLA
-           ======================================================== */
-        var score1 = $('.sp-event-results tbody tr:eq(0) .data-goals').text().trim();
-        var score2 = $('.sp-event-results tbody tr:eq(1) .data-goals').text().trim();
-        var time = $('.sp-event-details tbody tr:eq(0) td:eq(1)').text().trim();
-        
-        var centerContent = 'VS';
-        var extraClass = '';
-        
-        if (score1 !== '' && score2 !== '') {
-            centerContent = score1 + ' - ' + score2;
-            extraClass = 'is-score';
-        } else if (time !== '') {
-            centerContent = time;
-            extraClass = 'is-time';
-        }
-        
-        $('.sp-event-logos-2').contents().filter(function() {
-            return this.nodeType === 3 && this.nodeValue.trim().toLowerCase() === 'vs';
-        }).replaceWith('<span class="sp-dynamic-center ' + extraClass + '">' + centerContent + '</span>');
-
-        // H1 e link "Torna indietro"
-        if ($('h1').length === 0) {
-            var matchTitle = document.title.split(/[-–—|]/)[0].trim();
-            var isPlayed = (score1 !== '' && score2 !== '');
-            var backText = isPlayed ? 'Torna alle partite giocate' : 'Torna alle prossime partite';
-            var backUrl = isPlayed ? '/partite-giocate/' : '/prossime-partite/';
-            
-            var backLinkHtml = '<a href="' + backUrl + '" class="back-link-match"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ' + backText + '</a>';
-            var headerHtml = '<div class="page-header"><h1 class="page-title">' + matchTitle + '</h1><div class="title-underline"></div>' + backLinkHtml + '</div>';
-            $('main.page-content').prepend(headerHtml);
-        }
-        <?php endif; ?>
-
-        /* ========================================================
-           2. ESEGUITO SU TUTTE LE PAGINE SPORTSPRESS
-           ======================================================== */
         $('h4.sp-table-caption').replaceWith(function() {
             var newText = $(this).text().trim().toUpperCase() === 'STADIO' ? 'Luogo' : $(this).html();
             return $('<h2/>', { class: this.className, html: newText });
         });
 
-        // Rimuove i link dallo staff della partita (i giocatori ora sono gestiti nativamente dal PHP)
-        var linkDaRimuovere = '.sp-event-staff a';
-        $(linkDaRimuovere).removeAttr('href').addClass('sp-no-link-name');
-
         // Fix link vuoto della mappa per l'accessibilità
         $('.sp-event-venue-map-row a').attr('aria-label', 'Apri mappa ingrandita in una nuova finestra');
-        
     });
     </script>
     <?php
@@ -585,40 +520,6 @@ add_action('admin_footer', function() {
     }
 });
 
-// =========================================================================
-// REGISTRAZIONE MENU DEL FOOTER
-// =========================================================================
-function uss_registra_menu_footer() {
-    register_nav_menus( array(
-        'footer-utili' => 'Menu Footer: Link Utili'
-    ) );
-}
-add_action( 'init', 'uss_registra_menu_footer' );
-
-/* ==========================================
-   RENDE INTERA CARD CLICCABILE (GUTENBERG)
-   ========================================== */
-function uss_make_cards_clickable() {
-    ?>
-    <script>
-    jQuery(document).ready(function($) {
-        // Quando si clicca ovunque sulla card...
-        $(document).on('click', '.wp-block-post', function(e) {
-            // Se l'utente sta già cliccando su un link nativo, lascia fare al browser
-            if ($(e.target).closest('a').length) return;
-            
-            // Altrimenti, trova il link del titolo e apri la pagina!
-            var link = $(this).find('.wp-block-post-title a').attr('href');
-            if (link) {
-                window.location.href = link;
-            }
-        });
-    });
-    </script>
-    <?php
-}
-add_action('wp_footer', 'uss_make_cards_clickable', 101);
-
 /* ==========================================================================
    TRADUZIONE AUTOMATICA ALT TEXT DEEPL (VERSIONE DEFINITIVA E CORRETTA)
    ========================================================================== */
@@ -647,14 +548,31 @@ function uss_is_english() {
 
 // 2. IL MOTORE DEEPL
 function uss_deepl_auto_translate_alt( $original_alt ) {
+    static $translated_in_request = array();
+
     if ( empty( trim( $original_alt ) ) || strlen( $original_alt ) < 3 ) {
         return $original_alt;
     }
 
-    $cache_key = 'alt_engb_' . md5( $original_alt );
+    // Evita doppie traduzioni nella stessa richiesta (es. wp_get_attachment_image_attributes -> the_content)
+    if ( isset( $translated_in_request[ $original_alt ] ) ) {
+        return $original_alt;
+    }
+
+    $hash = md5( $original_alt );
+    $cache_key = 'alt_engb_' . $hash;
     $cached_translation = get_transient( $cache_key );
 
-    if ( $cached_translation ) { return $cached_translation; }
+    if ( $cached_translation ) {
+        $translated_in_request[ $cached_translation ] = true;
+        return $cached_translation;
+    }
+
+    // Negative cache breve per evitare rallentamenti ripetuti se l'API fallisce
+    $fail_key = 'alt_engb_fail_' . $hash;
+    if ( get_transient( $fail_key ) ) {
+        return $original_alt;
+    }
 
     // Legge la chiave API da wp-config.php (se assente, es. in locale, salta senza errori)
     if ( ! defined( 'USS_DEEPL_API_KEY' ) || '' === trim( USS_DEEPL_API_KEY ) ) {
@@ -681,9 +599,12 @@ function uss_deepl_auto_translate_alt( $original_alt ) {
             );
 
             set_transient( $cache_key, $translated_text, YEAR_IN_SECONDS );
+            $translated_in_request[ $translated_text ] = true;
             return $translated_text;
         }
     }
+
+    set_transient( $fail_key, 1, 15 * MINUTE_IN_SECONDS );
     return $original_alt;
 }
 
@@ -712,7 +633,7 @@ function uss_translate_attachment_alts( $attr, $attachment, $size ) {
 // Vigile C: Le Card della Home e degli Archivi (I tuoi Shortcode)
 add_filter( 'do_shortcode_tag', 'uss_translate_shortcodes_alts', 10, 4 );
 function uss_translate_shortcodes_alts( $output, $tag, $attr, $m ) {
-    if ( uss_is_english() && in_array( $tag, ['ultime_news', 'ultimi_eventi'] ) ) {
+    if ( uss_is_english() && in_array( $tag, ['ultime_news', 'ultimi_eventi'], true ) ) {
         $output = preg_replace_callback( '/alt="([^"]+)"/i', function( $matches ) {
             return 'alt="' . esc_attr( uss_deepl_auto_translate_alt( $matches[1] ) ) . '"';
         }, $output );
@@ -724,16 +645,7 @@ function uss_translate_shortcodes_alts( $output, $tag, $attr, $m ) {
 // VIGILE SEO: TRADUZIONE DINAMICA TITOLI E DESCRIZIONI (RANK MATH) CON DEEPL
 // ==========================================================================
 
-// 1. Traduzione Dinamica dei Titoli
-add_filter( 'rank_math/frontend/title', 'uss_translate_rankmath_title_dynamic' );
-function uss_translate_rankmath_title_dynamic( $title ) {
-    if ( uss_is_english() && ! empty( $title ) ) {
-        return uss_deepl_auto_translate_alt( $title );
-    }
-    return $title;
-}
-
-// 2. Traduzione Dinamica delle Descrizioni
+// 1. Traduzione Dinamica delle Descrizioni
 add_filter( 'rank_math/frontend/description', 'uss_translate_rankmath_description' );
 function uss_translate_rankmath_description( $description ) {
     if ( uss_is_english() && ! empty( $description ) ) {
@@ -742,62 +654,63 @@ function uss_translate_rankmath_description( $description ) {
     return $description;
 }
 
-/* ==========================================================================
-   TRADUZIONE PERSONALIZZATA TITOLI BROWSER (COMPATIBILE CON RANK MATH)
-   ========================================================================== */
-add_filter( 'rank_math/frontend/title', 'uss_translate_rankmath_title_hybrid' );
-
+// 2. Traduzione Personalizzata / Ibrida dei Titoli Browser (dopo il filtro sportivo a priorità 10)
+add_filter( 'rank_math/frontend/title', 'uss_translate_rankmath_title_hybrid', 20 );
 function uss_translate_rankmath_title_hybrid( $title ) {
-    if ( uss_is_english() && ! empty( $title ) ) {
-        
-        // 1. LE TUE TRADUZIONI PERSONALIZZATE (FORZATURE MANUALI)
-        // Puoi aggiungere nuove righe qui dentro seguendo lo schema: 'slug-pagina' => 'Titolo Desiderato',
-        $custom_titles = array(
-            'direttivo'         => 'Board of Directors - Universal Sport Sovizzo',
-            'presentazione'     => 'About Us - Universal Sport Sovizzo',
-            'cose-il-calcio-universale'     => 'What is Universal Football - Universal Sport Sovizzo',
-            'partite-giocate'     => 'Results - Universal Sport Sovizzo',
-            'prossime-partite'     => 'Fixtures - Universal Sport Sovizzo',
-            'classifica'     => 'Table - Universal Sport Sovizzo',
-            'marcatori'     => 'Top Scorers - Universal Sport Sovizzo',
-            'partner'           => 'Partners - Universal Sport Sovizzo',
-            'contatti'          => 'Contact - Universal Sport Sovizzo',
-            'gallery'           => 'Gallery - Universal Sport Sovizzo',
-            'privacy-policy'    => 'Privacy Policy - Universal Sport Sovizzo',
-        );
-
-        // Controlliamo se la pagina attuale è presente nella tua lista di forzature
-        foreach ( $custom_titles as $slug => $forced_title ) {
-            if ( is_page( $slug ) ) {
-                return $forced_title; // Se la trova, usa la tua traduzione ed esce subito
-            }
-        }
-
-        // 2. FALLBACK AUTOMATICO (Per articoli delle news, eventi e query loop)
-        // Se la pagina non è nella lista sopra, ci pensa DeepL in automatico
-        return uss_deepl_auto_translate_alt( $title );
+    if ( ! uss_is_english() || empty( $title ) ) {
+        return $title;
     }
-    return $title;
+
+    // A. Pagine sportive: preserva il nome competizione dinamico se presente
+    $sports_titles = array(
+        'partite-giocate'  => 'Results',
+        'prossime-partite' => 'Fixtures',
+        'classifica'       => 'Table',
+        'marcatori'        => 'Top Scorers',
+    );
+    foreach ( $sports_titles as $slug => $en_page_title ) {
+        if ( is_page( $slug ) ) {
+            $comp_slug = isset( $_GET['comp'] ) ? sanitize_text_field( wp_unslash( $_GET['comp'] ) ) : uss_get_default_comp();
+            if ( $slug === 'classifica' && $comp_slug === 'tutte' ) {
+                $comp_slug = uss_get_default_comp();
+            }
+            $league = ( 'tutte' !== $comp_slug ) ? get_term_by( 'slug', $comp_slug, 'sp_league' ) : false;
+            if ( $league ) {
+                $en_league = uss_deepl_auto_translate_alt( $league->name );
+                return $en_league . ' | ' . $en_page_title . ' - ' . get_bloginfo( 'name' );
+            }
+            return $en_page_title . ' - ' . get_bloginfo( 'name' );
+        }
+    }
+
+    // B. Pagine istituzionali con traduzioni forzate manuali
+    $custom_titles = array(
+        'direttivo'                => 'Board of Directors - Universal Sport Sovizzo',
+        'chi-siamo'                => 'About Us - Universal Sport Sovizzo',
+        'cose-il-calcio-universale' => 'What is Universal Football - Universal Sport Sovizzo',
+        'partner'                  => 'Partners - Universal Sport Sovizzo',
+        'contatti'                 => 'Contact - Universal Sport Sovizzo',
+        'gallery'                  => 'Gallery - Universal Sport Sovizzo',
+        'privacy-policy'           => 'Privacy Policy - Universal Sport Sovizzo',
+    );
+    foreach ( $custom_titles as $slug => $forced_title ) {
+        if ( is_page( $slug ) ) {
+            return $forced_title;
+        }
+    }
+
+    // C. Fallback automatico DeepL per articoli, eventi e altre pagine
+    return uss_deepl_auto_translate_alt( $title );
 }
 
 /* ==========================================================================
    FORZA IL RITORNO A CAPO NELLA DATA (SOLO NELLE CARD, NON NEL SINGOLO)
    ========================================================================== */
 add_filter( 'tribe_events_event_schedule_details', function( $details ) {
-    // Se NON siamo nella pagina del singolo evento, forziamo l'a capo
+    // Se NON siamo nella pagina del singolo evento, compattiamo le preposizioni
     if ( ! is_singular( 'tribe_events' ) ) {
-        return str_replace( ' dalle ', ' ', $details );
+        return str_replace( array( ' dalle ', ' alle ' ), array( ' ', ' - ' ), $details );
     }
-    // Se siamo nel singolo evento, restituiamo il testo normale in linea
-    return $details;
-} );
-
-add_filter( 'tribe_events_event_schedule_details', function( $details ) {
-    // Se NON siamo nella pagina del singolo evento, forziamo l'a capo
-    if ( ! is_singular( 'tribe_events' ) ) {
-        return str_replace( ' alle ', ' - ', $details );
-    }
-    // Se siamo nel singolo evento, restituiamo il testo normale in linea
     return $details;
 } );
 
@@ -981,10 +894,7 @@ add_action('wp_footer', 'uss_add_back_to_top_button');
 // 1. Taglio per i Report singoli (Qualità altissima, es. 1000px)
 add_image_size('uss-logo-report', 1000, 1000, false);
 
-// 2. Taglio per gli Shortcode / Liste (Qualità bilanciata a 600px)
-add_image_size('uss-logo-list', 600, 600, false);
-
-// 3. Diciamo a SportsPress nativo di usare il taglio gigante nei report
+// 2. Diciamo a SportsPress nativo di usare il taglio gigante nei report
 function uss_custom_sportspress_logo_size($size) {
     return 'uss-logo-report';
 }

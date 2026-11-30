@@ -55,8 +55,12 @@ get_header();
                     }
                     echo '</div>';
 
-                    // Filtri Categorie Dinamici (Sistema a Toggle / Multi-selezione)
-                    $categories = get_categories(array('hide_empty' => true));
+                    // Filtri Categorie Dinamici (Sistema a Toggle / Multi-selezione, escludendo Senza categoria)
+                    $default_cat_id = (int) get_option('default_category');
+                    $categories = get_categories(array(
+                        'hide_empty' => true,
+                        'exclude'    => $default_cat_id ? array($default_cat_id) : array(),
+                    ));
                     // Bottone a tendina visibile solo su mobile
                     echo '<button type="button" class="mobile-filter-toggle"><i class="fas fa-filter"></i> Seleziona categorie <i class="fas fa-chevron-down toggle-icon" style="margin-left:auto;"></i></button>';
 
@@ -67,12 +71,18 @@ get_header();
                     if (empty($current_cats)) {
                         echo '<span class="news-cat-link active">Tutte</span>';
                     } else {
-                        $url_tutte = remove_query_arg(array('categoria', 'paged'));
+                        $url_tutte = get_permalink();
+                        if (!empty($search_query)) {
+                            $url_tutte = add_query_arg('cerca', rawurlencode($search_query), $url_tutte);
+                        }
                         echo '<a href="' . esc_url($url_tutte) . '" class="news-cat-link">Tutte</a>';
                     }
                     
-                    // Memorizziamo l'URL base pulito dalla paginazione
-                    $base_url = remove_query_arg('paged');
+                    // Memorizziamo l'URL base pulito dalla paginazione (anche con /page/N/)
+                    $base_url = get_permalink();
+                    if (!empty($search_query)) {
+                        $base_url = add_query_arg('cerca', rawurlencode($search_query), $base_url);
+                    }
                     
                     foreach ($categories as $category) {
                         $cat_id = $category->term_id;
@@ -128,7 +138,8 @@ get_header();
                     if ($query->have_posts()) {
                         while ($query->have_posts()) {
                             $query->the_post();
-                            $image_url = get_the_post_thumbnail_url(get_the_ID(), 'large') ? get_the_post_thumbnail_url(get_the_ID(), 'large') : '/wp-content/uploads/placeholder.jpg';
+                            $thumb_url = get_the_post_thumbnail_url(get_the_ID(), 'large');
+                            $image_url = $thumb_url ? $thumb_url : '/wp-content/uploads/placeholder.jpg';
                             $date = get_the_date('d M Y');
                             $title = get_the_title();
                             $excerpt = wp_trim_words(get_the_excerpt(), 20, '...');

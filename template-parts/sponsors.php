@@ -1,5 +1,5 @@
 <?php
-// Non mostrare la sezione sponsor nella pagina con slug 'partner'[cite: 19]
+// Non mostrare la sezione sponsor nella pagina con slug 'partner'
 if ( ! is_page( 'partner' ) ) : ?>
     <section class="sponsors sponsors-prefooter" aria-labelledby="titolo-sponsor">
         <div>

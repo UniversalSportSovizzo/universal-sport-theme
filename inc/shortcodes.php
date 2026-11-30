@@ -812,7 +812,7 @@ function shortcode_eventi_split_layout_custom($atts) {
                 'meta_query' => array(
                     array(
                         'key'     => '_EventStartDate',
-                        'value'   => date('Y-m-d H:i:s'),
+                        'value'   => current_time( 'mysql' ),
                         'compare' => '>=',
                         'type'    => 'DATETIME'
                     )

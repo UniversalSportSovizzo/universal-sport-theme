@@ -1,7 +1,7 @@
 /*
 Theme Name: Universal Sport Sovizzo
 Theme URI: https://universalsportsovizzo.it
-Author: Il Tuo Nome
+Author: Romeo Calearo
 Description: Tema personalizzato per l'ASD Universal Sport Sovizzo
 Version: 1.0
 */
@@ -153,12 +153,6 @@ body.no-scroll {
 @media (max-width: 768px) {
     .header-flex { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
     .logo-area { flex-direction: row; gap: 10px; }
-}
-@media (max-width: 550px) {
-    .main-logo { height: 45px; }
-    .social-area { display: flex; gap: 12px; margin-left: auto; }
-    .brand-name { font-size: 1.1rem; text-align: left; }
-    .social-area a { margin-left: 0; font-size: 1.2rem; }
 }
 
 /* ==========================================================================
@@ -411,7 +405,6 @@ main.page-content > .text-center p { font-size: 1.1rem !important; color: #555 !
 /* Stile Globale H2 (Pagine Statiche, News Singola, SportsPress) con riga gialla inferiore */
 /* Stile Globale H2 (Pagine, News, SportsPress, Eventi) - Bordo a sinistra */
 .entry-content h2, .single-news-content h2, main.page-content h2.sp-table-caption, main.page-content h4.sp-table-caption, .tribe-events-single-event-description h2 { color: var(--primary-blue) !important; font-size: 1.8rem !important; font-weight: 900 !important; margin: 25px 0 15px !important; border-left: 5px solid var(--accent-yellow) !important; border-bottom: none !important; border-top: none !important; border-right: none !important; padding: 0 0 0 15px !important; position: relative !important; text-align: left !important; text-transform: none !important; box-shadow: none !important; background: transparent !important; display: flow-root !important; }
-.entry-content h2, .single-news-content h2, main.page-content h2.sp-table-caption, main.page-content h4.sp-table-caption { color: var(--primary-blue) !important; font-size: 1.8rem !important; font-weight: 900 !important; margin: 25px 0 15px !important; border-left: 5px solid var(--accent-yellow) !important; border-bottom: none !important; border-top: none !important; border-right: none !important; padding: 0 0 0 15px !important; position: relative !important; text-align: left !important; text-transform: none !important; box-shadow: none !important; background: transparent !important; display: flow-root !important; }
 /* Titoli Strutturali Centrati (Es. "I prossimi appuntamenti") */
 .section-title.text-center h2 { display: inline-block !important; border-left: 5px solid var(--accent-yellow) !important; padding: 0 0 0 15px !important; margin: 0 !important; }
 /* Titoli Gutenberg Centrati (Es. Pagine testuali) - Grazie al fit-content il bordo si attacca al testo! */
@@ -540,30 +533,6 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
 .single-news-article { width: 100% !important; display: block !important; }
 .single-news-header { margin-bottom: 30px !important; text-align: left !important; }
 .single-news-title { color: var(--primary-blue) !important; font-weight: 900 !important; font-size: 2.5rem !important; text-transform: none !important; margin: 0 !important; }
-
-/* IMMAGINE IN EVIDENZA (SINGOLA NEWS) */
-.single-news-featured-image {
-    width: 100%;
-    margin-bottom: 30px;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-}
-
-.single-news-featured-image img {
-    width: 100%;
-    height: auto;
-    max-height: 550px; /* Evita che foto troppo verticali spingano via il testo */
-    object-fit: cover; /* Taglia l'eccesso mantenendo intatte le proporzioni */
-    display: block;
-}
-
-/* Adattamento per i dispositivi mobili */
-@media (max-width: 768px) {
-    .single-news-featured-image img {
-        max-height: 350px;
-    }
-}
 
 /* ==========================================================================
    META DATI (DATA ARTICOLO E DATA EVENTO SINGOLO)
@@ -743,8 +712,6 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
 .single-news-title, .tribe-events-single-event-title {text-transform: uppercase !important; position: relative !important; padding-bottom: 20px !important; }
 .single-news-title::after, .tribe-events-single-event-title::after { content: '' !important; position: absolute !important; bottom: 0 !important; left: 0 !important; width: 80px !important; height: 4px !important; background-color: var(--secondary-orange) !important; border-radius: 0 !important; }
 
-.single-news-image-centered { max-width: 45% !important; margin: 0 auto 30px auto !important; display: block !important; text-align: center !important; }
-.single-news-image-centered img { width: 100% !important; height: auto !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important; display: block !important; }
 .single-news-content { display: block !important; }
 .single-news-content p { color: #333333 !important; margin-bottom: 20px !important; }
 .single-news-content::after { content: "" !important; display: table !important; clear: both !important; }
@@ -753,7 +720,6 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
 .single-news-clear { clear: both !important; }
 @media (max-width: 768px) {
     .single-news-title { font-size: 2rem !important; }
-    .single-news-image-centered { max-width: 100% !important; margin: 0 0 30px 0 !important; }
 }
 
 /* ==========================================================================
@@ -787,7 +753,7 @@ h3 { margin-top: 17px; margin-bottom: 7px; line-height: 1.3; }
     }
 }
 
-/* Moduli di Contatto (Contact Form 7 / WPForms) */
+/* Moduli di Contatto (Contact Form 7) */
 .contact-container { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; max-width: 1000px; margin: 0 auto 80px; }
 .contact-info { display: flex; flex-direction: column;}
 .contact-info p { margin-bottom: 30px; }
@@ -804,12 +770,12 @@ ul.contact-list li { padding-left: 0 !important; display: grid; grid-template-co
 .contact-right-panel h3 { color: var(--primary-blue) !important; margin-bottom: 20px !important; }
 .contact-right-panel form p { margin-bottom: 5px !important; }
 .contact-right-panel label { font-weight: bold; color: var(--primary-blue); margin-bottom: 4px; display: block; font-size: 0.9rem; }
-.contact-right-panel form p:last-child, .contact-right-panel form p:last-of-type, .wpforms-submit-container { margin-bottom: 0 !important; padding-bottom: 0 !important; }
-.contact-right-panel input[type="text"], .contact-right-panel input[type="email"], .contact-right-panel input[type="tel"], .wpforms-field input, .wpcf7-form-control.wpcf7-text { width: 100%; padding: 10px 15px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: var(--font-main); font-size: 1rem; background-color: #fafafa; color: var(--text-dark); transition: all 0.3s ease; box-sizing: border-box; }
-.contact-right-panel textarea, .wpforms-field textarea, .wpcf7-form-control.wpcf7-textarea { width: 100%; padding: 10px 15px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: var(--font-main); font-size: 1rem; background-color: #fafafa; color: var(--text-dark); transition: all 0.3s ease; box-sizing: border-box; height: 100px; resize: vertical; }
-.contact-right-panel input:focus, .contact-right-panel textarea:focus, .wpforms-field input:focus, .wpforms-field textarea:focus, .wpcf7-form-control:focus { outline: none; border-color: var(--secondary-orange); box-shadow: 0 0 5px rgba(235, 90, 45, 0.2); background-color: #fff; }
-.contact-right-panel input[type="submit"], .contact-right-panel button[type="submit"], .wpcf7-submit, div.wpforms-container-full .wpforms-form button[type=submit] { background-color: var(--primary-blue) !important; color: #fff !important; border: none !important; padding: 12px 30px !important; font-size: 1.1rem !important; font-weight: bold !important; text-transform: uppercase !important; border-radius: 5px !important; cursor: pointer !important; width: 100% !important; transition: background-color 0.3s ease, transform 0.3s ease !important; margin-top: 5px; }
-.contact-right-panel input[type="submit"]:hover, .contact-right-panel button[type="submit"]:hover, .wpcf7-submit:hover, div.wpforms-container-full .wpforms-form button[type=submit]:hover { background-color: var(--darker-orange) !important; transform: translateY(-3px) !important; }
+.contact-right-panel form p:last-child, .contact-right-panel form p:last-of-type { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.contact-right-panel input[type="text"], .contact-right-panel input[type="email"], .contact-right-panel input[type="tel"], .wpcf7-form-control.wpcf7-text { width: 100%; padding: 10px 15px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: var(--font-main); font-size: 1rem; background-color: #fafafa; color: var(--text-dark); transition: all 0.3s ease; box-sizing: border-box; }
+.contact-right-panel textarea, .wpcf7-form-control.wpcf7-textarea { width: 100%; padding: 10px 15px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: var(--font-main); font-size: 1rem; background-color: #fafafa; color: var(--text-dark); transition: all 0.3s ease; box-sizing: border-box; height: 100px; resize: vertical; }
+.contact-right-panel input:focus, .contact-right-panel textarea:focus, .wpcf7-form-control:focus { outline: none; border-color: var(--secondary-orange); box-shadow: 0 0 5px rgba(235, 90, 45, 0.2); background-color: #fff; }
+.contact-right-panel input[type="submit"], .contact-right-panel button[type="submit"], .wpcf7-submit { background-color: var(--primary-blue) !important; color: #fff !important; border: none !important; padding: 12px 30px !important; font-size: 1.1rem !important; font-weight: bold !important; text-transform: uppercase !important; border-radius: 5px !important; cursor: pointer !important; width: 100% !important; transition: background-color 0.3s ease, transform 0.3s ease !important; margin-top: 5px; }
+.contact-right-panel input[type="submit"]:hover, .contact-right-panel button[type="submit"]:hover, .wpcf7-submit:hover { background-color: var(--darker-orange) !important; transform: translateY(-3px) !important; }
 .wpcf7 form .wpcf7-response-output { margin: 0 0 15px 0; }
 /* Stile per la spunta Privacy nei moduli */
 .form-privacy-acceptance { margin-bottom: 20px; font-size: 0.95rem; color: #555; line-height: 1.4; }
@@ -838,39 +804,6 @@ ul.contact-list li { padding-left: 0 !important; display: grid; grid-template-co
 
 /* Limita la larghezza dello slider solo all'interno dei singoli articoli */
 .single-news-content .galleria-slider { max-width: 800px !important; max-height: 450px; margin-left: auto !important; margin-right: auto !important; }
-
-/* ==========================================================================
-   Blocchi Gutenberg: Loop Query Automatica (Design Editorial)
-   ========================================================================== 
-.wp-block-group { padding: 0px !important; }
-.wp-block-query { margin-top: 30px !important; }
-.wp-block-query .wp-block-post-template { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 40px !important; list-style: none !important; padding: 0 !important; margin: 0 !important; }
-.wp-block-post { position: relative !important; display: flex !important; flex-direction: column !important; background: transparent !important; padding: 0 !important; border: none !important; cursor: pointer !important; transition: transform 0.3s ease !important; }
-.wp-block-post:hover { transform: translateY(-5px) !important; }
-.wp-block-post-featured-image { margin: 0 0 15px 0 !important; overflow: hidden !important; aspect-ratio: 3/2 !important; width: 100% !important; border-radius: 8px !important; }
-.wp-block-post-featured-image img, .wp-block-post-featured-image a img { width: 100% !important; height: 100% !important; object-fit: cover !important; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1) !important; display: block !important; }
-.wp-block-post:hover .wp-block-post-featured-image img { transform: scale(1.08) !important; }
-.wp-block-post-date { color: var(--darker-orange) !important; font-weight: 900 !important; font-size: 0.8rem !important; text-transform: uppercase !important; margin: 0 0 5px 0 !important; }
-.wp-block-post-title { 
-    font-family: var(--font-main) !important; 
-    font-size: 1.4rem !important; 
-    font-weight: 900 !important; 
-    color: var(--primary-blue) !important; 
-    text-transform: uppercase !important; 
-    margin: 0 0 10px 0 !important; 
-    line-height: 1.2 !important; 
-    border-left: none !important;
-    padding-left: 0 !important; 
-}
-.wp-block-post-title a { color: inherit !important; text-decoration: none !important; }
-.wp-block-post:hover .wp-block-post-title a { 
-    text-decoration: none !important;
-    border-bottom: 3px solid var(--primary-blue) !important;
-}
-.wp-block-read-more { font-size: 0.85rem !important; font-weight: 700 !important; color: var(--primary-blue) !important; opacity: 0.8 !important; text-decoration: none !important; transition: all 0.3s ease !important; margin: 0 !important; display: inline-block !important; }
-.wp-block-read-more::after { content: '\2192' !important; margin-left: 6px !important; transition: transform 0.3s ease !important; display: inline-block !important; }
-.wp-block-post:hover .wp-block-read-more { opacity: 1 !important; color: var(--darker-orange) !important; }
-.wp-block-post:hover .wp-block-read-more::after { transform: translateX(5px) !important; }*/
 
 /* Blocchi Gutenberg: Loop Query Automatica (Design Editorial) */
 .wp-block-group { padding: 0px !important; }
@@ -1353,14 +1286,14 @@ html body div.tribe-events-calendar-latest-past__event-description.tribe-common-
     
     .tribe-common .tribe-events-calendar-list__event-details, .tribe-events .tribe-events-calendar-list__event-details { display: block !important; width: 100% !important; max-width: 100% !important; padding: 25px !important; }
     
-    /*Vista Giornaliera */
-    .tribe-common .tribe-events-calendar-list__event, .tribe-events .tribe-events-calendar-list__event{ display: block !important; width: 100% !important; }
+    /* Vista Giornaliera */
+    .tribe-common .tribe-events-calendar-day__event-content { display: block !important; width: 100% !important; }
     
-    .tribe-common .tribe-events-calendar-list__event-featured-image-wrapper{ display: block !important; width: 100% !important; max-width: 100% !important; border-right: none !important; border-bottom: 1px solid #eee !important; margin: 0 !important; }
+    .tribe-common .tribe-events-calendar-day__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; flex: none !important; border-right: none !important; border-bottom: 1px solid #eee !important; margin: 0 !important; }
     
-    .tribe-common .tribe-events-calendar-list__event-featured-image{ display: block !important; width: 100% !important; height: 300px !important; min-height: auto !important; object-fit: contain !important; object-position: center !important; }
+    .tribe-common .tribe-events-calendar-day__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; min-height: auto !important; object-fit: contain !important; object-position: center !important; }
     
-    .tribe-common .tribe-events-calendar-list__event-details, .tribe-events .tribe-events-calendar-list__event-details{ display: block !important; width: 100% !important; max-width: 100% !important; padding: 25px !important; }
+    .tribe-common .tribe-events-calendar-day__event-details { display: block !important; width: 100% !important; max-width: 100% !important; flex: none !important; padding: 25px !important; }
 
     /* Ultimi Eventi Passati (La data resta a sx, l'articolo si impila. Object-fit Contain per non tagliare le locandine 9:16) */
     .tribe-events-calendar-latest-past__event { display: block !important; width: 100% !important; max-width: 100% !important; }
@@ -1719,9 +1652,6 @@ header.page-header:has(.subtitle-comp) { padding-top: 20px; }
 .sp-data-table .data-gd { width: 50px !important; }
 .sp-data-table .data-pts { margin-left: 25px !important; width: 60px !important; font-weight: 700 !important; font-size: 1.2rem !important; }
 .sp-data-table .data-position_change, .sp-data-table .data-movement { display: none !important; }
-.sp-data-table tbody tr:has(img[src*="USS_Pitt"]) td { color: blue !important; }
-/* .sp-data-table tbody tr:has(img[src*="USS_Pitt"]) { background-color: rgba(240, 92, 53, 0.05) !important; position: relative; } */
-/* .sp-data-table tbody tr:has(img[src*="USS_Pitt"])::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--secondary-orange); z-index: 2; } */
 
 @media (max-width: 756px) {
     .sp-data-table { min-width: 600px !important; }
@@ -2177,12 +2107,6 @@ main.page-content .match-map-wrapper h4.sp-table-caption,
         display: none; 
     }
 }
-
-/* Animazioni allo Scroll (Fade in up) 
-.fade-in-up { opacity: 0 !important; transform: translateY(40px) !important; transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1) !important; }
-.fade-in-up.is-visible { opacity: 1 !important; transform: translateY(0) !important; }
-@media (prefers-reduced-motion: reduce) { .fade-in-up { opacity: 1 !important; transform: none !important; transition: none !important; } }*/
-
 
 /* ==========================================================================
    FIX COMPLIANZ: Correzione bug "The title" nel banner inglese

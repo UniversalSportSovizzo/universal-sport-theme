@@ -32,7 +32,7 @@
     </section>
     <?php 
     // Controlla se ci sono eventi futuri programmati
-    $future_events = tribe_get_events( [ 'posts_per_page' => 1, 'start_date' => 'now' ] );
+    $future_events = function_exists( 'tribe_get_events' ) ? tribe_get_events( [ 'posts_per_page' => 1, 'start_date' => 'now' ] ) : array();
     if ( ! empty( $future_events ) ) : 
     ?>
     <section class="upcoming-events container" aria-labelledby="titolo-eventi">
@@ -45,9 +45,11 @@
             <?php echo do_shortcode('[eventi_home_split limite="2"]'); ?>
         </div>
         
+        <?php if ( function_exists( 'tribe_get_events_link' ) ) : ?>
         <div class="text-center">
             <a href="<?php echo esc_url( tribe_get_events_link() ); ?>" class="btn-all-events">Tutti i nostri eventi</a>
         </div>
+        <?php endif; ?>
     </section>
     <?php endif; ?>
 

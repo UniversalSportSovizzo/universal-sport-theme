@@ -17,13 +17,13 @@ $defaults = array(
     'link_posts' => get_option( 'sportspress_link_staff', 'yes' ) == 'yes' ? true : false,
 );
 
+extract( $defaults, EXTR_SKIP );
+
 $staffs = array_filter( sp_array_between( (array) get_post_meta( $id, 'sp_staff', false ), 0, $index ) );
 
 if ( ! $staffs ) {
     return;
 }
-
-extract( $defaults, EXTR_SKIP );
 ?>
 <div class="sp-template sp-template-event-staff">
     <p class="sp-event-staff">

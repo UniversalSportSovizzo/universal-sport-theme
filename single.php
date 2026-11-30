@@ -1,6 +1,6 @@
 <?php get_header(); ?>
 
-<main class="container page-content single-news-main">
+<main id="contenuto-principale" class="container page-content single-news-main">
     <?php
     // Inizia il loop (ciclo) di WordPress
     if ( have_posts() ) :

@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
         menuToggle.addEventListener('click', () => {
             offcanvasMenu.classList.add('open');
             document.body.classList.add('no-scroll'); // Blocca lo scroll del sito
+            menuToggle.setAttribute('aria-expanded', 'true');
         });
     }
 
@@ -26,6 +27,9 @@ document.addEventListener('DOMContentLoaded', function() {
         menuClose.addEventListener('click', () => {
             offcanvasMenu.classList.remove('open');
             document.body.classList.remove('no-scroll'); // Sblocca lo scroll del sito
+            if (menuToggle) {
+                menuToggle.setAttribute('aria-expanded', 'false');
+            }
         });
     }
 
@@ -33,12 +37,14 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function(event) {
         if (offcanvasMenu && offcanvasMenu.classList.contains('open')) {
             const isClickInsideMenu = offcanvasMenu.contains(event.target);
-            const isClickOnToggle = menuToggle.contains(event.target);
+            const isClickOnToggle = menuToggle && menuToggle.contains(event.target);
 
             if (!isClickInsideMenu && !isClickOnToggle) {
                 offcanvasMenu.classList.remove('open');
                 document.body.classList.remove('no-scroll'); // Sblocca lo scroll del sito
-                menuToggle.setAttribute('aria-expanded', 'false'); 
+                if (menuToggle) {
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
             }
         }
     });
@@ -80,7 +86,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // === FIX NAVIGAZIONE TASTIERA E LOOP INFINITO ===
         // Questo blocco DEVE stare dentro il forEach
         gallery.setAttribute('tabindex', '0');
-        gallery.style.outline = 'none';
         
         gallery.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -141,8 +146,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (jQuery(this).attr('href') === '#') {
             e.preventDefault(); // Blocca sempre il salto pagina verso l'alto
             
-            // ESEGUIAMO LA LOGICA DI APERTURA/CHIUSURA SOLO SU MOBILE (sotto i 768px)
-            if (window.innerWidth <= 768) {
+            // ESEGUIAMO LA LOGICA DI APERTURA/CHIUSURA SOLO SU MOBILE/TABLET (sotto i 900px, allineato al CSS off-canvas)
+            if (window.innerWidth <= 900) {
                 var $subMenu = jQuery(this).siblings('.sub-menu');
                 
                 // Se la tendina è già aperta (visibile) e clicco di nuovo
@@ -160,21 +165,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     $subMenu.slideDown(250);
                 }
             }
-            // Su desktop (> 768px) il JS si ferma al preventDefault() e lascia fare all'hover del CSS
+            // Su desktop (> 900px) il JS si ferma al preventDefault() e lascia fare all'hover del CSS
         }
     });
-
-
-    /*// === NUOVO: ANIMAZIONI FADE-IN-UP ===
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target); // Fa l'animazione solo la prima volta
-            }
-        });
-    }, { threshold: 0.15 }); 
-
-    document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));*/
 
 });
