@@ -154,22 +154,6 @@
     height: auto !important;
 }
 
-@media (max-width: 550px) {
-    .tribe-common .tribe-events-calendar-day__event-description,
-    .tribe-common .tribe-events-calendar-day__event-description p {
-        display: -webkit-box !important;
-        -webkit-line-clamp: 4 !important;
-        line-clamp: 4 !important;
-        -webkit-box-orient: vertical !important;
-        overflow: hidden !important;
-    }
-}
-
-/* Responsive Mobile (Unica colonna) */
-@media (max-width: 768px) {
-    .tribe-events-calendar-day { grid-template-columns: 1fr !important; }
-}
-
 .tribe-events .tribe-events-c-subscribe-dropdown__button {
     border-color: var(--primary-blue) !important;
     color: var(--primary-blue) !important;
@@ -249,177 +233,7 @@ html[lang^="en"] .tribe-events-back a::after { content: 'ALL EVENTS' !important;
 .tribe-events-back a:hover::before { transform: translateX(-5px) !important; }
 
 
-/* --- 9. MEDIA QUERIES (RESPONSIVE) --- */
-
-/* Tablet & Laptop (Sotto i 1250px) - IMPILAMENTO PER EVENTI FUTURI E PASSATI */
-@media (max-width: 1250px) {
-
-    /* Eventi Futuri*/
-    .tribe-common .tribe-events-calendar-list__event, .tribe-events .tribe-events-calendar-list__event { display: block !important; width: 100% !important; }
-    
-    .tribe-common .tribe-events-calendar-list__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; border-right: none !important; border-bottom: 1px solid #eee !important; margin: 0 !important; }
-    
-    .tribe-common .tribe-events-calendar-list__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; min-height: auto !important; object-fit: contain !important; object-position: center !important; }
-    
-    .tribe-common .tribe-events-calendar-list__event-details, .tribe-events .tribe-events-calendar-list__event-details { display: block !important; width: 100% !important; max-width: 100% !important; padding: 25px !important; }
-    
-    /* Vista Giornaliera */
-    .tribe-common .tribe-events-calendar-day__event-content { display: block !important; width: 100% !important; }
-    
-    .tribe-common .tribe-events-calendar-day__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; flex: none !important; border-right: none !important; border-bottom: 1px solid #eee !important; margin: 0 !important; }
-    
-    .tribe-common .tribe-events-calendar-day__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; min-height: auto !important; object-fit: contain !important; object-position: center !important; }
-    
-    .tribe-common .tribe-events-calendar-day__event-details { display: block !important; width: 100% !important; max-width: 100% !important; flex: none !important; padding: 25px !important; }
-
-    /* Ultimi Eventi Passati (La data resta a sx, l'articolo si impila. Object-fit Contain per non tagliare le locandine 9:16) */
-    .tribe-events-calendar-latest-past__event { display: block !important; width: 100% !important; max-width: 100% !important; }
-    .tribe-events-calendar-latest-past__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 0 15px 0 !important; padding: 0 !important; }
-    .tribe-events-calendar-latest-past__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; object-fit: contain !important; object-position: center !important; border-radius: 0 !important; background: transparent !important; }
-    .tribe-events-calendar-latest-past__event-details { display: block !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
-}
-
-/* Tablet Verticale & Mobile Orizzontale (Sotto i 768px) */
-@media (max-width: 768px) {
-    /* Liste a 1 singola colonna per tutti */
-    .tribe-common .tribe-events-calendar-list, .tribe-events-calendar-latest-past { grid-template-columns: 1fr !important; max-width: 550px !important; margin-left: auto !important; margin-right: auto !important; }
-    .tribe-events-calendar-latest-past { gap: 40px !important; }
-    .tribe-events-calendar-latest-past__heading { font-size: 1.6rem !important; margin-bottom: 15px !important; }
-    .tribe-common .tribe-events-calendar-list__event-row { max-width: 500px !important; margin-left: auto !important; margin-right: auto !important; }
-    
-    /* Eventi Futuri (Correzioni testo) */
-    .tribe-common .tribe-events-calendar-list__event-description p { font-size: 1rem !important; color: #555 !important; line-height: 1.5 !important; margin: 0 !important; }
-    
-    /* Evento Singolo - Elementi impilati */
-    .tribe-events-event-image, .tribe-events-single .tribe-events-event-image { float: none !important; width: 100% !important; margin: 0 0 30px 0 !important; }
-    .tribe-events-single-section.tribe-events-event-meta { padding: 25px 20px !important; gap: 30px !important; }
-    .tribe-events-venue-map { flex: 1 1 100% !important; height: 300px !important; }
-    .tribe-events-venue-map iframe { height: 300px !important; }
-}
-
-/* ==========================================================================
-   FIX LOCANDINA VERTICALE (Vista Giornaliera / Singolo Evento)
-   ========================================================================== */
-@media (max-width: 480px) {
-    
-    /* Forza la card a diventare verticale (immagine sopra, testo sotto) */
-    .tribe-common .tribe-events-calendar-day__event-content { 
-        display: flex !important; 
-        flex-direction: column !important; 
-        width: 100% !important; 
-    }
-    
-    /* Contenitore dell'immagine */
-    .tribe-common .tribe-events-calendar-day__event-featured-image-wrapper { 
-        display: block !important; 
-        width: 100% !important; 
-        max-width: 100% !important; 
-        flex: none !important;
-        border-right: none !important; 
-        border-bottom: 1px solid #eee !important; 
-        margin: 0 !important; 
-    }
-    
-    /* L'immagine si adatta perfettamente con un'altezza pulita e controllata */
-    .tribe-common .tribe-events-calendar-day__event-featured-image { 
-        display: block !important; 
-        width: 100% !important; 
-        height: 260px !important; /* Altezza fissa e ordinata, identica alle card standard */
-        min-height: unset !important; 
-        object-fit: contain !important; /* Taglia l'eccesso pulito senza deformare */
-        object-position: center top !important; 
-    }
-    
-    /* Contenuto testuale sotto */
-    .tribe-common .tribe-events-calendar-day__event-details { 
-        display: flex !important; 
-        flex-direction: column !important;
-        width: 100% !important; 
-        max-width: 100% !important; 
-        flex: none !important;
-        padding: 20px !important; 
-        min-height: unset !important;
-    }
-}
-
-/* Smartphone (Sotto i 500px) */
-@media (max-width: 500px) {
-    /* Avviso Evento Passato compatto */
-    .tribe-events-single .tribe-events-notices, .tribe-events-notices { padding: 12px 15px !important; margin: 20px 0 !important; }
-    .tribe-events-notices > ul > li { font-size: 0.95rem !important; }
-    .tribe-events-notices > ul > li::before { font-size: 1.2rem !important; margin-right: 10px !important; }
-}
-
-/* Smartphone Piccoli (Sotto i 400px) */
-@media (max-width: 400px) {
-    /* Lista Eventi Futuri - Troncatura extra */
-    .tribe-common .tribe-events-calendar-list__event-description { display: -webkit-box !important; -webkit-line-clamp: 3 !important; line-clamp: 3 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }
-    html body .tribe-events-calendar-latest-past__heading, .tribe-events-calendar-latest-past__heading { font-size: 1.3rem !important; }
-    
-    /* Singolo Evento - Modifica testi blindata */
-    html body h1.tribe-events-single-event-title, h1.tribe-events-single-event-title { font-size: 1.5rem !important; line-height: 1.4 !important;}
-    html body div.tribe-events-single-event-description h2, div.tribe-events-single-event-description h2 { font-size: 1.2rem !important; margin-top: 15px !important; margin-bottom: 10px !important; }
-    html body h2.tribe-events-single-section-title, h2.tribe-events-single-section-title { font-size: 1.3rem !important; margin-bottom: 15px !important; }
-    html body div.tribe-events-single-event-description p, div.tribe-events-single-event-description p { font-size: 0.95rem !important; }
-    html body div.tribe-events-single-event-description ul li, div.tribe-events-single-event-description ul li, html body div.tribe-events-single-event-description ol li, div.tribe-events-single-event-description ol li { font-size: 0.95rem !important; }
-}
-
-
-/* ==========================================================================
-   FIX: CALENDARIO A TENDINA (DATEPICKER) ANCORATO AL BOTTONE E SCORREVOLE
-   ========================================================================== */
-@media (max-width: 768px) {
-    /* 1. Usiamo il genitore esatto del bottone come "ancora" */
-    .tribe-events-c-top-bar__datepicker {
-        position: relative !important;
-    }
-
-    /* 2. Il contenitore si attacca sotto al bottone, senza allargarsi a tutto schermo */
-    .tribe-events-c-top-bar__datepicker-container {
-        position: absolute !important;
-        top: 100% !important; /* Si appoggia esattamente sotto il bottone */
-        left: 0 !important; /* Allineato a sinistra del bottone */
-        transform: none !important; /* Annulla il centraggio forzato precedente */
-        width: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        z-index: 9999 !important; /* Sta sopra agli altri eventi */
-    }
-
-    /* 3. Il calendario vero e proprio: grandezza compatta, blocca il JS e SCORRE */
-    .tribe-events-c-top-bar__datepicker-container .datepicker {
-        position: relative !important; /* FONDAMENTALE: blocca il JS e permette lo scorrimento */
-        top: 10px !important; /* Lascia un piccolo spazietto dal bottone */
-        left: 0 !important; /* Blocca il calcolo sballato del JS */
-        margin: 0 !important;
-        width: 363px !important; /* La grandezza originale e compatta del calendario */
-        max-width: 90vw !important; /* Sicurezza: non supera mai lo schermo sui telefoni piccolissimi */
-        box-sizing: border-box !important;
-        background-color: #fff !important;
-        border-radius: 8px !important;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
-        padding: 0 12px 12px 12px !important;
-    }
-
-    /* 4. Mantiene in ordine la griglia dei numeri per non sformarla */
-    .tribe-events-c-top-bar__datepicker-container .datepicker table {
-        width: 100% !important;
-        margin: 0 !important;
-        table-layout: fixed !important;
-    }
-
-    /* 5. Aggiustiamo i font internamente per farli respirare */
-    .tribe-events-c-top-bar__datepicker-container .datepicker td,
-    .tribe-events-c-top-bar__datepicker-container .datepicker th {
-        padding: 6px 2px !important;
-        font-size: 0.95rem !important;
-        text-align: center !important;
-    }
-}
-
-/* ========================================================
-   FIX INFALLIBILE: METADATI THE EVENTS CALENDAR (Solo iframe custom)
-   ======================================================== */
+/* --- 9. METADATI THE EVENTS CALENDAR (Solo iframe custom) --- */
 
 /* 1. Contenitore Principale Flexbox */
 body #tribe-events-content .tribe-events-single-section.tribe-events-event-meta {
@@ -490,7 +304,6 @@ body #tribe-events-content .tribe-events-single-section.tribe-events-event-meta:
     margin-top: 0 !important; /* Rimuove lo spazio che lo mandava a capo */
 }
 
-
 /* 4. LAYOUT INTERNO DEL LUOGO E DELLA MAPPA SU DESKTOP */
 /* Il titolo e le vie si fermano a metà del contenitore Luogo */
 body #tribe-events-content .tribe-events-meta-group-venue h2.tribe-events-single-section-title,
@@ -526,16 +339,88 @@ body #tribe-events-content .uss-custom-venue-map iframe {
     margin: 0 !important;
 }
 
+/* ==========================================================================
+   10. MEDIA QUERIES CONSOLIDATE (THE EVENTS CALENDAR)
+   ========================================================================== */
 
-/* 5. VISTA MOBILE (Schermi piccoli) - Reset Totale a 1 Colonna */
-@media screen and (max-width: 768px) {
-    /* Il contenitore impila tutto in verticale */
+/* Tablet & Laptop (Sotto i 1250px) - IMPILAMENTO PER EVENTI FUTURI E PASSATI */
+@media (max-width: 1250px) {
+    /* Eventi Futuri */
+    .tribe-common .tribe-events-calendar-list__event, .tribe-events .tribe-events-calendar-list__event { display: block !important; width: 100% !important; }
+    .tribe-common .tribe-events-calendar-list__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; border-right: none !important; border-bottom: 1px solid #eee !important; margin: 0 !important; }
+    .tribe-common .tribe-events-calendar-list__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; min-height: auto !important; object-fit: contain !important; object-position: center !important; }
+    .tribe-common .tribe-events-calendar-list__event-details, .tribe-events .tribe-events-calendar-list__event-details { display: block !important; width: 100% !important; max-width: 100% !important; padding: 25px !important; }
+
+    /* Vista Giornaliera */
+    .tribe-common .tribe-events-calendar-day__event-content { display: block !important; width: 100% !important; }
+    .tribe-common .tribe-events-calendar-day__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; flex: none !important; border-right: none !important; border-bottom: 1px solid #eee !important; margin: 0 !important; }
+    .tribe-common .tribe-events-calendar-day__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; min-height: auto !important; object-fit: contain !important; object-position: center !important; }
+    .tribe-common .tribe-events-calendar-day__event-details { display: block !important; width: 100% !important; max-width: 100% !important; flex: none !important; padding: 25px !important; }
+
+    /* Ultimi Eventi Passati (La data resta a sx, l'articolo si impila. Object-fit Contain per non tagliare le locandine 9:16) */
+    .tribe-events-calendar-latest-past__event { display: block !important; width: 100% !important; max-width: 100% !important; }
+    .tribe-events-calendar-latest-past__event-featured-image-wrapper { display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 0 15px 0 !important; padding: 0 !important; }
+    .tribe-events-calendar-latest-past__event-featured-image { display: block !important; width: 100% !important; height: 300px !important; object-fit: contain !important; object-position: center !important; border-radius: 0 !important; background: transparent !important; }
+    .tribe-events-calendar-latest-past__event-details { display: block !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+}
+
+/* Tablet Verticale & Mobile Orizzontale (Sotto i 768px) - Blocco unico consolidato */
+@media (max-width: 768px) {
+    /* Liste, vista giornaliera e passati a 1 colonna */
+    .tribe-events-calendar-day { grid-template-columns: 1fr !important; }
+    .tribe-common .tribe-events-calendar-list, .tribe-events-calendar-latest-past { grid-template-columns: 1fr !important; max-width: 550px !important; margin-left: auto !important; margin-right: auto !important; }
+    .tribe-events-calendar-latest-past { gap: 40px !important; }
+    .tribe-events-calendar-latest-past__heading { font-size: 1.6rem !important; margin-bottom: 15px !important; }
+    .tribe-common .tribe-events-calendar-list__event-row { max-width: 500px !important; margin-left: auto !important; margin-right: auto !important; }
+    .tribe-common .tribe-events-calendar-list__event-description p { font-size: 1rem !important; color: #555 !important; line-height: 1.5 !important; margin: 0 !important; }
+
+    /* Datepicker ancorato al bottone e scorrevole */
+    .tribe-events-c-top-bar__datepicker { position: relative !important; }
+    .tribe-events-c-top-bar__datepicker-container {
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        transform: none !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        z-index: 9999 !important;
+    }
+    .tribe-events-c-top-bar__datepicker-container .datepicker {
+        position: relative !important;
+        top: 10px !important;
+        left: 0 !important;
+        margin: 0 !important;
+        width: 363px !important;
+        max-width: 90vw !important;
+        box-sizing: border-box !important;
+        background-color: #fff !important;
+        border-radius: 8px !important;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        padding: 0 12px 12px 12px !important;
+    }
+    .tribe-events-c-top-bar__datepicker-container .datepicker table {
+        width: 100% !important;
+        margin: 0 !important;
+        table-layout: fixed !important;
+    }
+    .tribe-events-c-top-bar__datepicker-container .datepicker td,
+    .tribe-events-c-top-bar__datepicker-container .datepicker th {
+        padding: 6px 2px !important;
+        font-size: 0.95rem !important;
+        text-align: center !important;
+    }
+
+    /* Evento Singolo - Elementi impilati, metadati e mappa */
+    .tribe-events-event-image, .tribe-events-single .tribe-events-event-image { float: none !important; width: 100% !important; margin: 0 0 30px 0 !important; }
+    .tribe-events-venue-map { flex: 1 1 100% !important; height: 300px !important; }
+    .tribe-events-venue-map iframe { height: 300px !important; }
+
     body #tribe-events-content .tribe-events-single-section.tribe-events-event-meta {
         flex-direction: column !important;
         padding: 25px 20px !important;
+        gap: 30px !important;
     }
-
-    /* Annulla larghezze, margini e regole per Dettagli, Organizzatore e Luogo */
     body #tribe-events-content .tribe-events-meta-group-details,
     body #tribe-events-content .tribe-events-single-section.tribe-events-event-meta:not(:has(.tribe-events-meta-group-organizer)) .tribe-events-meta-group-details,
     body #tribe-events-content .tribe-events-meta-group-organizer,
@@ -547,16 +432,12 @@ body #tribe-events-content .uss-custom-venue-map iframe {
         margin: 0 0 25px 0 !important;
         padding: 0 !important;
     }
-
-    /* Mette una linea separatrice sopra la sezione Luogo */
     body #tribe-events-content .tribe-events-meta-group-venue,
     body #tribe-events-content .tribe-events-single-section.tribe-events-event-meta:not(:has(.tribe-events-meta-group-organizer)) .tribe-events-meta-group-venue {
         margin-bottom: 0 !important;
         display: block !important;
-        min-height: auto !important; /* Togli il vincolo di altezza desktop */
+        min-height: auto !important;
     }
-
-    /* Allarga il testo del Luogo a schermo intero */
     body #tribe-events-content .tribe-events-meta-group-venue h2.tribe-events-single-section-title,
     body #tribe-events-content .tribe-events-meta-group-venue .tribe-events-meta-list,
     body #tribe-events-content .tribe-events-meta-group-venue .tribe-events-meta-list li {
@@ -564,8 +445,6 @@ body #tribe-events-content .uss-custom-venue-map iframe {
         max-width: 100% !important;
         padding-right: 0 !important;
     }
-
-    /* RIPRISTINO DELLA MAPPA: La riportiamo nel flusso di lettura annullando "absolute" */
     body #tribe-events-content .uss-custom-venue-map {
         position: relative !important;
         top: auto !important;
@@ -578,9 +457,72 @@ body #tribe-events-content .uss-custom-venue-map iframe {
         padding: 0 !important;
         display: block !important;
     }
-
     body #tribe-events-content .uss-custom-venue-map iframe {
         max-width: 100% !important;
-        height: 250px !important; /* Un po' più alta per navigarla con le dita */
+        height: 250px !important;
     }
+}
+
+/* Vista Giornaliera - Troncatura descrizione sotto i 550px */
+@media (max-width: 550px) {
+    .tribe-common .tribe-events-calendar-day__event-description,
+    .tribe-common .tribe-events-calendar-day__event-description p {
+        display: -webkit-box !important;
+        -webkit-line-clamp: 4 !important;
+        line-clamp: 4 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+    }
+}
+
+/* Smartphone (Sotto i 500px) */
+@media (max-width: 500px) {
+    .tribe-events-single .tribe-events-notices, .tribe-events-notices { padding: 12px 15px !important; margin: 20px 0 !important; }
+    .tribe-events-notices > ul > li { font-size: 0.95rem !important; }
+    .tribe-events-notices > ul > li::before { font-size: 1.2rem !important; margin-right: 10px !important; }
+}
+
+/* Locandina Verticale Vista Giornaliera (Sotto i 480px) */
+@media (max-width: 480px) {
+    .tribe-common .tribe-events-calendar-day__event-content {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+    .tribe-common .tribe-events-calendar-day__event-featured-image-wrapper {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        border-right: none !important;
+        border-bottom: 1px solid #eee !important;
+        margin: 0 !important;
+    }
+    .tribe-common .tribe-events-calendar-day__event-featured-image {
+        display: block !important;
+        width: 100% !important;
+        height: 260px !important;
+        min-height: unset !important;
+        object-fit: contain !important;
+        object-position: center top !important;
+    }
+    .tribe-common .tribe-events-calendar-day__event-details {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        padding: 20px !important;
+        min-height: unset !important;
+    }
+}
+
+/* Smartphone Piccoli (Sotto i 400px) */
+@media (max-width: 400px) {
+    html body .tribe-events-calendar-latest-past__heading, .tribe-events-calendar-latest-past__heading { font-size: 1.3rem !important; }
+    html body h1.tribe-events-single-event-title, h1.tribe-events-single-event-title { font-size: 1.5rem !important; line-height: 1.4 !important; }
+    html body div.tribe-events-single-event-description h2, div.tribe-events-single-event-description h2 { font-size: 1.2rem !important; margin-top: 15px !important; margin-bottom: 10px !important; }
+    html body h2.tribe-events-single-section-title, h2.tribe-events-single-section-title { font-size: 1.3rem !important; margin-bottom: 15px !important; }
+    html body div.tribe-events-single-event-description p, div.tribe-events-single-event-description p { font-size: 0.95rem !important; }
+    html body div.tribe-events-single-event-description ul li, div.tribe-events-single-event-description ul li, html body div.tribe-events-single-event-description ol li, div.tribe-events-single-event-description ol li { font-size: 0.95rem !important; }
 }
