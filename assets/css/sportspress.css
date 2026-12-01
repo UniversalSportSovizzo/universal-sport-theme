@@ -35,7 +35,7 @@ header.page-header:has(.subtitle-comp) { padding-top: 20px; }
 .sp-league-table tbody tr:hover, .sp-player-list tbody tr:hover { background-color: #fafafa; }
 .sp-league-table .data-rank, .sp-player-list .data-rank { font-weight: 700; font-size: 1.15rem; }
 .sp-league-table .data-name, .sp-player-list .data-name { text-align: left; font-weight: 700; display: flex; align-items: center; font-size: 1.2rem; max-width: fit-content; }
-.sp-league-table .data-name img, .sp-player-list .data-name img { margin-right: 15px; max-width: 35px; height: auto; display: block; }
+.sp-league-table .data-name img { margin-right: 15px; max-width: 35px; height: auto; display: block; }
 
 /* Widget Classifica SportsPress (isolato su .sp-league-table) */
 .sp-league-table { min-width: 700px; }
@@ -129,7 +129,7 @@ main.page-content.single-match-custom .sp-template:not(.sp-template-event-staff)
 .sp-event-logos-2 .sp-team-name { font-size: 1.8rem; color: var(--primary-blue); font-weight: 900; text-transform: uppercase; white-space: normal; line-height: 1.2; letter-spacing: -0.5px; }
 .sp-dynamic-center { white-space: nowrap; padding: 10px 40px; border-radius: 60px; margin: 0 15px; letter-spacing: 1px; display: inline-flex; align-items: center; justify-content: center; }
 .sp-dynamic-center.is-score { font-size: 2.8rem; color: var(--primary-blue); font-weight: 900; background: #fff; border: 2px solid var(--primary-blue); box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
-.sp-dynamic-center.is-time { font-size: 2rem; color: #777; font-weight: 700; border: 2px dashed #ddd; background: #fafafa; }
+.sp-dynamic-center.is-time { font-size: 2rem; color: #555; font-weight: 700; border: 2px dashed #ddd; background: #fafafa; }
 .mancity.no-hover-effect:hover { background: transparent; }
 
 /* --- 2. FORMAZIONI E STAFF TECNICO --- */
@@ -180,19 +180,21 @@ html[lang^="en"] .sp-template-event-staff::before { content: "Technical Staff"; 
 /* --- 3. NUOVE SEZIONI MODERNE (PARZIALI, DETTAGLI, LUOGO) --- */
 .match-modern-sections { max-width: 1000px; margin: 0 auto 40px auto; display: flex; flex-direction: column; gap: 30px; }
 .match-info-card { background: #fff; border-radius: 12px; padding: 28px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-bottom: 5px solid var(--secondary-orange); min-width: 0; overflow: hidden; }
+.match-info-card h2,
 .match-info-card h3 { color: var(--primary-blue); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; margin: 0 0 22px 0; border-left: 5px solid var(--accent-yellow); padding-left: 15px; display: flex; align-items: center; gap: 12px; }
+.match-info-card h2 i,
 .match-info-card h3 i { color: var(--secondary-orange); font-size: 1.25rem; }
 
 /* Tabellone Parziali (1° - 4° Tempo) */
 .quarters-scoreboard { display: flex; flex-direction: column; gap: 8px; }
 .quarters-row { display: grid; grid-template-columns: 1.8fr repeat(5, 1fr); align-items: center; padding: 12px 18px; border-radius: 8px; background: #f7f9fc; }
-.quarters-row.quarters-header { background: transparent; padding-bottom: 6px; font-size: 0.85rem; text-transform: uppercase; font-weight: 900; color: #777; }
-.q-team-col { display: flex; align-items: center; gap: 12px; font-weight: 900; color: var(--primary-blue); font-size: 1.05rem; text-align: left; }
+.quarters-row.quarters-header { background: transparent; padding-bottom: 6px; font-size: 0.85rem; text-transform: uppercase; font-weight: 900; color: #555; }
+.q-team-col { display: flex; align-items: center; gap: 12px; padding-right: 12px; font-weight: 900; color: var(--primary-blue); font-size: 1.05rem; text-align: left; }
 .q-team-col img { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
 .q-period-col { text-align: center; font-weight: 700; color: var(--primary-blue); font-size: 1.15rem; }
-.quarters-header .q-period-col { color: #666; font-size: 0.85rem; }
-.q-total-col { font-weight: 900; color: var(--secondary-orange); background: rgba(235, 90, 45, 0.08); padding: 6px 0; border-radius: 6px; }
-.quarters-header .q-total-col { background: transparent; color: var(--primary-blue); }
+.quarters-header .q-period-col { color: #555; font-size: 0.85rem; }
+.q-total-col { font-weight: 900; color: var(--darker-orange); background: #fff; border: 1px solid rgba(200, 70, 30, 0.25); padding: 5px 0; border-radius: 6px; }
+.quarters-header .q-total-col { background: transparent; border-color: transparent; color: var(--primary-blue); }
 
 /* Griglia 40/60 rigorosa per Dettagli e Luogo */
 .single-match-info-grid {

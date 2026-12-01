@@ -149,7 +149,7 @@
                 <?php if ($is_played && $has_periods) : ?>
                 <!-- CARD RISULTATI PARZIALI -->
                 <div class="match-info-card match-results-card">
-                    <h3><i class="fa-solid fa-futbol"></i> Risultati Parziali</h3>
+                    <h2><i class="fa-solid fa-futbol" aria-hidden="true"></i> Risultati Parziali</h2>
                     <div class="quarters-scoreboard">
                         <div class="quarters-row quarters-header">
                             <div class="q-team-col">Squadra</div>
@@ -186,7 +186,7 @@
                 <div class="single-match-info-grid">
                     <!-- CARD DETTAGLI -->
                     <div class="match-info-card">
-                        <h3><i class="fa-solid fa-calendar-check"></i> Dettagli</h3>
+                        <h2><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Dettagli</h2>
                         <div class="match-info-content">
                             <div class="info-row">
                                 <span class="info-label"><i class="fa-regular fa-calendar"></i> Data</span>
@@ -214,7 +214,7 @@
                     <!-- CARD LUOGO + MAPPA -->
                     <?php if ($venue_name) : ?>
                     <div class="match-info-card">
-                        <h3><i class="fa-solid fa-location-dot"></i> Luogo</h3>
+                        <h2><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Luogo</h2>
                         <div class="match-info-content">
                             <div class="venue-badge-title">
                                 <strong><?php echo esc_html($venue_name); ?></strong>

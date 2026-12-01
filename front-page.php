@@ -3,9 +3,9 @@
 <main id="contenuto-principale" class="home">
     <section class="champion-hero-image">
         <?php if ( function_exists( 'uss_is_english' ) && uss_is_english() ) : ?>
-            <img src="/wp-content/uploads/2026/11/uss_foto_home-scaled.png" alt="The Universal Sport Sovizzo team celebrates, raising the cup with medals around their necks" class="hero-team-photo" onerror="this.classList.add('hide-on-error');">
+            <img src="/wp-content/uploads/2026/12/uss_foto_home-scaled-1.webp" alt="The Universal Sport Sovizzo team celebrates, raising the cup with medals around their necks" class="hero-team-photo" width="2401" height="1600" fetchpriority="high" decoding="async" onerror="this.classList.add('hide-on-error');">
         <?php else : ?>
-            <img src="/wp-content/uploads/2026/11/uss_foto_home-scaled.png" alt="La squadra Universal Sport Sovizzo esulta alzando la coppa con le medaglie al collo" class="hero-team-photo" onerror="this.classList.add('hide-on-error');">
+            <img src="/wp-content/uploads/2026/12/uss_foto_home-scaled-1.webp" alt="La squadra Universal Sport Sovizzo esulta alzando la coppa con le medaglie al collo" class="hero-team-photo" width="2401" height="1600" fetchpriority="high" decoding="async" onerror="this.classList.add('hide-on-error');">
         <?php endif; ?>
     </section>
     

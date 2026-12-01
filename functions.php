@@ -1044,6 +1044,11 @@ function uss_clean_sportspress_assets() {
             wp_dequeue_script( 'contact-form-7' );
             wp_dequeue_script( 'swv' );
         }
+
+        // Rimuove Dashicons dal frontend per visitatori non loggati (nessun plugin attivo li usa lato guest)
+        if ( ! is_user_logged_in() ) {
+            wp_dequeue_style( 'dashicons' );
+        }
         
         // NOTA: Non stiamo disattivando 'leaflet_stylesheet' e 'leaflet_js'.
         // Questi sono i file della mappa (OpenStreetMaps) che ci servono ancora 

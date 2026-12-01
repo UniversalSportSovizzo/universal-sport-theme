@@ -764,63 +764,6 @@ function uss_ultime_news_shortcode($atts) {
 }
 add_shortcode('ultime_news', 'uss_ultime_news_shortcode');
 
-
-/**
- * Visualizza i prossimi eventi estratti da "The Events Calendar".
- * @param limite - Numero di eventi da mostrare.
- * Esempio: [ultimi_eventi limite="4"]
- */
-function uss_prossimi_eventi_shortcode($atts) {
-    $a = shortcode_atts( array( 'limite' => 4 ), $atts );
-    $output = '<div class="news-home-grid">';
-
-    if ( function_exists('tribe_get_events') ) {
-        $events = tribe_get_events( array(
-            'posts_per_page' => intval($a['limite']),
-            'start_date'     => 'now',
-        ) );
-
-        if ( ! empty( $events ) ) {
-            global $post;
-            foreach ( $events as $post ) {
-                setup_postdata( $post );
-                $titolo = get_the_title();
-                $link = get_permalink();
-                $data_evento = tribe_get_start_date( get_the_ID(), false, 'd F Y' );
-                $riassunto = wp_trim_words(get_the_excerpt(), 12, '...'); 
-                $immagine = get_the_post_thumbnail_url(get_the_ID(), 'large');
-                $alt_text = get_post_meta( get_post_thumbnail_id( get_the_ID() ), '_wp_attachment_image_alt', true );
-                
-                if (!$immagine) {
-                    $immagine_html = '<div class="news-home-img-placeholder">Nessuna locandina</div>';
-                } else {
-                    $immagine_html = '<img src="' . esc_url($immagine) . '" alt="' . esc_attr($alt_text) . '">';
-                }
-
-                // Aggiunta la classe modificatore "is-event-card"
-                $output .= '<article class="news-home-card is-event-card">';
-                $output .= '<div class="news-home-img"><a href="' . esc_url($link) . '">' . $immagine_html . '</a></div>';
-                $output .= '<div class="news-home-content">';
-                
-                // Aggiunta la classe modificatore "is-event-date"
-                $output .= '<span class="news-home-date is-event-date">' . strtoupper(esc_html($data_evento)) . '</span>';
-                $output .= '<h3><a href="' . esc_url($link) . '" class="news-home-title-link is-event-title-link">' . esc_html($titolo) . '</a></h3>';
-                $output .= '<p class="news-home-excerpt">' . esc_html($riassunto) . '</p>';
-                $output .= '<a href="' . esc_url($link) . '" class="read-more is-event-link">Scopri di più</a>';
-                $output .= '</div></article>';
-            }
-            wp_reset_postdata();
-        } else {
-            $output .= '<p class="text-center news-home-empty">Nessun evento in programma al momento.</p>';
-        }
-    } else {
-         $output .= '<p class="text-center news-home-empty">Il plugin The Events Calendar non è attivo.</p>';
-    }
-    $output .= '</div>';
-    return $output;
-}
-add_shortcode('ultimi_eventi', 'uss_prossimi_eventi_shortcode');
-
 // ==========================================================================
 // 6. UTILITÀ TESTUALI
 // ==========================================================================
@@ -890,7 +833,7 @@ function shortcode_eventi_split_layout_custom($atts) {
                     
                     echo '<div class="evento-compatto-info">';
                     echo '<span class="evento-compatto-data">' . esc_html($formatted_date) . ' - ' . esc_html($formatted_time) . '</span>';
-                    echo '<h4 class="evento-compatto-titolo"><a href="' . esc_url($link) . '">' . esc_html($title) . '</a></h4>';
+                    echo '<h3 class="evento-compatto-titolo"><a href="' . esc_url($link) . '">' . esc_html($title) . '</a></h3>';
                     if (!empty($excerpt)) {
                         echo '<p class="evento-compatto-excerpt">' . esc_html($excerpt) . '</p>';
                     }

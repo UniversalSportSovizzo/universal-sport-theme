@@ -161,7 +161,7 @@ main.home { padding: 0; }
 
 /* Hero e Banner Campioni */
 .champion-hero-image { width: 100%; background-color: var(--primary-blue); }
-.hero-team-photo { width: 100%; margin: auto; max-height: 550px; object-fit: cover; display: block; }
+.hero-team-photo { width: 100%; height: auto; margin: auto; max-height: 550px; object-fit: cover; display: block; }
 .champion-banner { background-color: var(--primary-blue); padding: 30px 20px; margin-bottom: 20px; border-bottom: 5px solid var(--secondary-orange); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
 .champion-banner .title-gold { font-size: 4rem; color: var(--accent-yellow); text-transform: uppercase; font-weight: 900; margin-bottom: 20px; text-shadow: none; line-height: 1.1; }
 .champion-banner .subtitle-epic { font-size: 1.5rem; color: var(--secondary-orange); font-weight: 700; margin: 0; text-shadow: none; }
@@ -1145,9 +1145,10 @@ html[lang^="en"] a.cmplz-link.privacy-statement::after {
         margin-bottom: 8px;
         border-left-width: 3px;
     }
+    h3.evento-compatto-titolo,
     .evento-compatto-titolo {
-        font-size: 1rem;
-        margin-bottom: 5px;
+        font-size: 1rem !important;
+        margin: 0 0 5px 0;
     }
     .evento-compatto-info .read-more {
         font-size: 0.75rem;

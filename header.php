@@ -18,10 +18,30 @@
             <div class="logo-area">
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Torna alla Home Page">
                     
-                    <?php if ( function_exists( 'uss_is_english' ) && uss_is_english() ) : ?>
-                        <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="Universal Sport Sovizzo - Back to Home page" class="main-logo" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">
-                    <?php else : ?>
-                        <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="Universal Sport Sovizzo - Torna alla Home page" class="main-logo" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">
+                    <?php
+                    $is_en         = function_exists( 'uss_is_english' ) && uss_is_english();
+                    $main_logo_alt = $is_en
+                        ? 'Universal Sport Sovizzo - Back to Home page'
+                        : 'Universal Sport Sovizzo - Torna alla Home page';
+                    $main_logo_img = wp_get_attachment_image(
+                        336,
+                        'medium_large',
+                        false,
+                        array(
+                            'alt'           => $main_logo_alt,
+                            'class'         => 'main-logo',
+                            'sizes'         => '184px',
+                            'loading'       => 'eager',
+                            'fetchpriority' => false,
+                            'decoding'      => 'async',
+                            'onerror'       => "this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');",
+                        )
+                    );
+                    if ( $main_logo_img ) :
+                        echo $main_logo_img;
+                    else :
+                        ?>
+                        <img src="/wp-content/uploads/2026/05/USS_Oriz-scaled.png" alt="<?php echo esc_attr( $main_logo_alt ); ?>" class="main-logo" width="2560" height="1184" decoding="async" onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-block-on-error');">
                     <?php endif; ?>
                     
                     <div class="brand-name logo-text-fallback">
@@ -48,7 +68,24 @@
             
             <!-- LOGO MOBILE (A sinistra) -->
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="mobile-nav-logo" aria-label="Torna alla Home">
-                <img src="/wp-content/uploads/2026/06/uss_oriz_bianco-scaled.png" alt="Universal Sport Sovizzo">
+                <?php
+                $mobile_logo_img = wp_get_attachment_image(
+                    1392,
+                    'medium',
+                    false,
+                    array(
+                        'alt'      => 'Universal Sport Sovizzo',
+                        'sizes'    => '95px',
+                        'loading'  => 'eager',
+                        'decoding' => 'async',
+                    )
+                );
+                if ( $mobile_logo_img ) :
+                    echo $mobile_logo_img;
+                else :
+                    ?>
+                    <img src="/wp-content/uploads/2026/06/uss_oriz_bianco-scaled.png" alt="Universal Sport Sovizzo" width="2560" height="1184" decoding="async">
+                <?php endif; ?>
             </a>
 
             <!-- Bottone Hamburger (A destra) -->
@@ -68,6 +105,10 @@
                     <img src="/wp-content/uploads/2026/05/USS_Pitt_bianco_arancione_giallo-scaled.png" 
                         alt="Universal Sport Sovizzo" 
                         class="offcanvas-logo" 
+                        width="45" 
+                        height="45" 
+                        loading="lazy" 
+                        decoding="async" 
                         onerror="this.classList.add('hide-on-error'); this.nextElementSibling.classList.add('show-inline-on-error');">
 
                     <span class="offcanvas-logo-fallback">Universal Sport Sovizzo</span>
