@@ -21,4 +21,4 @@ jobs:
             **/.git*/**
             .github/**
             README.md
-            AI_CONTEXT.md
+            GEMINI.md

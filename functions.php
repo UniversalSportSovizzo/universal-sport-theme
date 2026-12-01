@@ -50,6 +50,34 @@ function universal_sport_scripts() {
         filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
+    // Fogli CSS modulari caricati condizionalmente solo sulle pagine che li usano
+    if ( is_page_template( 'page-news.php' ) || is_page( 'news' ) || is_singular( 'post' ) || is_category() || is_tag() ) {
+        wp_enqueue_style(
+            'universal-sport-news',
+            get_template_directory_uri() . '/assets/css/news.css',
+            array( 'universal-sport-style' ),
+            filemtime( get_template_directory() . '/assets/css/news.css' )
+        );
+    }
+
+    if ( is_singular( 'tribe_events' ) || is_post_type_archive( 'tribe_events' ) || is_tax( 'tribe_events_cat' ) || ( function_exists( 'tribe_is_event_query' ) && tribe_is_event_query() ) ) {
+        wp_enqueue_style(
+            'universal-sport-events-calendar',
+            get_template_directory_uri() . '/assets/css/events-calendar.css',
+            array( 'universal-sport-style' ),
+            filemtime( get_template_directory() . '/assets/css/events-calendar.css' )
+        );
+    }
+
+    if ( is_front_page() || is_singular( array( 'sp_event', 'sp_table', 'sp_list', 'sp_team', 'sp_player', 'sp_staff' ) ) || is_page( array( 'partite-giocate', 'prossime-partite', 'classifica', 'marcatori' ) ) ) {
+        wp_enqueue_style(
+            'universal-sport-sportspress',
+            get_template_directory_uri() . '/assets/css/sportspress.css',
+            array( 'universal-sport-style' ),
+            filemtime( get_template_directory() . '/assets/css/sportspress.css' )
+        );
+    }
+
     wp_enqueue_script(
         'universal-sport-slider',
         get_template_directory_uri() . '/assets/js/custom-slider.js',

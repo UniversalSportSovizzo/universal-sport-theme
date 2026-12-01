@@ -1,0 +1,560 @@
+/* ==========================================================================
+   UNIVERSAL SPORT SOVIZZO - ARCHIVIO E SINGOLO ARTICOLO NEWS (Condizionale)
+   ========================================================================== */
+
+/* Pagina Singolo Articolo (News) */
+.single-news-main { padding-top: 30px !important; }
+.single-news-article { width: 100% !important; display: block !important; }
+.single-news-header { margin-bottom: 30px !important; text-align: left !important; }
+.single-news-title { color: var(--primary-blue) !important; font-weight: 900 !important; font-size: 2.5rem !important; text-transform: none !important; margin: 0 !important; }
+
+/* ==========================================================================
+   META DATI (DATA ARTICOLO E DATA EVENTO SINGOLO)
+   ========================================================================== */
+
+.single-news-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap; /* Fondamentale: permette agli elementi di andare a capo su mobile */
+    gap: 12px;
+    margin-top: 25px; /* Lascia respiro dalla riga arancione del titolo */
+    margin-bottom: 25px;
+}
+.single-news-date {
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 0.95rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    color: var(--primary-blue) !important;
+    background-color: rgba(24, 63, 116, 0.05) !important;
+    padding: 8px 16px !important;
+    border-radius: 4px !important;
+    border-left: 4px solid var(--secondary-orange) !important;
+}
+.single-news-date i {
+    margin-right: 8px;
+    color: var(--secondary-orange);
+    font-size: 1.1rem;
+}
+
+/* Su cellulare stringiamo un pochino i margini */
+@media (max-width: 768px) {
+    .single-news-meta {
+        margin-top: 20px;
+    }
+    .single-news-date {
+        font-size: 0.85rem !important;
+        padding: 6px 12px !important;
+    }
+}
+
+/* ==========================================================================
+   CATEGORIE ARTICOLO (Accanto alla data)
+   ========================================================================== */
+
+.single-news-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Stile per la "pillola" della categoria */
+.single-news-cat-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    background-color: var(--bg-light);
+    color: var(--primary-blue) !important;
+    border: 1px solid rgba(24, 63, 116, 0.15);
+    border-radius: 30px; 
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    transition: all 0.3s ease;
+}
+
+/* Effetto al passaggio del mouse */
+.single-news-cat-badge:hover {
+    background-color: var(--primary-blue);
+    color: #fff !important;
+    border-color: var(--primary-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(24, 63, 116, 0.15);
+}
+
+/* Ottimizzazione degli spazi per i cellulari */
+@media (max-width: 400px) {
+    .single-news-meta {
+        gap: 8px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+}
+
+/* ==========================================================================
+   GALLERIE "ANTEPRIMA" PER I SINGOLI ARTICOLI (News)
+   ========================================================================== */
+
+/* Layout base a 3 colonne, riga singola */
+.single-news-content .wp-block-gallery:not(.galleria-slider) {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 15px !important;
+    column-count: auto !important; /* Disattiva le colonne sfalsate stile Pinterest */
+}
+
+/* Ripulisce i margini e rende le foto uniformi in 4:3 */
+.single-news-content .wp-block-gallery:not(.galleria-slider) .wp-block-image {
+    width: 100% !important;
+    margin-bottom: 0 !important;
+    display: block !important;
+}
+
+.single-news-content .wp-block-gallery:not(.galleria-slider) .wp-block-image img {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 4/3 !important; 
+    object-fit: cover !important;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE: "Taglio" delle immagini in eccesso per mantenere la riga singola
+   -------------------------------------------------------------------------- */
+
+/* Tablet (sotto i 900px): Passa a 2 colonne e nasconde dalla 3° foto in poi */
+@media (max-width: 900px) {
+    .single-news-content .wp-block-gallery:not(.galleria-slider) {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .single-news-content .wp-block-gallery:not(.galleria-slider) .wp-block-image:nth-child(n+3) {
+        display: none !important;
+    }
+}
+
+/* Smartphone (sotto i 600px): Passa a 1 colonna e nasconde dalla 2° foto in poi */
+@media (max-width: 600px) {
+    .single-news-content .wp-block-gallery:not(.galleria-slider) {
+        grid-template-columns: 1fr !important;
+    }
+    .single-news-content .wp-block-gallery:not(.galleria-slider) .wp-block-image:nth-child(n+2) {
+        display: none !important;
+    }
+}
+
+/* Riga arancione squadrata sotto al titolo principale degli articoli (H1) */
+.single-news-title { text-transform: uppercase !important; position: relative !important; padding-bottom: 20px !important; }
+.single-news-title::after { content: '' !important; position: absolute !important; bottom: 0 !important; left: 0 !important; width: 80px !important; height: 4px !important; background-color: var(--secondary-orange) !important; border-radius: 0 !important; }
+
+.single-news-content { display: block !important; }
+.single-news-content p { color: #333333 !important; margin-bottom: 20px !important; }
+.single-news-content::after { content: "" !important; display: table !important; clear: both !important; }
+.single-news-back-wrapper { margin: 15px 0 25px 0 !important; }
+.single-news-back-link { margin-top: 0 !important; }
+.single-news-clear { clear: both !important; }
+@media (max-width: 768px) {
+    .single-news-title { font-size: 2rem !important; }
+}
+
+/* ==========================================================================
+   SEZIONE ARTICOLI CORRELATI (Fondo pagina singola news)
+   ========================================================================== */
+.single-news-related {
+    margin-top: 60px;
+    border-top: 1px solid rgba(24, 63, 116, 0.1);
+    padding-top: 40px;
+}
+
+.single-news-related h2 {
+    color: var(--primary-blue);
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 25px;
+    border-left: 5px solid var(--accent-yellow);
+    padding-left: 15px;
+    line-height: 1.2;
+}
+
+/* Ottimizzazione per gli schermi dei cellulari */
+@media (max-width: 400px) {
+    .single-news-related {
+        margin-top: 40px;
+        padding-top: 30px;
+    }
+    
+    .single-news-related h2 {
+        font-size: 1.3rem; /* Si allinea alla grandezza degli altri h2 su mobile */
+    }
+}
+@media (max-width: 400px) {
+    html body h1.single-news-title, h1.single-news-title { font-size: 1.5rem !important; line-height: 1.4 !important; }
+}
+
+/* Limita la larghezza dello slider solo all'interno dei singoli articoli */
+.single-news-content .galleria-slider { max-width: 800px !important; max-height: 450px; margin-left: auto !important; margin-right: auto !important; }
+
+/* ==========================================================================
+   ARCHIVIO NEWS (Topbar, Filtri, Griglia Larga e Paginazione)
+   ========================================================================== */
+/* Topbar Ricerca e Categorie */
+.news-archive-topbar { background: #fff; padding: 25px; border-radius: 0 !important; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 40px; border-top: 5px solid var(--primary-blue); }
+.news-search-box { display: flex; gap: 15px; margin-bottom: 25px; }
+.news-search-box input { flex-grow: 1; padding: 12px 20px; border: 1px solid #ddd; border-radius: 5px; font-family: var(--font-main); font-size: 1.1rem; }
+.news-search-box input:focus { outline: none; border-color: var(--secondary-orange); }
+.btn-cerca { font-size: 1rem; padding: 12px 20px;}
+
+/* Bottoni Categorie (Stile Tabs) */
+.news-category-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.news-cat-link { display: inline-block; padding: 8px 18px; background: #f0f0f0; color: var(--primary-blue); font-weight: 700; border-radius: 30px; font-size: 0.95rem; transition: all 0.3s ease; text-transform: uppercase; }
+.news-cat-link:hover { background: rgba(235, 90, 45, 0.2); color: var(--darker-orange); }
+.news-cat-link.active { background: var(--darker-orange) !important; color: #fff; box-shadow: 0 4px 10px rgba(200, 70, 30, 0.3); }
+
+/* Stile per il nuovo pulsante "Azzera" */
+.news-reset-btn { font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; background-color: transparent; color: #555; font-weight: 700; text-transform: uppercase; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; transition: all 0.3s ease; white-space: nowrap; }
+.news-reset-btn i { margin-right: 8px; }
+.news-reset-btn:hover { background-color: #f0f0f0; color: #333; border-color: #aaa; }
+
+/* Griglia Allargata (2 Colonne Grandi) - Si può cambiare a 3 colonne con grid-template-columns: repeat(3, 1fr) */
+.news-archive-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; width: 100%; margin-bottom: 50px; } 
+.news-archive-grid .news-home-card { flex-direction: column !important; height: 100%; } /* Sgancia il layout orizzontale della home */
+.news-archive-grid .news-home-img { display: block !important; width: 100% !important; background-color: transparent !important; }
+.news-archive-grid .news-home-img img { width: 100% !important; aspect-ratio: 16/9 !important; height: auto !important; object-fit: cover !important; display: block !important; margin: 0 !important; }
+.news-archive-grid .news-home-content { width: 100% !important; flex-grow: 1; }
+
+/* Paginazione Numerica */
+.news-pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 50px 0; flex-wrap: wrap; }
+.news-pagination .page-numbers { display: inline-flex; align-items: center; justify-content: center; min-width: 45px; height: 45px; padding: 0 15px; background: #fff; border: 1px solid #ddd; color: var(--primary-blue); font-weight: 900; border-radius: 5px; transition: all 0.3s ease; }
+.news-pagination .page-numbers:hover { background: #f0f0f0; color: var(--darker-orange); }
+.news-pagination .current { background: var(--primary-blue); color: #fff; border-color: var(--primary-blue); cursor: default; }
+
+/* Messaggio di errore se non ci sono articoli */
+.news-no-results { grid-column: 1 / -1; font-size: 1.2rem; margin: 40px 0; }
+
+/* Stile per i puntini di sospensione (...) se le pagine sono tante */
+.news-pagination .dots {
+    background: transparent !important;
+    border: none !important;
+    pointer-events: none; /* Disabilita hover e click */
+    min-width: auto;
+    padding: 0 5px;
+}
+
+/* Responsive Mobile */
+@media (max-width: 768px) {
+    .news-archive-grid { grid-template-columns: 1fr; gap: 30px; }
+    .news-search-box { flex-direction: column; }
+    .news-search-box .btn-all-events, .news-search-box .news-reset-btn { width: 100%; text-align: center; justify-content: center; }
+}
+
+/* ==========================================================================
+   TENDINA FILTRI MOBILE E FIX RESPONSIVE
+   ========================================================================== */
+/* Di base (su desktop) il bottone toggle è nascosto */
+.mobile-filter-toggle {
+    display: none;
+}
+
+/* FIX: Forza sempre la visualizzazione flessibile su desktop ignorando i residui di jQuery */
+@media (min-width: 769px) {
+    .news-category-filters {
+        display: flex !important;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Mostra il bottone su mobile */
+    .mobile-filter-toggle {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 12px 20px;
+        background: #fff;
+        border: 1px solid #ddd;
+        color: var(--primary-blue);
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+    }
+
+    .mobile-filter-toggle i.fa-filter {
+        margin-right: 10px;
+        color: var(--secondary-orange);
+    }
+
+    /* Contenitore pillole su mobile */
+    .news-category-filters {
+        display: none; /* Nascosto di base, verrà mostrato da jQuery */
+        background: #f9f9f9;
+        padding: 15px 15px 5px 15px; /* Aggiustiamo il padding inferiore */
+        border-radius: 5px;
+        border: 1px solid #eee;
+        /* Rimosso flex-wrap e gap perché jQuery imposterà display: block */
+    }
+
+    /* FIX GAP: Usiamo i margini al posto del gap per distanziare le pillole */
+    .news-category-filters .news-cat-link {
+        margin-right: 8px;
+        margin-bottom: 10px;
+        display: inline-block;
+    }
+}
+
+/* FIX: Rimpiccioliamo bottoni e pillole su smartphone compatti */
+@media (max-width: 450px) {
+    .news-cat-link {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+    
+    .mobile-filter-toggle {
+        font-size: 0.9rem;
+        padding: 10px 15px;
+    }
+}
+
+/* ==========================================================================
+   CLASSE PERSONALIZZATA: IMMAGINI 16:9 CENTRATE (ARTICOLI)
+   ========================================================================== */
+.img-16-9-center {
+    max-width: 750px !important; /* Impedisce all'immagine di allargarsi troppo su schermi grandi */
+    margin: 0px auto 1rem auto !important; /* Centra il blocco e dà un bel respiro sopra e sotto */
+    display: block !important;
+}
+
+.img-16-9-center img {
+    width: 100% !important;
+    height: auto !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important; /* Ombra morbida per dare profondità */
+    display: block !important;
+    margin: 0 auto !important;
+}
+
+.img-article-rounded img {
+    border-radius: 1rem !important;
+}
+
+.logo-articolo img {
+    max-width: 400px !important;
+    box-shadow: 0 0 0 rgba(0,0,0,0) !important; /* Nessuna ombra per i loghi */
+    margin: 0px auto 1rem auto !important;
+    display: block !important;
+}
+
+/* ==========================================================================
+   FIX AVANZATO: GRUPPI AFFIANCATI (TESTO + IMMAGINE) NEGLI ARTICOLI
+   ========================================================================== */
+
+/* 1. DESKTOP (> 900px): Affiancamento classico a zig-zag */
+.single-news-content .wp-block-group.is-nowrap {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 40px !important;
+    margin: 45px 0 !important;
+}
+
+.single-news-content .wp-block-group.is-nowrap > .wp-block-group {
+    flex: 1 1 55% !important;
+}
+
+/* Toglie il margine superiore all'H2 quando è affiancato per centrarlo meglio con la foto */
+.single-news-content .wp-block-group.is-nowrap h2 {
+    margin-top: 0 !important;
+}
+
+.single-news-content .wp-block-group.is-nowrap p:last-child {
+    margin-bottom: 0 !important;
+}
+
+.single-news-content .wp-block-group.is-nowrap > figure.wp-block-image {
+    flex: 0 0 42% !important;
+    margin: 0 !important;
+}
+
+.single-news-content .wp-block-group.is-nowrap > figure.wp-block-image img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+    display: block !important;
+}
+
+/* 2. TABLET (Tra 769px e 900px): L'H2 "esce" e va sopra a tutto, Testo e Foto restano affiancati sotto */
+@media (max-width: 900px) and (min-width: 769px) {
+    .single-news-content .wp-block-group.is-nowrap {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important; /* Due colonne uguali sotto al titolo */
+        gap: 15px 30px !important;
+        align-items: start !important;
+    }
+
+    /* LA MAGIA: "Scioglie" il contenitore verticale liberando H2 e P nella griglia principale */
+    .single-news-content .wp-block-group.is-nowrap > .wp-block-group {
+        display: contents !important;
+    }
+
+    /* Il titolo H2 prende tutta la larghezza in alto (da colonna 1 a fine griglia) */
+    .single-news-content .wp-block-group.is-nowrap h2 {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 !important;
+        margin-bottom: 5px !important;
+    }
+
+    /* Di base (1° gruppo): Testo a sinistra (col 1), Foto a destra (col 2) */
+    .single-news-content .wp-block-group.is-nowrap p {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        margin: 0 !important;
+    }
+    .single-news-content .wp-block-group.is-nowrap > figure.wp-block-image {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+    }
+
+    /* Se nel blocco la foto viene PRIMA del testo (2° gruppo), invertiamo le colonne per mantenere lo zig-zag! */
+    .single-news-content .wp-block-group.is-nowrap > figure.wp-block-image:first-child {
+        grid-column: 1 !important;
+    }
+    .single-news-content .wp-block-group.is-nowrap > figure.wp-block-image:first-child ~ .wp-block-group p {
+        grid-column: 2 !important;
+    }
+}
+
+/* 3. MOBILE (<= 768px): Tutto in colonna con ordine rigoroso (H2 -> Testo -> Foto) per non avere doppie foto vicine */
+@media (max-width: 768px) {
+    .single-news-content .wp-block-group.is-nowrap {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 15px !important;
+        margin: 35px 0 !important;
+    }
+
+    /* Sciogliamo anche qui il sottogruppo così possiamo riordinare i pezzi con "order" */
+    .single-news-content .wp-block-group.is-nowrap > .wp-block-group {
+        display: contents !important;
+    }
+
+    /* Ordine forzato uguale per tutti i blocchi: 1° Titolo, 2° Paragrafo, 3° Immagine */
+    .single-news-content .wp-block-group.is-nowrap h2 {
+        order: 1 !important;
+        margin-bottom: 0 !important;
+    }
+
+    .single-news-content .wp-block-group.is-nowrap p {
+        order: 2 !important;
+        margin-bottom: 5px !important;
+    }
+
+    .single-news-content .wp-block-group.is-nowrap > figure.wp-block-image {
+        order: 3 !important;
+        width: 100% !important;
+    }
+}
+
+/* Su cellulare l'immagine riprende il 100% dello spazio disponibile per massimizzare la visibilità
+@media (max-width: 768px) {
+    .img-16-9-center {
+        max-width: 100% !important;
+        margin: 25px auto !important;
+    }
+} */
+
+/* ==========================================================================
+   BOX DOPPIO LOGO 16:9 (SPECIFICO SOLO PER L'ARTICOLO "UN ANNO DI ASD")
+   ========================================================================== */
+
+/* 1. Contenitore principale: agisce SOLO in questo articolo e SOLO sul gruppo con .logo-articolo */
+#post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    gap: 35px !important;
+    max-width: 900px !important;
+    margin: 35px auto 45px auto !important;
+}
+
+/* 2. Le due colonne dividono lo spazio esattamente a metà */
+#post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) > figure.wp-block-image {
+    flex: 1 1 50% !important;
+    max-width: 430px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+/* 3. Forza entrambe le immagini a 16:9 e alla stessa identica altezza */
+#post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) > figure.wp-block-image img {
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+    margin: 0 !important;
+    display: block !important;
+}
+
+/* 4. Il logo dell'associazione viene centrato su una card bianca 16:9 */
+#post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) > figure.logo-articolo img {
+    object-fit: contain !important;
+    background-color: #ffffff !important;
+    padding: 25px 35px !important;
+    border: 1px solid rgba(24, 63, 116, 0.08) !important;
+}
+
+/* 5. Il banner del logo squadra copre tutto il rettangolo 16:9 */
+#post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) > figure:not(.logo-articolo) img {
+    object-fit: cover !important;
+}
+
+/* 6. Didascalie centrate ed eleganti */
+#post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) figcaption.wp-element-caption {
+    text-align: center !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    color: var(--primary-blue) !important;
+    margin-top: 14px !important;
+    margin-bottom: 0 !important;
+    padding: 5px 16px !important;
+    background-color: rgba(24, 63, 116, 0.05) !important;
+    border-radius: 20px !important;
+    display: inline-block !important;
+    line-height: 1.3 !important;
+}
+
+/* 7. Protezione Tablet (769px - 900px) per non interferire con gli altri gruppi dell'articolo */
+@media (max-width: 900px) and (min-width: 601px) {
+    #post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) {
+        display: flex !important;
+        gap: 25px !important;
+    }
+}
+
+/* 8. Mobile (<= 768px): Impilati al centro */
+@media (max-width: 600px) {
+    #post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 30px !important;
+        margin: 25px auto 35px auto !important;
+    }
+
+    #post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) > figure.wp-block-image {
+        width: 100% !important;
+        max-width: 250px !important;
+    }
+    
+    #post-1572 .single-news-content .wp-block-group.is-nowrap:has(.logo-articolo) > figure.logo-articolo img {
+        padding: 20px 30px !important;
+    }
+}

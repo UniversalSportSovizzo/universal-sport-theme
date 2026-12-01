@@ -1,0 +1,512 @@
+/* ==========================================================================
+   UNIVERSAL SPORT SOVIZZO - SPORTSPRESS (Caricato condizionalmente)
+   ========================================================================== */
+
+/* ==========================================================================
+   06. SPORTSPRESS (Navigazione, Partite, Classifiche, Marcatori)
+   ========================================================================== */
+/* Navigazione Sportiva a Schede (Tabs) */
+.subtitle-comp { display: inline-block; line-height: 1.4; color: var(--secondary-orange); font-size: 2rem; }
+.sport-sub-nav { border-bottom: 2px solid #eee; margin-bottom: 10px; text-align: center; }
+.sport-sub-nav ul { padding-left: 0 !important; list-style: none; padding: 0; display: inline-flex; gap: 5px; list-style-type: none !important; margin: 0 !important; }
+.sport-sub-nav a, .sport-sub-nav .active-sport-link { display: block; padding: 15px 15px; font-weight: 900; text-transform: uppercase; font-size: 0.9rem; transition: all 0.3s ease; }
+.sport-sub-nav a { color: var(--primary-blue); text-decoration: none !important;}
+.sport-sub-nav a:hover { color: var(--darker-orange); }
+.sport-sub-nav .active-sport-link { color: var(--darker-orange); border-bottom: 3px solid var(--secondary-orange); cursor: default; }
+.sport-sub-nav ul li { list-style-type: none !important; padding: 0 !important; margin: 0 !important; }
+header.page-header:has(.subtitle-comp) { padding-top: 20px; }
+@media (max-width: 700px) {
+    .sport-sub-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid #eee; margin-bottom: 25px; text-align: center; }
+    .sport-sub-nav ul { display: flex; flex-wrap: nowrap; justify-content: center; margin: 0 auto; width: max-content; gap: 0; min-width: 100%; }
+    .sport-sub-nav a, .sport-sub-nav .active-sport-link { padding: 12px 18px; font-size: 0.8rem; white-space: nowrap; }
+}
+@media (max-width: 420px) { .sport-sub-nav a, .sport-sub-nav .active-sport-link { padding: 12px 18px; font-size: 0.65rem; } }
+
+/* Tabelle Base e Clean Look */
+.sp-template { border: none !important; margin-bottom: 50px !important; background: transparent !important; }
+.sp-data-table { width: 100% !important; border-collapse: collapse !important; background: transparent !important; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); font-family: var(--font-main); }
+.sp-data-table thead th { background: transparent !important; color: var(--primary-blue) !important; text-transform: uppercase; padding: 20px 5px 15px !important; font-size: 0.95rem !important; font-weight: 700 !important; border-bottom: none !important; text-align: center !important; }
+.sp-data-table td { padding: 18px 5px !important; border: none !important; font-weight: 400 !important; color: var(--primary-blue) !important; text-align: center !important; font-size: 1.1rem !important; }
+.sp-data-table a { pointer-events: none !important; cursor: default !important; color: inherit !important; text-decoration: none !important; }
+.sp-highlight td { background-color: rgba(251, 183, 18, 0.1) !important; border-left: 5px solid var(--accent-yellow) !important; }
+.sp-table-wrapper { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+.sp-table-caption { display: none !important; }
+
+/* Struttura Grid condivisa solo tra Classifica e Marcatori (isolata da Formazioni e Mappa Venue) */
+.sp-league-table thead, .sp-league-table tbody,
+.sp-player-list thead, .sp-player-list tbody { display: block; width: 100%; }
+.sp-league-table tr, .sp-player-list tr { display: grid; align-items: center; border-bottom: 1px solid #f0f0f0; transition: background 0.3s ease; }
+.sp-league-table thead tr, .sp-player-list thead tr { border-bottom: 2px solid #e0e0e0 !important; }
+.sp-league-table tbody tr:nth-child(odd), .sp-player-list tbody tr:nth-child(odd) { background-color: #fff !important; }
+.sp-league-table tbody tr:hover, .sp-player-list tbody tr:hover { background-color: #fafafa !important; }
+.sp-league-table .data-rank, .sp-player-list .data-rank { font-weight: 700 !important; font-size: 1.15rem !important; }
+.sp-league-table .data-name, .sp-player-list .data-name { text-align: left !important; font-weight: 700 !important; display: flex !important; align-items: center; font-size: 1.2rem !important; max-width: fit-content; }
+.sp-league-table .data-name img, .sp-player-list .data-name img { margin-right: 15px; max-width: 35px; height: auto; display: block; }
+
+/* Widget Classifica SportsPress (isolato su .sp-league-table) */
+.sp-league-table { min-width: 700px; }
+.sp-league-table tr { grid-template-columns: 40px 1fr 40px 40px 40px 40px max-content max-content max-content max-content; }
+.sp-league-table .data-f { margin-left: 20px !important; width: 50px !important; }
+.sp-league-table .data-a { width: 50px !important; }
+.sp-league-table .data-gd { width: 50px !important; }
+.sp-league-table .data-pts { margin-left: 25px !important; width: 60px !important; font-weight: 700 !important; font-size: 1.2rem !important; }
+.sp-league-table .data-position_change, .sp-league-table .data-movement { display: none !important; }
+
+@media (max-width: 756px) {
+    .sp-league-table { min-width: 600px !important; }
+    .sp-league-table tr { grid-template-columns: 40px 1fr 60px 40px 40px 40px 40px max-content max-content max-content !important; }
+    .sp-league-table .data-rank { order: 1; }
+    .sp-league-table .data-name { order: 2; font-size: 1.1rem !important; }
+    .sp-league-table .data-pts { order: 3; margin-left: 0 !important; }
+    .sp-league-table .data-p { order: 4; margin-left: 15px !important; }
+    .sp-league-table .data-w { order: 5; }
+    .sp-league-table .data-d { order: 6; }
+    .sp-league-table .data-l { order: 7; }
+    .sp-league-table .data-f { order: 8; margin-left: 15px !important; }
+    .sp-league-table .data-a { order: 9; }
+    .sp-league-table .data-gd { order: 10; }
+}
+@media (max-width: 400px) {
+    .sp-league-table { min-width: 420px !important; }
+    .sp-league-table tr { grid-template-columns: 36px 1fr 44px 34px 30px 30px 30px max-content max-content max-content !important; }
+    .sp-league-table .data-rank { font-weight: 700 !important; font-size: 0.95rem !important; }
+    .sp-league-table .data-name { font-size: 0.95rem !important; }
+    .sp-league-table .data-p { margin-left: 0 !important; }
+    .sp-league-table .data-f { margin-left: 8px !important; }
+}
+
+/* Partite Stile Manchester City */
+.vicenza-matches-widget { display: flex; flex-direction: column; max-width: 950px; padding: 25px 20px; }
+.vicenza-match-section { width: 100%; }
+.vicenza-widget-title { display: flex; align-items: flex-end; font-size: 1.8rem; color: var(--primary-blue); text-transform: uppercase; font-weight: 900; }
+.vicenza-widget-title span { border-bottom: 4px solid var(--secondary-orange); padding-bottom: 10px; white-space: nowrap; }
+.vicenza-widget-title::after { content: ''; flex-grow: 1; height: 0.8px; background-color: rgba(24, 63, 116, 0.15); }
+.vicenza-match-section .mancity-fixtures { margin-bottom: 0; }
+.home-match-spacing { margin-top: 30px !important; }
+.mancity-fixtures { max-width: 950px; margin: 0 auto; font-family: var(--font-main); }
+/* Stile per il messaggio di "Nessuna partita" nello shortcode personalizzato */
+.mancity-fixtures > p.text-center { font-size: 1.2rem !important; color: #777 !important; text-align: center !important; margin: 20px auto !important; padding: 0 !important; font-weight: 700 !important; display: block !important; }
+
+/* Aggiunge l'iconina a forma di calendario prima del testo */
+.mancity-fixtures > p.text-center::before {
+    content: '\f133'; /* Codice dell'icona calendario di FontAwesome */
+    font-family: "Font Awesome 6 Free"; font-weight: 400; display: block; font-size: 2.5rem; color: var(--accent-yellow); 
+}
+
+/* Nasconde il bottone del calendario se la pagina è vuota (non ci sono tabelle o righe di partite) */
+main:not(:has(.mancity-row)):not(:has(.sp-data-table)) .sp-custom-calendar-wrap { display: none !important; }
+
+h2.mancity-month { font-size: 2.2rem; color: var(--primary-blue); text-transform: uppercase; font-weight: 900; border-bottom: 3px solid #f0f0f0; border-left: none; padding: 20px 0 8px 0; margin: 0px; }
+.mancity {padding: 10px 0 20px; border-bottom: 1px solid #f0f0f0; transition: background 0.3s; }
+.mancity:hover { background: #fafafa; }
+.mancity-row { display: flex; align-items: center; justify-content: space-between; background: transparent; }
+.mc-date { flex: 0 0 110px; font-size: 0.95rem; color: var(--primary-blue); line-height: 1.3; }
+.mc-date strong { font-weight: 900; font-size: 1.1rem; }
+.mc-badge { flex: 0 0 60px; text-align: center; }
+.mc-badge span { display: inline-block; width: 32px; height: 32px; line-height: 32px; border-radius: 50%; font-weight: 900; font-size: 0.85rem; border: 1px solid rgba(0,0,0,0.1); }
+.badge-win { background-color: #00D084; color: var(--primary-blue); }
+.badge-loss { background-color: #cf2e2e; color: var(--bg-light); }
+.badge-draw { background-color: #fff; color: #555 !important; }
+.mc-match { flex: 1; display: flex; align-items: center; justify-content: center; gap: 15px; }
+.mc-team { display: flex; align-items: center; gap: 12px; font-weight: 900; color: var(--primary-blue); font-size: 1.2rem; width: 40%; }
+.mc-home { justify-content: flex-end; text-align: right; }
+.mc-away { justify-content: flex-start; text-align: left; }
+.mc-team img { width: 50px; height: 50px; object-fit: contain;}
+.mc-links { flex: 0 0 130px; text-align: right; margin-right: 7px; }
+.mc-links a { font-weight: 900; font-size: 0.85rem; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex !important; align-items: center !important; transition: color 0.3s ease !important; }
+.mc-links a:hover { color: var(--secondary-orange); }
+.mc-links a i { margin-left: 6px !important; transition: transform 0.3s ease !important; }
+.mc-links a:hover i { transform: translateX(5px) !important; }
+.mc-score { background: #f4f7fa; border: 1px solid rgba(24, 63, 116, 0.1); color: var(--primary-blue); font-weight: 900; font-size: 1.4rem; padding: 5px 15px; border-radius: 30px; display: flex; gap: 10px; align-items: center; justify-content: center; min-width: 100px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+.mc-score span { color: var(--secondary-orange); }
+.mc-score.time { background: transparent; color: #666; font-size: 1.4rem; border: 1px solid #eee; }
+
+.mc-excerpt { font-size: 0.9rem; text-align: center; line-height: 0.9rem; font-weight: 900; }
+
+@media (min-width: 650.02px) {
+  .mancity-row { display: grid; grid-template-columns: 110px 60px minmax(0, 1fr) 170px; align-items: center; gap: 0; justify-content: unset; }
+  .mc-date { grid-column: 1; }
+  .mc-badge { grid-column: 2; }
+  .mc-match { grid-column: 3; min-width: 0; }
+  .mc-links { grid-column: 4; width: 170px; text-align: right; justify-self: end; } 
+}
+
+@media (max-width: 900px) {
+    .sr-only-mobile { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+    .mc-team img { width: 60px; height: 60px; }
+}
+
+@media (max-width: 650px) {
+    .vicenza-widget-title span { font-size: 1.5rem; }
+    .mc-score { font-size: 1.2rem; padding: 5px 15px; margin: 0 auto; }
+    .mc-score.time { font-size: 1.2rem; }
+    .mc-date > *:last-child { display: none; }
+    .mancity { display: grid; row-gap: 5px; grid-template-columns: 110px minmax(0, 1fr) 110px; grid-template-rows: auto auto; align-items: center; position: relative; }
+    .mancity-row { display: contents; }
+    .mc-date { grid-column: 1; grid-row: 1; }
+    .mc-excerpt { grid-column: 2; grid-row: 1; text-align: center; justify-self: center; font-size: 0.95rem; font-weight: 700; min-width: 0; }
+    .mc-links { grid-column: 3; grid-row: 1; width: 170px; text-align: right; justify-self: end; }
+    .mc-badge { grid-column: 1; grid-row: 2; justify-self: start; align-self: center; margin: 0; z-index: 2; }
+    .mc-match { grid-column: 1 / -1; grid-row: 2; display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; z-index: 1; }
+    .mc-team { width: 100%; font-size: 0.85rem; gap: 6px; }
+    .mc-team.mc-home { justify-content: flex-end; text-align: right; }
+    .mc-team.mc-away { justify-content: flex-start; text-align: left; }
+}
+
+@media (max-width: 410px) {
+    h2.mancity-month { font-size: 1.5rem !important; }
+    .mc-score { font-size: 1.1rem; padding: 4px 10px; }
+    .mc-score.time { font-size: 1.1rem; }
+    .mc-date { font-size: 0.85rem; }
+    .mc-match { gap: 5px; }
+    .mc-links a { font-size: 0.75rem; }
+    .mc-date strong { font-size: 0.95rem;}
+    .mc-score span { font-size: 1.3rem; }
+    .mancity-fixtures > p.no-matches { font-size: 1rem !important; }
+}
+
+
+@media (max-width: 355px) {
+    .mc-team img { width: 50px; height: 50px; }
+    .mc-badge span {width: 28px; height: 28px; line-height: 28px; font-size: 0.75rem;}
+}
+
+/* Pulsante Calendario Partite */
+.sp-custom-calendar-wrap { display: flex !important; justify-content: flex-end !important; margin: 20px 0 40px !important; padding: 0 !important; width: 100% !important; box-sizing: border-box !important; }
+.sp-custom-calendar-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 11px 20px !important; border: 1px solid var(--primary-blue) !important; color: var(--primary-blue) !important; background-color: #ffffff !important; font-weight: 700 !important; font-size: 14px !important; font-family: inherit !important; text-decoration: none !important; border-radius: 4px !important; transition: all 0.2s ease !important; cursor: pointer !important; }
+.sp-custom-calendar-btn svg { margin-left: 8px !important; }
+.sp-custom-calendar-btn:hover { background-color: var(--primary-blue) !important; color: #ffffff !important; }
+@media (max-width: 768px) { .sp-custom-calendar-wrap { justify-content: center !important; } .sp-custom-calendar-btn { width: 100% !important; } }
+
+/* Classifica Marcatori e Medaglie */
+.sp-template-player-list .sp-data-table thead tr, .sp-template-player-list .sp-data-table tbody tr { grid-template-columns: 80px max-content 1fr 80px 80px !important; }
+.sp-template-player-list .sp-data-table th.data-position, .sp-template-player-list .sp-data-table td.data-position { text-align: left !important; }
+.sp-template-player-list .sp-data-table th.data-name, .sp-template-player-list .sp-data-table td.data-name { white-space: nowrap !important; }
+.sp-template-player-list .sp-data-table thead th.data-rank { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; }
+.sp-template-player-list .sp-player-list thead th.data-rank { text-align: center !important; justify-self: center !important; }
+.sp-template-player-list .sp-player-list thead th { font-size: 1.2rem !important; }
+.sp-template-player-list .sp-data-table td:nth-last-child(2) { font-size: 1.8rem !important; font-weight: 900 !important; color: var(--primary-blue) !important; }
+.sp-template-player-list .sp-data-table td.data-name { font-size: 1.3rem !important; }
+.sp-player-list tbody td.data-rank { display: flex !important; align-items: center !important; justify-content: center !important; margin: auto !important; font-weight: 900 !important; color: var(--primary-blue) !important; width: 36px !important; height: 36px !important; font-size: 1.2rem !important; border-radius: 50% !important; }
+.sp-player-list tbody td.data-rank.rank-1 { background: linear-gradient(135deg, var(--accent-yellow), #D4AF37) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(251, 183, 18, 0.4) !important; }
+.sp-player-list tbody td.data-rank.rank-2 { background: linear-gradient(135deg, #E0E0E0, #9E9E9E) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(158, 158, 158, 0.4) !important; }
+.sp-player-list tbody td.data-rank.rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D) !important; color: #fff !important; box-shadow: 0 4px 10px rgba(205, 127, 50, 0.4) !important; }
+@media (max-width: 768px) {
+    .sp-template-player-list .sp-data-table { min-width: 0 !important; max-width: 700px !important; }
+    .sp-template-player-list .sp-data-table thead tr, .sp-template-player-list .sp-data-table tbody tr { grid-template-columns: 80px max-content 1fr 80px 80px !important; }
+    .sp-template-player-list .sp-data-table td:nth-last-child(2) { font-size: 1.8rem !important; }
+    .sp-template-player-list .sp-data-table td.data-name { font-size: 1.3rem !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-rank { margin: auto !important; width: 36px !important; height: 36px !important; font-size: 1.2rem !important; }
+}
+@media (max-width: 580px) {
+    .sp-template-player-list .sp-data-table { max-width: 100% !important; }
+    .sp-template-player-list .sp-data-table thead tr, .sp-template-player-list .sp-data-table tbody tr { grid-template-columns: 52px max-content 1fr 52px 52px !important; }
+    .sp-template-player-list .sp-player-list thead th { font-size: 0.95rem !important; padding: 12px 2px 10px !important; }
+    .sp-template-player-list .sp-data-table th, .sp-template-player-list .sp-data-table td { padding: 12px 2px !important; font-size: 0.95rem !important; }
+    .sp-template-player-list .sp-data-table td.data-name { font-size: 1rem !important; line-height: 1.2 !important; }
+    .sp-template-player-list .sp-data-table td:nth-last-child(2) { font-size: 1.25rem !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-rank { width: 28px !important; height: 28px !important; font-size: 0.95rem !important; }
+}
+@media (max-width: 420px) {
+    .sp-template-player-list .sp-data-table tbody tr { display: grid !important; grid-template-columns: 52px 1fr 42px 42px !important; grid-template-areas: "rank name goals pg" "rank role goals pg" !important; align-items: center !important; }
+    .sp-template-player-list .sp-data-table thead tr { grid-template-columns: 52px max-content 1fr 42px 42px !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-rank { grid-area: rank !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-name { grid-area: name !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-position { grid-area: role !important; margin-top: -6px !important; padding-top: 0 !important; font-size: 0.9rem !important; opacity: 0.9; }
+    .sp-template-player-list .sp-data-table tbody td.data-goals { grid-area: goals !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-appearances { grid-area: pg !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-name, .sp-template-player-list .sp-data-table tbody td.data-position { text-align: left !important; }
+    .sp-template-player-list .sp-data-table tbody td.data-name { padding-bottom: 0 !important; }
+}
+
+/* ==========================================================================
+   PAGINA SINGOLA PARTITA (TESTATA E ROSE ORIGINALI + NUOVE CARD INFO)
+   ========================================================================== */
+main.page-content.single-match-custom .page-header { padding: 40px 0 0 0 !important; }
+.single-match-custom { padding-top: 30px !important; }
+
+/* --- 1. TESTATA LOGHI E PUNTEGGIO (IDENTICA ALL'ORIGINALE) --- */
+main.page-content.single-match-custom .sp-template:not(.sp-template-event-staff) { margin-bottom: 0 !important; }
+.sp-event-logos-2 { display: flex !important; align-items: center !important; justify-content: center !important; gap: 15px !important; margin: 40px auto !important; max-width: 1100px !important; }
+.sp-team-logo { display: flex !important; align-items: center !important; gap: 20px !important; flex: 1 !important; }
+.sp-event-logos-2 .sp-team-logo:first-of-type { justify-content: flex-end !important; text-align: right !important; }
+.sp-event-logos-2 .sp-team-logo:last-of-type { justify-content: flex-start !important; text-align: left !important; }
+.sp-event-logos-2 .sp-team-logo img { width: 110px !important; height: 110px !important; object-fit: contain !important; margin: 0 !important; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08)) !important; }
+.sp-event-logos-2 .sp-team-name { font-size: 1.8rem !important; color: var(--primary-blue) !important; font-weight: 900 !important; text-transform: uppercase !important; white-space: normal !important; line-height: 1.2 !important; letter-spacing: -0.5px !important; }
+.sp-dynamic-center { white-space: nowrap !important; padding: 10px 40px !important; border-radius: 60px !important; margin: 0 15px !important; letter-spacing: 1px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+.sp-dynamic-center.is-score { font-size: 2.8rem !important; color: var(--primary-blue) !important; font-weight: 900 !important; background: #fff !important; border: 2px solid var(--primary-blue) !important; box-shadow: 0 8px 20px rgba(0,0,0,0.05) !important; }
+.sp-dynamic-center.is-time { font-size: 2rem !important; color: #777 !important; font-weight: 700 !important; border: 2px dashed #ddd !important; background: #fafafa !important; }
+.mancity.no-hover-effect:hover { background: transparent !important; }
+
+/* --- 2. FORMAZIONI E STAFF TECNICO (IDENTICHE ALL'ORIGINALE) --- */
+.sp-section-content-performance { margin-bottom: 50px !important; }
+.sp-template-event-performance h2.sp-table-caption, 
+.sp-template-event-performance h4.sp-table-caption { display: none !important; }
+.sp-event-performance-tables { display: flex !important; gap: 40px !important; justify-content: center !important; max-width: 1000px !important; margin: 0 auto !important; width: 100% !important; align-items: flex-start !important; }
+.sp-template-event-performance { width: 100% !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; overflow: visible !important; }
+.sp-template-event-performance .sp-table-wrapper { display: flex !important; flex-direction: column !important; max-width: 480px; margin: auto; overflow: visible !important; width: 100% !important; }
+.sp-template-event-performance .sp-table-wrapper > table { order: 2 !important; display: table !important; min-width: 0px !important; width: 100% !important; margin: 0 !important; background: #ffffff !important; border-radius: 12px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important; border-bottom: 4px solid var(--secondary-orange) !important; border-collapse: separate !important; border-spacing: 0 !important; overflow: hidden !important; table-layout: auto !important; }
+.sp-template-event-performance .sp-table-wrapper > .sp-template-event-staff { order: 1 !important; margin-top: 0 !important; margin-bottom: 18px !important; border-bottom: 5px solid var(--secondary-orange) !important; background: #ffffff !important; border-radius: 12px !important; padding: 15px 20px !important; display: block !important; box-shadow: 0 6px 20px rgba(0,0,0,0.04) !important; }
+.sp-template-event-staff::before { content: 'Staff Tecnico' !important; display: block !important; font-family: var(--font-main) !important; font-size: 1.3rem !important; color: var(--primary-blue) !important; font-weight: 900 !important; text-transform: uppercase !important; margin-bottom: 10px !important; line-height: 1.2 !important; }
+html[lang^="en"] .sp-template-event-staff::before { content: "Technical Staff" !important; }
+.sp-template-event-staff .sp-event-staff { margin: 0 !important; line-height: 2.2 !important; color: #555 !important; font-weight: 700 !important; text-transform: uppercase !important; font-size: 0.85rem !important; letter-spacing: 0.5px !important; }
+.sp-event-staff .sp-no-link-name { color: var(--primary-blue) !important; font-size: 1.1rem !important; font-weight: 900 !important; text-transform: none !important; letter-spacing: normal !important; margin-left: 8px !important; }
+
+.sp-template-event-performance thead { display: none !important; }
+.sp-template-event-performance tbody { display: table-row-group !important; }
+.sp-template-event-performance tbody tr { display: table-row !important; border-bottom: 1px solid #f0f4f8 !important; background: transparent !important; }
+.sp-template-event-performance tbody tr:last-child { border-bottom: none !important; }
+.sp-template-event-performance tbody tr.odd td { background-color: #f7f9fc !important; }
+.sp-template-event-performance tbody tr td { transition: background-color 0.3s ease; display: table-cell !important; padding: 0.6rem 10px !important; border: none !important; vertical-align: middle !important; color: var(--primary-blue) !important; }
+.sp-template-event-performance tbody tr:hover td { background-color: #edf2f8 !important; }
+.sp-template-event-performance tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 var(--secondary-orange) !important; }
+.sp-template-event-performance td.data-number { white-space: nowrap !important; font-weight: 700 !important; opacity: 0.75 !important; text-align: left !important; padding-left: 20px !important; width: 45px !important; }
+.sp-template-event-performance td.data-name { white-space: nowrap !important; font-weight: 900 !important; text-align: left !important; width: auto !important; max-width: none !important; }
+.sp-template-event-performance td.sp-performance-icons { text-align: right !important; white-space: nowrap !important; padding-right: 20px !important; }
+.sp-template-event-performance td:not(.data-number):not(.data-name):not(.sp-performance-icons) { display: none !important; }
+.sp-template-event-performance .sp-event-performance .sp-player-position { display: none !important; }
+.sp-template-event-performance-icons tr:first-child td { font-weight: 900 !important; }
+
+/* FIX FONT PALLONE E NUMERI GOL */
+.sp-icon-multiplier { line-height: 1.5; font-size: 1.1rem; font-weight: 900 !important; font-family: var(--font-main) !important; color: var(--primary-blue) !important; }
+.sp-icon-soccerball { line-height: 1.5; font-size: 1.2rem; color: var(--primary-blue) !important; margin-left: 3px; }
+.sp-event-performance td.data-name .sp-no-link-name { color: var(--primary-blue) !important; font-weight: 900 !important; }
+
+/* --- 3. NUOVE SEZIONI MODERNE (PARZIALI, DETTAGLI, LUOGO) --- */
+.match-modern-sections { max-width: 1000px; margin: 0 auto 40px auto; display: flex; flex-direction: column; gap: 30px; }
+.match-info-card { background: #fff; border-radius: 12px; padding: 28px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-bottom: 5px solid var(--secondary-orange); min-width: 0; overflow: hidden; }
+.match-info-card h3 { color: var(--primary-blue); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; margin: 0 0 22px 0; border-left: 5px solid var(--accent-yellow); padding-left: 15px; display: flex; align-items: center; gap: 12px; }
+.match-info-card h3 i { color: var(--secondary-orange); font-size: 1.25rem; }
+
+/* Tabellone Parziali (1° - 4° Tempo) */
+.quarters-scoreboard { display: flex; flex-direction: column; gap: 8px; }
+.quarters-row { display: grid; grid-template-columns: 1.8fr repeat(5, 1fr); align-items: center; padding: 12px 18px; border-radius: 8px; background: #f7f9fc; }
+.quarters-row.quarters-header { background: transparent; padding-bottom: 6px; font-size: 0.85rem; text-transform: uppercase; font-weight: 900; color: #777; }
+.q-team-col { display: flex; align-items: center; gap: 12px; font-weight: 900; color: var(--primary-blue); font-size: 1.05rem; text-align: left; }
+.q-team-col img { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
+.q-period-col { text-align: center; font-weight: 700; color: var(--primary-blue); font-size: 1.15rem; }
+.quarters-header .q-period-col { color: #666; font-size: 0.85rem; }
+.q-total-col { font-weight: 900 !important; color: var(--secondary-orange) !important; background: rgba(235, 90, 45, 0.08); padding: 6px 0; border-radius: 6px; }
+.quarters-header .q-total-col { background: transparent; color: var(--primary-blue) !important; }
+
+/* Griglia 40/60 rigorosa per Dettagli e Luogo */
+.single-match-info-grid { 
+    display: grid; 
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 30px; 
+    align-items: stretch; 
+}
+.info-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid #f0f4f8; }
+.info-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+.info-label { font-size: 0.9rem; color: #666; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.info-label i { color: var(--secondary-orange); width: 18px; text-align: center; }
+.info-value { font-size: 1.05rem; color: var(--primary-blue); font-weight: 900; text-align: right; }
+
+/* Stile Luogo e Mappa */
+.venue-badge-title { background: rgba(24, 63, 116, 0.05); color: var(--primary-blue); padding: 12px 16px; border-radius: 8px; border-left: 4px solid var(--primary-blue); margin-bottom: 15px; font-size: 1.05rem; }
+p.venue-address-text { font-size: 0.9rem !important; color: #555 !important; margin: 15px 0 0 0 !important; line-height: 1.4 !important; display: flex; align-items: flex-start; gap: 8px; }
+.venue-address-text i { color: var(--secondary-orange); margin-top: 4px; }
+
+/* --- PULIZIA MAPPA SPORTSPRESS E RIMOZIONE SECONDO "LUOGO" --- */
+main.page-content .match-map-wrapper h2.sp-table-caption,
+main.page-content .match-map-wrapper h4.sp-table-caption,
+.match-map-wrapper .sp-template-event-venue thead,
+.match-map-wrapper .sp-template-event-venue .sp-event-venue-address-row { 
+    display: none !important; 
+}
+.match-map-wrapper .sp-template-event-venue,
+.match-map-wrapper .sp-table-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+.match-map-wrapper table.sp-data-table.sp-event-venue,
+.match-map-wrapper .sp-template-event-venue tbody,
+.match-map-wrapper .sp-template-event-venue tr,
+.match-map-wrapper .sp-template-event-venue td { 
+    display: block !important; 
+    width: 100% !important; 
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important; 
+    margin: 0 !important;
+    border: none !important; 
+    background: transparent !important; 
+    box-shadow: none !important;
+}
+.match-map-wrapper #sp_openstreetmaps_container { 
+    height: 250px !important; 
+    width: 100% !important; 
+    max-width: 100% !important; 
+    border-radius: 8px !important; 
+    border: 1px solid #eee; 
+}
+
+/* Sostituisce l'icona mancante di SportsPress con FontAwesome */
+.sp-icon-soccerball::before {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 400;
+    content: "\f1e3"; /* Codice unicode del pallone di FontAwesome */
+    display: inline-block;
+    font-style: normal; /* <-- Corregge l'inclinazione del corsivo */
+    color: var(--primary-blue);
+    margin-left: 5px;
+}
+
+/* --- 4. RESPONSIVE --- */
+@media (min-width: 769px) {
+    main.page-content .sp-template-event-performance h2.sp-table-caption,
+    main.page-content .sp-template-event-performance h4.sp-table-caption { 
+        display: none !important; 
+    }
+}
+@media (max-width: 1000px) {
+    .sp-event-performance-tables { gap: 25px !important; }
+    .sp-event-logos-2 .sp-team-name { font-size: 1.6rem !important; }
+    .sp-dynamic-center.is-score { font-size: 2.5rem !important; padding: 8px 30px !important; margin: 10px 0 !important; } 
+    .sp-dynamic-center.is-time { font-size: 2rem !important; padding: 8px 25px !important; margin: 10px 0 !important; }
+    .sp-event-logos-2 .sp-team-logo img { width: 100px !important; height: 100px !important; }  
+}
+
+@media (max-width: 900px) {
+    .single-match-info-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .sp-template-event-logos .sp-team-name { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+    
+    /* FIX DEFINITIVO: H2 FORMAZIONI CENTRATO CON RIGA GIALLA A SINISTRA */
+    html body main.page-content .sp-template-event-performance h2.sp-table-caption, 
+    html body main.page-content .sp-template-event-performance h4.sp-table-caption { 
+        display: table !important; 
+        width: fit-content !important; 
+        margin: 15px auto 20px auto !important; 
+        text-align: left !important; 
+        font-size: 1.6rem !important; 
+        color: var(--primary-blue) !important; 
+        text-transform: uppercase !important; 
+        font-weight: 900 !important; 
+        border-left: 5px solid var(--accent-yellow) !important; 
+        padding: 0 0 0 15px !important;
+    }
+    
+    .sp-event-logos-2 { gap: 15px !important; margin: 20px auto 30px !important; }
+    .sp-event-logos-2 .sp-team-logo { flex: 0 1 auto !important; justify-content: center !important; flex-direction: column !important; }
+    .sp-dynamic-center.is-score { font-size: 2.2rem !important; padding: 8px 35px !important; }
+    .sp-dynamic-center.is-time { font-size: 1.6rem !important; padding: 8px 25px !important; }
+    .sp-event-performance-tables { flex-direction: column !important; gap: 20px !important; }
+    .sp-template-event-performance td, .sp-template-event-performance td.data-name, .sp-template-event-performance td.data-number, .sp-template-event-performance td.sp-performance-icons, .sp-event-staff .sp-no-link-name { font-size: 1.1rem !important; }
+    
+    .quarters-scoreboard { overflow-x: auto; }
+    .quarters-row { min-width: 480px; }
+}
+
+@media (max-width: 600px) {
+    /* Mantiene la griglia attiva ma riordina gli elementi interni */
+
+    .quarters-row { display: grid; }
+    /* 1° posto: Il nome della squadra */
+    .q-team-col { order: 1; }
+    
+    /* 2° posto: La colonna Totale (che originariamente era l'ultima) */
+    .q-total-col { order: 2;}
+    
+    /* 3° posto: Tutti gli altri tempi (1°, 2°, 3°, 4°) seguiranno in ordine naturale */
+    .q-period-col:not(.q-total-col) {order: 3;}
+}
+
+@media (max-width: 530px) { 
+    .sp-event-logos-2 { gap: 10px !important; } 
+    .sp-event-logos-2 .sp-team-logo img { width: 85px !important; height: 85px !important; } 
+    .sp-dynamic-center.is-score { font-size: 1.5rem !important; padding: 6px 18px !important; } 
+    .sp-dynamic-center.is-time { font-size: 1.2rem !important; padding: 6px 14px !important; } 
+}
+@media (max-width: 390px) {
+    .sp-template-event-performance td, .sp-template-event-performance td.data-name, .sp-template-event-performance td.data-number, .sp-template-event-performance td.sp-performance-icons, .sp-event-staff .sp-no-link-name { font-size: 0.9rem !important; }
+    .sp-icon-multiplier { font-size: 0.9rem; }
+}
+
+/* ==========================================================================
+   SELETTORE COMPETIZIONI
+   ========================================================================== */
+
+/* Box Selettore Competizioni */
+.competition-selector {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 15px auto 40px;
+    background: #fff;
+    padding: 15px 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--accent-yellow);
+    width: fit-content;
+}
+.competition-selector .comp-label {
+    font-weight: 900;
+    color: var(--primary-blue);
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    margin-right: 5px;
+}
+.competition-selector .comp-label i {
+    color: var(--secondary-orange);
+    margin-right: 5px;
+}
+.comp-pill {
+    background: var(--bg-light);
+    color: var(--primary-blue) !important;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(24, 63, 116, 0.1);
+}
+.comp-pill:hover {
+    background: rgba(235, 90, 45, 0.1);
+    color: var(--darker-orange) !important;
+    border-color: rgba(235, 90, 45, 0.3);
+}
+.comp-pill.active {
+    background: var(--primary-blue);
+    color: #fff !important;
+    box-shadow: 0 4px 10px rgba(24, 63, 116, 0.2);
+    border-color: var(--primary-blue);
+    cursor: default;
+}
+
+/* Adattamento Mobile */
+@media (max-width: 600px) {
+    .competition-selector { flex-direction: column; align-items: stretch; border-left: none; border-top: 5px solid var(--accent-yellow); padding: 15px; width: 100%; }
+    .competition-selector .comp-label { text-align: center; margin-bottom: 5px; margin-right: 0; }
+    .comp-pill { text-align: center; }
+}
+
+/* Stile per i Badge di Stato Competizione */
+.h1-sportspress { margin-bottom: 0 !important; }
+.badge-wrapper { margin-bottom: 30px; }
+.status-badge {
+    display: inline-block;
+    font-size: 0.9rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+.badge-corso { background-color: #28a745; color: #fff; }
+.badge-finita { background-color: #6c757d; color: #fff; }
+.badge-attesa { background-color: var(--accent-yellow); color: var(--primary-blue); }
+
+@media (max-width: 400px) {
+    .status-badge { font-size: 0.8rem; padding: 5px 12px; }
+}
+
