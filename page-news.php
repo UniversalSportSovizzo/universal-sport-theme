@@ -138,16 +138,30 @@ get_header();
                     if ($query->have_posts()) {
                         while ($query->have_posts()) {
                             $query->the_post();
-                            $thumb_url = get_the_post_thumbnail_url(get_the_ID(), 'large');
-                            $image_url = $thumb_url ? $thumb_url : '/wp-content/uploads/placeholder.jpg';
-                            $date = get_the_date('d M Y');
-                            $title = get_the_title();
-                            $excerpt = wp_trim_words(get_the_excerpt(), 20, '...');
-                            $link = get_permalink();
-                            $alt_text = get_post_meta( get_post_thumbnail_id( get_the_ID() ), '_wp_attachment_image_alt', true );
+                            $thumb_id = get_post_thumbnail_id( get_the_ID() );
+                            $date     = get_the_date('d M Y');
+                            $title    = get_the_title();
+                            $excerpt  = wp_trim_words(get_the_excerpt(), 20, '...');
+                            $link     = get_permalink();
+                            if ( $thumb_id ) {
+                                $alt_text   = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
+                                $image_html = wp_get_attachment_image(
+                                    $thumb_id,
+                                    'medium_large',
+                                    false,
+                                    array(
+                                        'alt'      => $alt_text,
+                                        'loading'  => 'lazy',
+                                        'decoding' => 'async',
+                                        'sizes'    => '(max-width: 768px) 100vw, 500px',
+                                    )
+                                );
+                            } else {
+                                $image_html = '<img src="/wp-content/uploads/placeholder.jpg" alt="" loading="lazy" decoding="async">';
+                            }
 
                             echo '<article class="news-home-card">';
-                            echo '<div class="news-home-img"><a href="' . esc_url($link) . '"><img src="' . esc_url($image_url) . '" alt="' . esc_attr($alt_text) . '"></a></div>';
+                            echo '<div class="news-home-img"><a href="' . esc_url($link) . '">' . $image_html . '</a></div>';
                             echo '<div class="news-home-content">';
                             echo '<span class="news-home-date">' . esc_html($date) . '</span>';
                             echo '<h3><a href="' . esc_url($link) . '" class="news-home-title-link">' . esc_html($title) . '</a></h3>';

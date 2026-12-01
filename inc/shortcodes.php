@@ -737,13 +737,22 @@ function uss_ultime_news_shortcode($atts) {
             $link = get_permalink();
             $data = get_the_date('d M Y'); 
             $riassunto = wp_trim_words(get_the_excerpt(), 15, '...'); 
-            $immagine = get_the_post_thumbnail_url(get_the_ID(), 'large');
-            $alt_text = get_post_meta( get_post_thumbnail_id( get_the_ID() ), '_wp_attachment_image_alt', true );
-            
-            if (!$immagine) {
-                $immagine_html = '<div class="news-home-img-placeholder">Nessuna immagine</div>';
+            $thumb_id = get_post_thumbnail_id( get_the_ID() );
+            if ( $thumb_id ) {
+                $alt_text      = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
+                $immagine_html = wp_get_attachment_image(
+                    $thumb_id,
+                    'medium_large',
+                    false,
+                    array(
+                        'alt'      => $alt_text,
+                        'loading'  => 'lazy',
+                        'decoding' => 'async',
+                        'sizes'    => '(max-width: 992px) 100vw, 485px',
+                    )
+                );
             } else {
-                $immagine_html = '<img src="' . esc_url($immagine) . '" alt="' . esc_attr($alt_text) . '">';
+                $immagine_html = '<div class="news-home-img-placeholder">Nessuna immagine</div>';
             }
 
             $output .= '<article class="news-home-card news-home-card--vertical">';
