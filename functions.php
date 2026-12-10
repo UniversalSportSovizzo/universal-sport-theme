@@ -917,11 +917,15 @@ function uss_generate_mini_calendar($month, $year) {
         <button class="cal-nav-btn ajax-cal-btn" data-m="<?php echo $next_m; ?>" data-y="<?php echo $next_y; ?>" aria-label="Mese successivo"><i class="fas fa-chevron-right"></i></button>
     </div>
 
-    <table class="custom-mini-calendar">
+    <table class="custom-mini-calendar" data-month="<?php echo esc_attr($month); ?>" data-year="<?php echo esc_attr($year); ?>">
         <thead><tr><th>L</th><th>M</th><th>M</th><th>G</th><th>V</th><th>S</th><th>D</th></tr></thead>
         <tbody><tr>
         <?php
         for ($i = 1; $i < $first_day; $i++) { echo '<td></td>'; }
+
+        $today_day   = intval(wp_date('j'));
+        $today_month = intval(wp_date('n'));
+        $today_year  = intval(wp_date('Y'));
 
         $current_day = 1;
         while ($current_day <= $days_in_month) {
@@ -930,13 +934,21 @@ function uss_generate_mini_calendar($month, $year) {
                 echo '</tr><tr>';
             }
             
-            // Colora "Oggi" solo se mese e anno coincidono
-            $is_today = ($current_day == date('j') && $month == date('m') && $year == date('Y')) ? ' today' : '';
-            
+            // Colora "Oggi" con il fuso orario di WordPress (poi sincronizzato lato client sul dispositivo dell'utente)
+            $is_today = ($current_day === $today_day && $month === $today_month && $year === $today_year);
+            $classes  = array();
             if (isset($event_days[$current_day])) {
-                echo '<td class="has-event' . $is_today . '"><a href="' . esc_url($event_days[$current_day]) . '" title="Vedi evento">' . $current_day . '</a></td>';
+                $classes[] = 'has-event';
+            }
+            if ($is_today) {
+                $classes[] = 'today';
+            }
+            $class_attr = !empty($classes) ? ' class="' . esc_attr(implode(' ', $classes)) . '"' : '';
+
+            if (isset($event_days[$current_day])) {
+                echo '<td' . $class_attr . ' data-day="' . esc_attr($current_day) . '"><a href="' . esc_url($event_days[$current_day]) . '" title="Vedi evento">' . $current_day . '</a></td>';
             } else {
-                echo '<td class="' . $is_today . '">' . $current_day . '</td>';
+                echo '<td' . $class_attr . ' data-day="' . esc_attr($current_day) . '">' . $current_day . '</td>';
             }
 
             $current_day++;
