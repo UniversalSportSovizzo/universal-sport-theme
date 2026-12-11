@@ -29,24 +29,18 @@ add_action( 'after_setup_theme', 'universal_sport_setup' );
 
 // Questa funzione dice a WordPress quali file CSS e JS caricare
 function universal_sport_scripts() {
-    // Font esterni e icone via wp_enqueue_style (pipeline standard WP)
+    // Icone Font Awesome self-hosted (font Atkinson Hyperlegible caricato via @font-face in style.css)
     wp_enqueue_style(
         'universal-sport-fontawesome',
-        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+        get_template_directory_uri() . '/assets/vendor/fontawesome/css/all.min.css',
         array(),
         '6.4.0'
-    );
-    wp_enqueue_style(
-        'universal-sport-fonts',
-        'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap',
-        array(),
-        null
     );
 
     wp_enqueue_style(
         'universal-sport-style',
         get_stylesheet_uri(),
-        array( 'universal-sport-fontawesome', 'universal-sport-fonts' ),
+        array( 'universal-sport-fontawesome' ),
         filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
@@ -1066,6 +1060,34 @@ function uss_clean_sportspress_assets() {
         // Questi sono i file della mappa (OpenStreetMaps) che ci servono ancora 
         // per far comparire correttamente la cartina nella sezione "Luogo".
     }
+}
+
+/* ==========================================================================
+   DISATTIVA WP EMOJI (EVITA CHIAMATE ESTERNE A s.w.org)
+   ========================================================================== */
+add_action( 'init', 'uss_disable_wp_emojis' );
+function uss_disable_wp_emojis() {
+    remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+    remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+    remove_action( 'wp_print_styles', 'print_emoji_styles' );
+    remove_action( 'admin_print_styles', 'print_emoji_styles' );
+    remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+    remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+    remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+    add_filter( 'emoji_svg_url', '__return_false' );
+
+    add_filter( 'tiny_mce_plugins', function( $plugins ) {
+        return is_array( $plugins ) ? array_diff( $plugins, array( 'wpemoji' ) ) : array();
+    } );
+
+    add_filter( 'wp_resource_hints', function( $urls, $relation_type ) {
+        if ( 'dns-prefetch' === $relation_type ) {
+            $urls = array_filter( $urls, function( $url ) {
+                return strpos( (string) $url, 's.w.org' ) === false;
+            } );
+        }
+        return $urls;
+    }, 10, 2 );
 }
 
 /**

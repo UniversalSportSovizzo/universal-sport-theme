@@ -58,7 +58,7 @@ if (
             <span class="copy-block">&copy; <?php echo date('Y'); ?> ASD Universal Sport Sovizzo.</span>
             <span class="copy-block">Tutti i diritti riservati.</span>
             <span class="footer-divider">|</span>
-            <span class="copy-block">Sviluppo Web: <a href="https://romeo0212.github.io/landing-page/" target="_blank" rel="noopener" class="developer-link">Romeo Calearo</a></span>
+            <span class="copy-block">Sviluppo Web: <a href="https://romeo0212.github.io/landing-page/" target="_blank" rel="noopener noreferrer" class="developer-link">Romeo Calearo</a></span>
         </p>
     </div>
 </footer>
