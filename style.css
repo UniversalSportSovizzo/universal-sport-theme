@@ -1014,6 +1014,45 @@ html[lang^="en"] a.cmplz-link.privacy-statement::after {
     margin-bottom: 15px;
 }
 
+/* Stato evento rimandato (Home shortcode) */
+.evento-compatto-card--postponed {
+    border-bottom-color: var(--darker-orange);
+}
+
+.evento-compatto-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 7px 14px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    line-height: 1.25;
+}
+
+.evento-compatto-status--postponed {
+    background-color: var(--darker-orange);
+    color: var(--text-light);
+    border-left: 4px solid var(--accent-yellow);
+    box-shadow: 0 3px 10px rgba(200, 70, 30, 0.2);
+}
+
+.evento-compatto-status--postponed i {
+    color: var(--accent-yellow);
+    font-size: 0.95em;
+    flex-shrink: 0;
+}
+
+.evento-compatto-card--postponed .evento-compatto-data {
+    text-decoration: line-through;
+    opacity: 0.65;
+    margin-bottom: 10px;
+}
+
 .evento-compatto-titolo {
     margin: 0 0 10px 0;
     font-size: 1.4rem;
@@ -1196,6 +1235,12 @@ html[lang^="en"] a.cmplz-link.privacy-statement::after {
     .evento-compatto-info {
         padding: 15px;
     }
+    .evento-compatto-status {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
     .evento-compatto-titolo {
         font-size: 1.15rem;
     }
@@ -1215,11 +1260,21 @@ html[lang^="en"] a.cmplz-link.privacy-statement::after {
     .evento-compatto-info {
         padding: 12px;
     }
+    .evento-compatto-status {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+        gap: 5px;
+        margin-bottom: 6px;
+        border-left-width: 3px;
+    }
     .evento-compatto-data {
         font-size: 0.65rem;
         padding: 4px 8px;
         margin-bottom: 8px;
         border-left-width: 3px;
+    }
+    .evento-compatto-card--postponed .evento-compatto-data {
+        margin-bottom: 6px;
     }
     h3.evento-compatto-titolo,
     .evento-compatto-titolo {

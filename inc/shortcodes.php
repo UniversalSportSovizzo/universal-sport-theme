@@ -832,7 +832,11 @@ function shortcode_eventi_split_layout_custom($atts) {
                     $title = get_the_title($event_id);
                     $image_url = get_the_post_thumbnail_url($event_id, 'medium'); 
 
-                    echo '<article class="evento-compatto-card">';
+                    $event_status = get_post_meta($event_id, '_tribe_events_status', true);
+                    $is_postponed = ('postponed' === $event_status);
+                    $card_classes = 'evento-compatto-card' . ($is_postponed ? ' evento-compatto-card--postponed' : '');
+
+                    echo '<article class="' . esc_attr($card_classes) . '">';
                     
                     if ($image_url) {
                         echo '<a href="' . esc_url($link) . '" class="evento-compatto-img" style="background-image: url(' . esc_url($image_url) . ');" aria-label="' . esc_attr('Locandina evento: ' . $title) . '"></a>';
@@ -841,6 +845,10 @@ function shortcode_eventi_split_layout_custom($atts) {
                     }
                     
                     echo '<div class="evento-compatto-info">';
+                    if ($is_postponed) {
+                        $postponed_label = function_exists('uss_get_postponed_event_label') ? uss_get_postponed_event_label() : 'Rimandato a data da destinarsi';
+                        echo '<span class="evento-compatto-status evento-compatto-status--postponed" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ' . esc_html($postponed_label) . '</span>';
+                    }
                     echo '<span class="evento-compatto-data">' . esc_html($formatted_date) . ' - ' . esc_html($formatted_time) . '</span>';
                     echo '<h3 class="evento-compatto-titolo"><a href="' . esc_url($link) . '">' . esc_html($title) . '</a></h3>';
                     if (!empty($excerpt)) {

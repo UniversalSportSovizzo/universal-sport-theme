@@ -223,6 +223,125 @@ html body div.tribe-events-calendar-latest-past__event-description.tribe-common-
 .tribe-events-notices > ul > li { font-size: 1.25rem !important; font-weight: 700 !important; color: var(--primary-blue) !important; display: flex !important; align-items: center !important; }
 .tribe-events-notices > ul > li::before { content: '\f017'; font-family: "Font Awesome 6 Free"; font-weight: 400; font-size: 1.6rem; color: var(--secondary-orange); margin-right: 15px; }
 
+/* --- 7B. STATO EVENTO "RIMANDATO" (Archivio Lista/Giorno + Evento Singolo) --- */
+
+/* Card archivio (Lista e Vista Giornaliera): badge ben visibile sopra il titolo */
+.tribe-common .tribe-events-status__list-event-postponed {
+    border-bottom-color: var(--darker-orange) !important;
+}
+
+.tribe-common .tribe-events-status__list-event-postponed .tribe-events-calendar-list__event-datetime-wrapper,
+.tribe-common .tribe-events-status__list-event-postponed .tribe-events-calendar-day__event-datetime-wrapper {
+    text-decoration: line-through !important;
+    opacity: 0.65 !important;
+    margin-bottom: 10px !important;
+}
+
+.tribe-common .tribe-events-status-label {
+    display: block !important;
+    margin: 0 0 10px 0 !important;
+    line-height: 1.2 !important;
+}
+
+.tribe-common .tribe-events-status-label__text--postponed {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background-color: var(--darker-orange) !important;
+    color: var(--text-light) !important;
+    padding: 7px 13px !important;
+    border-radius: 4px !important;
+    border-left: 4px solid var(--accent-yellow) !important;
+    font-size: 0.88rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    line-height: 1.25 !important;
+    box-shadow: 0 3px 10px rgba(200, 70, 30, 0.2) !important;
+}
+
+.tribe-common .tribe-events-status-label__text--postponed::before {
+    content: '\f071' !important;
+    font-family: 'Font Awesome 6 Free' !important;
+    font-weight: 900 !important;
+    color: var(--accent-yellow) !important;
+    font-size: 0.95em !important;
+    flex-shrink: 0 !important;
+}
+
+/* Evento Singolo: banner grande, evidente e coerente col brand */
+.tribe-events-single .tribe-events-status-single-notice {
+    margin: 0 0 28px 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.tribe-events-single .tribe-events-status-single.tribe-events-status-single--postponed {
+    background-color: var(--bg-light) !important;
+    border: 2px solid rgba(200, 70, 30, 0.3) !important;
+    border-left: 8px solid var(--darker-orange) !important;
+    border-radius: 8px !important;
+    padding: 22px 26px !important;
+    margin: 0 !important;
+    box-shadow: 0 8px 24px rgba(200, 70, 30, 0.12) !important;
+}
+
+.tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__header {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+}
+
+.tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__header--alert-icon {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding-left: 0 !important;
+    background-image: none !important;
+    font-size: 1.45rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    line-height: 1.25 !important;
+    color: var(--darker-orange) !important;
+}
+
+.tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__header--alert-icon::before {
+    content: '\f071' !important;
+    font-family: 'Font Awesome 6 Free' !important;
+    font-weight: 900 !important;
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    border-radius: 50% !important;
+    background-color: var(--darker-orange) !important;
+    color: var(--accent-yellow) !important;
+    font-size: 1.25rem !important;
+    background-image: none !important;
+    margin: 0 !important;
+}
+
+.tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__description {
+    margin: 12px 0 0 56px !important;
+    padding: 0 !important;
+    font-size: 1.05rem !important;
+    line-height: 1.5 !important;
+    color: var(--primary-blue) !important;
+    font-weight: 700 !important;
+}
+
+/* Data originale barrata nell'evento singolo quando è rimandato */
+.tribe-events-single:has(.tribe-events-status-single--postponed) .tribe-events-schedule {
+    text-decoration: line-through !important;
+    opacity: 0.65 !important;
+}
+
 /* --- 8. EVENTO SINGOLO: TASTO "TUTTI GLI EVENTI" --- */
 .tribe-events-back { margin: 0 0 25px 0 !important; padding: 0 !important; }
 .tribe-events-back a { font-size: 0 !important; display: inline-flex !important; align-items: center !important; text-decoration: none !important; transition: all 0.3s ease !important; }
@@ -480,6 +599,11 @@ body #tribe-events-content .uss-custom-venue-map iframe {
     .tribe-events-single .tribe-events-notices, .tribe-events-notices { padding: 12px 15px !important; margin: 20px 0 !important; }
     .tribe-events-notices > ul > li { font-size: 0.95rem !important; }
     .tribe-events-notices > ul > li::before { font-size: 1.2rem !important; margin-right: 10px !important; }
+    .tribe-common .tribe-events-status-label__text--postponed { font-size: 0.78rem !important; padding: 6px 10px !important; gap: 6px !important; }
+    .tribe-events-single .tribe-events-status-single.tribe-events-status-single--postponed { padding: 16px 18px !important; border-left-width: 6px !important; }
+    .tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__header--alert-icon { font-size: 1.1rem !important; gap: 12px !important; }
+    .tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__header--alert-icon::before { width: 34px !important; height: 34px !important; min-width: 34px !important; font-size: 1rem !important; }
+    .tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__description { margin: 10px 0 0 0 !important; font-size: 0.95rem !important; }
 }
 
 /* Locandina Verticale Vista Giornaliera (Sotto i 480px) */
@@ -525,4 +649,5 @@ body #tribe-events-content .uss-custom-venue-map iframe {
     html body h2.tribe-events-single-section-title, h2.tribe-events-single-section-title { font-size: 1.3rem !important; margin-bottom: 15px !important; }
     html body div.tribe-events-single-event-description p, div.tribe-events-single-event-description p { font-size: 0.95rem !important; }
     html body div.tribe-events-single-event-description ul li, div.tribe-events-single-event-description ul li, html body div.tribe-events-single-event-description ol li, div.tribe-events-single-event-description ol li { font-size: 0.95rem !important; }
+    .tribe-events-single .tribe-events-status-single--postponed .tribe-events-status-single__header--alert-icon { font-size: 0.98rem !important; }
 }

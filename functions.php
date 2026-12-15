@@ -835,6 +835,22 @@ add_filter( 'tribe_events_event_schedule_details', function( $details ) {
     return $details;
 } );
 
+/* ==========================================================================
+   STATO EVENTO "RIMANDATO" (THE EVENTS CALENDAR + SHORTCODE HOME)
+   ========================================================================== */
+function uss_get_postponed_event_label() {
+    return ( function_exists( 'uss_is_english' ) && uss_is_english() )
+        ? 'Postponed until further notice'
+        : 'Rimandato a data da destinarsi';
+}
+
+add_filter( 'tec_event_status_postponed_label', function( $label ) {
+    if ( is_admin() ) {
+        return $label;
+    }
+    return uss_get_postponed_event_label();
+} );
+
 
 /* ==========================================================================
    MOTORE CALENDARIO (Usato dal caricamento pagina e da AJAX)
