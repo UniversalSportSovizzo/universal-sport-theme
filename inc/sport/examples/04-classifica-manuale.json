@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "seasons": [
+    { "slug": "2025-2026", "name": "2025/2026" }
+  ],
+  "competitions": [
+    {
+      "slug": "campionato-veneto-manuale-esempio",
+      "name": "Campionato Veneto (Classifica Manuale)",
+      "parent": null,
+      "season": "2025-2026",
+      "status": "in_corso",
+      "type": "campionato",
+      "standings_mode": "manual",
+      "tiebreaker": "h2h_gd_gf",
+      "sort_order": 30,
+      "adjustments": [
+        { "team": "Treviso Universale", "pts_adj": -1, "note": "Penalità 1 punto per rinuncia" }
+      ]
+    }
+  ],
+  "manual_standings": [
+    {
+      "competition": "campionato-veneto-manuale-esempio",
+      "rows": [
+        { "team": "Universal Sport Sovizzo", "p": 6, "w": 5, "d": 1, "l": 0, "gf": 34, "gs": 14, "pts": 16 },
+        { "team": "Vicenza Universale", "p": 6, "w": 4, "d": 1, "l": 1, "gf": 28, "gs": 18, "pts": 13 },
+        { "team": "Treviso Universale", "p": 6, "w": 2, "d": 0, "l": 4, "gf": 16, "gs": 25, "pts": 5 }
+      ]
+    }
+  ]
+}

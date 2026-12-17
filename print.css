@@ -5,7 +5,10 @@
 /* 1. Nascondiamo gli elementi inutili e non cliccabili su carta */
 .main-navbar, .top-header, .main-footer, .btn-all-events, .sp-custom-calendar-wrap, 
 iframe, .responsive-video, .video-container-wrapper, .trp-language-switcher,
-.news-search-box, .news-category-filters, .slider-dots {
+.news-search-box, .news-category-filters, .slider-dots,
+.back-to-top-btn, .back-link-match, .uss-sport-nav, .uss-sport-controls,
+.uss-calendar-wrap, .uss-match-ics-wrap, .uss-directions-btn,
+.uss-match-venue-map, .uss-match-links-card, .uss-related-match-wrap {
     display: none !important;
 }
 
@@ -48,4 +51,24 @@ table, blockquote, figure, tr {
 h1, h2, h3 {
     page-break-after: avoid !important;
     break-after: avoid !important;
-}   
+}
+
+/* 6. Ottimizzazione A4 Match Center (Singola Partita) */
+.uss-single-match .page-header { padding: 0 0 12px !important; }
+.uss-match-hero { margin: 14px auto 18px !important; }
+.uss-match-team-side img { width: 58px !important; height: 58px !important; filter: none !important; }
+.uss-match-team-name { font-size: 1.15rem !important; }
+.uss-dynamic-center { font-size: 1.5rem !important; padding: 4px 18px !important; border: 1.5px solid #000 !important; }
+.uss-match-rosters { gap: 16px !important; margin-bottom: 18px !important; }
+.uss-staff-card, .uss-roster-table-card, .uss-match-card {
+    box-shadow: none !important;
+    border: 1px solid #bbb !important;
+    padding: 10px 12px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
+.uss-roster-table-card { padding: 0 !important; }
+.uss-roster-public-table tbody tr td { padding: 4px 8px !important; font-size: 0.9rem !important; }
+.uss-match-sections { gap: 14px !important; }
+.uss-match-info-grid { gap: 14px !important; }
+.uss-quarters-row { padding: 6px 10px !important; background: #ffffff !important; border-bottom: 1px solid #ddd !important; }

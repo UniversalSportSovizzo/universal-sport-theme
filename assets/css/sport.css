@@ -1,0 +1,1075 @@
+/* ==========================================================================
+   UNIVERSAL SPORT SOVIZZO - MODULO SPORTIVO CUSTOM (Caricato condizionalmente)
+   ========================================================================== */
+
+/* --- 01. HEADER SPORTIVO, BADGE STATO E SUB-NAVIGAZIONE --- */
+.uss-sport-header { padding-top: 20px; }
+h1.page-title.uss-sport-h1 { margin-bottom: 0; }
+.uss-subtitle-comp { display: inline-block; line-height: 1.4; color: var(--secondary-orange); font-size: 2rem; }
+.uss-badge-wrapper { margin: 12px 0 28px; }
+
+.uss-status-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 0.9rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	padding: 6px 14px;
+	border-radius: 20px;
+	letter-spacing: 0.5px;
+}
+.uss-badge-corso { background-color: #28a745; color: var(--text-light); }
+.uss-badge-finita { background-color: #6c757d; color: var(--text-light); }
+.uss-badge-attesa { background-color: var(--accent-yellow); color: var(--primary-blue); }
+
+.uss-sport-nav { border-bottom: 2px solid #eee; margin-bottom: 22px; text-align: center; }
+.uss-sport-nav ul {
+	padding-left: 0 !important;
+	list-style: none !important;
+	display: inline-flex;
+	gap: 6px;
+	margin: 0 !important;
+}
+.uss-sport-nav ul li {
+	list-style-type: none !important;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+.uss-sport-nav ul a,
+.uss-sport-nav .uss-nav-active {
+	display: block;
+	padding: 14px 18px;
+	font-weight: 900;
+	text-transform: uppercase;
+	font-size: 0.9rem;
+	text-decoration: none !important;
+	border-bottom: 3px solid transparent;
+	border-radius: 6px 6px 0 0;
+	transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.uss-sport-nav ul a { color: var(--primary-blue); }
+.uss-sport-nav ul a:hover,
+.uss-sport-nav ul a:focus-visible {
+	color: var(--darker-orange);
+	background-color: rgba(235, 90, 45, 0.06);
+	border-bottom-color: var(--secondary-orange);
+	text-decoration: none !important;
+}
+.uss-sport-nav .uss-nav-active {
+	color: var(--darker-orange);
+	border-bottom-color: var(--secondary-orange);
+	cursor: default;
+}
+
+.uss-sport-intro { margin: 20px auto 25px; max-width: 950px; }
+
+/* --- 02. BARRA FILTRI UNIFICATA A DROPDOWN (STAGIONE + COMPETIZIONE + TOGGLE) --- */
+.uss-sport-controls {
+	margin: 0 auto 36px;
+	max-width: 950px;
+}
+
+.uss-sport-toolbar {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	gap: 12px 14px;
+	background: #ffffff;
+	padding: 14px 18px;
+	border-radius: 10px;
+	border: 1px solid rgba(24, 63, 116, 0.12);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.uss-toolbar-group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.uss-toolbar-group--season { flex: 0 0 145px; max-width: 150px; }
+.uss-toolbar-group--comp { flex: 1 1 200px; min-width: 0; }
+.uss-toolbar-group--toggle { flex: 0 0 auto; margin-left: auto; }
+
+.uss-toolbar-label {
+	font-weight: 900;
+	color: var(--primary-blue);
+	text-transform: uppercase;
+	font-size: 0.76rem;
+	letter-spacing: 0.5px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	line-height: 1.2;
+}
+.uss-toolbar-label i { color: var(--secondary-orange); font-size: 0.82rem; }
+
+.uss-sport-select {
+	width: 100%;
+	height: 42px;
+	padding: 0 34px 0 13px;
+	border-radius: 7px;
+	border: 1.5px solid rgba(24, 63, 116, 0.22);
+	background-color: var(--bg-light);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23183F74' d='M1.4 0L6 4.6 10.6 0 12 1.4l-6 6-6-6z'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	background-size: 11px 7px;
+	-webkit-appearance: none;
+	appearance: none;
+	color: var(--primary-blue);
+	font-family: var(--font-main);
+	font-size: 0.94rem;
+	font-weight: 700;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.uss-sport-select:hover {
+	border-color: var(--primary-blue);
+	background-color: #ffffff;
+}
+.uss-sport-select:focus-visible {
+	border-color: var(--secondary-orange);
+	outline: 3px solid rgba(235, 90, 45, 0.25);
+	outline-offset: 1px;
+}
+
+/* Toggle Contestuale Avversarie (compatto dentro la toolbar) */
+.uss-view-toggle {
+	display: inline-flex;
+	align-items: center;
+	height: 42px;
+	background: var(--bg-light);
+	padding: 3px;
+	border-radius: 7px;
+	border: 1.5px solid rgba(24, 63, 116, 0.2);
+	gap: 3px;
+	box-sizing: border-box;
+}
+.uss-toggle-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	padding: 0 14px;
+	border-radius: 5px;
+	font-size: 0.82rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--primary-blue);
+	text-decoration: none !important;
+	white-space: nowrap;
+	transition: color 0.2s ease, background-color 0.2s ease;
+}
+.uss-toggle-btn:hover,
+.uss-toggle-btn:focus-visible {
+	color: var(--darker-orange);
+	background-color: rgba(235, 90, 45, 0.08);
+	text-decoration: none !important;
+}
+.uss-toggle-btn.is-active {
+	background: var(--secondary-orange);
+	color: var(--text-light);
+	cursor: default;
+}
+
+.page-content p.uss-noscript-note {
+	margin: 10px 0 0 !important;
+	font-size: 0.85rem !important;
+	color: #666;
+	text-align: center;
+}
+
+/* --- 03. LISTA PARTITE STILE MANCITY + WIDGET HOME --- */
+.vicenza-matches-widget { display: flex; flex-direction: column; max-width: 950px; padding: 25px 20px; }
+.vicenza-match-section { width: 100%; }
+.vicenza-widget-title { display: flex; align-items: flex-end; font-size: 1.8rem; color: var(--primary-blue); text-transform: uppercase; font-weight: 900; }
+.vicenza-widget-title span { border-bottom: 4px solid var(--secondary-orange); padding-bottom: 10px; white-space: nowrap; }
+.vicenza-widget-title::after { content: ''; flex-grow: 1; height: 0.8px; background-color: rgba(24, 63, 116, 0.15); }
+.home-match-spacing { margin-top: 30px; }
+
+.uss-mancity-fixtures { max-width: 950px; margin: 0 auto; font-family: var(--font-main); }
+
+.uss-mancity-fixtures > p.uss-no-matches {
+	font-size: 1.15rem !important;
+	color: #666 !important;
+	text-align: center;
+	margin: 24px auto !important;
+	padding: 0;
+	font-weight: 700;
+	display: block;
+}
+.uss-mancity-fixtures > p.uss-no-matches::before {
+	content: '\f133';
+	font-family: 'Font Awesome 6 Free';
+	font-weight: 400;
+	display: block;
+	font-size: 2.4rem;
+	color: var(--accent-yellow);
+	margin-bottom: 8px;
+}
+
+h2.uss-mancity-month {
+	font-size: 1.8rem;
+	color: var(--primary-blue);
+	text-transform: uppercase;
+	font-weight: 900;
+	border-left: 5px solid var(--accent-yellow);
+	border-bottom: none;
+	padding: 0 0 0 15px;
+	margin: 25px 0 15px;
+	text-align: left;
+}
+
+.uss-mancity {
+	padding: 10px 0 20px;
+	border-bottom: 1px solid #f0f0f0;
+	transition: background 0.3s ease;
+}
+.uss-mancity:hover { background: #fafafa; }
+.uss-mancity.is-postponed .uss-mc-date { text-decoration: line-through; opacity: 0.65; }
+.uss-mancity.is-cancelled { opacity: 0.72; }
+
+.uss-mc-excerpt {
+	font-size: 0.9rem;
+	text-align: center;
+	line-height: 1.3;
+	font-weight: 900;
+	margin-bottom: 6px;
+	color: var(--primary-blue);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.uss-match-state-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 9px;
+	border-radius: 4px;
+	font-size: 0.76rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+}
+.uss-match-state-pill--postponed {
+	background-color: var(--darker-orange);
+	color: var(--text-light);
+	border-left: 3px solid var(--accent-yellow);
+}
+.uss-match-state-pill--cancelled { background: #6c757d; color: var(--text-light); }
+.uss-match-state-pill--forfeit { background: var(--primary-blue); color: var(--accent-yellow); }
+
+.uss-mancity-row { display: flex; align-items: center; justify-content: space-between; background: transparent; }
+.uss-mc-date { flex: 0 0 110px; font-size: 0.95rem; color: var(--primary-blue); line-height: 1.3; }
+.uss-mc-date strong { font-weight: 900; font-size: 1.08rem; }
+.uss-mc-badge { flex: 0 0 60px; text-align: center; }
+.uss-mc-badge span {
+	display: inline-block;
+	width: 32px;
+	height: 32px;
+	line-height: 32px;
+	border-radius: 50%;
+	font-weight: 900;
+	font-size: 0.85rem;
+	border: 1px solid rgba(0, 0, 0, 0.1);
+}
+.uss-badge-win { background-color: #00d084; color: var(--primary-blue); }
+.uss-badge-loss { background-color: #cf2e2e; color: var(--bg-light); }
+.uss-badge-draw { background-color: #ffffff; color: #555; }
+
+.uss-mc-match { flex: 1; display: flex; align-items: center; justify-content: center; gap: 15px; }
+.uss-mc-team { display: flex; align-items: center; gap: 12px; font-weight: 900; color: var(--primary-blue); font-size: 1.2rem; width: 40%; }
+.uss-mc-home { justify-content: flex-end; text-align: right; }
+.uss-mc-away { justify-content: flex-start; text-align: left; }
+.uss-mc-team img { width: 50px; height: 50px; object-fit: contain; flex-shrink: 0; }
+
+.uss-mc-score-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.uss-mc-score {
+	background: #f4f7fa;
+	border: 1px solid rgba(24, 63, 116, 0.12);
+	color: var(--primary-blue);
+	font-weight: 900;
+	font-size: 1.4rem;
+	padding: 5px 15px;
+	border-radius: 30px;
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: center;
+	min-width: 100px;
+}
+.uss-mc-score span { color: var(--secondary-orange); }
+.uss-mc-score--time { background: transparent; color: #555; font-size: 1.35rem; border: 1px solid #e5e5e5; }
+.uss-score-extra { font-size: 0.72rem; font-weight: 700; color: var(--darker-orange); text-transform: uppercase; }
+
+.uss-mc-links { flex: 0 0 130px; text-align: right; margin-right: 7px; }
+.uss-mc-links a {
+	font-weight: 900;
+	font-size: 0.85rem;
+	color: var(--primary-blue);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+.uss-mc-links a:hover { color: var(--darker-orange); }
+.uss-mc-links a i { margin-left: 6px; transition: transform 0.25s ease; }
+.uss-mc-links a:hover i { transform: translateX(5px); }
+
+/* Pulsante Calendario .ics */
+.uss-calendar-wrap { display: flex; justify-content: flex-end; margin: 24px 0 36px; width: 100%; }
+.uss-calendar-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 11px 20px;
+	border: 1px solid var(--primary-blue);
+	color: var(--primary-blue);
+	background-color: #ffffff;
+	font-weight: 700;
+	font-size: 0.92rem;
+	font-family: inherit;
+	text-decoration: none;
+	border-radius: 6px;
+	transition: all 0.2s ease;
+}
+.uss-calendar-btn:hover { background-color: var(--primary-blue); color: var(--text-light); }
+
+/* --- 04. TABELLE CLASSIFICA E MARCATORI --- */
+.uss-standings-block,
+.uss-scorers-block { margin-bottom: 40px; }
+
+h2.uss-table-caption {
+	color: var(--primary-blue);
+	font-size: 1.8rem;
+	font-weight: 900;
+	margin: 25px 0 16px;
+	border-left: 5px solid var(--accent-yellow);
+	padding-left: 15px;
+}
+
+.uss-table-wrapper { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+.uss-data-table {
+	width: 100%;
+	border-collapse: collapse;
+	background: transparent;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+	font-family: var(--font-main);
+}
+.uss-data-table thead,
+.uss-data-table tbody { display: block; width: 100%; }
+.uss-data-table tr {
+	display: grid;
+	align-items: center;
+	border-bottom: 1px solid #f0f0f0;
+	transition: background 0.25s ease;
+}
+.uss-data-table thead tr { border-bottom: 2px solid #e0e0e0; }
+.uss-data-table tbody tr:nth-child(odd) { background-color: #ffffff; }
+.uss-data-table tbody tr:hover { background-color: #fafafa; }
+.uss-data-table thead th {
+	background: transparent;
+	color: var(--primary-blue);
+	text-transform: uppercase;
+	padding: 18px 5px 14px;
+	font-size: 0.95rem;
+	font-weight: 700;
+	text-align: center;
+}
+.uss-data-table td {
+	padding: 16px 5px;
+	border: none;
+	font-weight: 400;
+	color: var(--primary-blue);
+	text-align: center;
+	font-size: 1.08rem;
+}
+.uss-data-table .data-rank { font-weight: 700; font-size: 1.15rem; }
+.uss-data-table .data-name {
+	text-align: left;
+	font-weight: 700;
+	display: flex;
+	align-items: center;
+	font-size: 1.18rem;
+}
+.uss-data-table tbody tr.uss-highlight {
+	background-color: rgba(251, 183, 18, 0.14);
+	border-left: 5px solid var(--accent-yellow);
+}
+
+/* Classifica 10 colonne */
+.uss-league-table { min-width: 700px; }
+.uss-league-table tr { grid-template-columns: 44px 1fr 44px 44px 44px 44px 54px 54px 54px 66px; }
+.uss-league-table .data-name img { margin-right: 14px; width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+.uss-league-table .data-pts { font-weight: 900; font-size: 1.2rem; }
+
+/* Marcatori 5 colonne + Medaglie Podio */
+.uss-player-list tr { grid-template-columns: 80px max-content 1fr 80px 80px; }
+.uss-player-list th.data-position,
+.uss-player-list td.data-position { text-align: left; padding-left: 14px; }
+.uss-player-list th.data-name,
+.uss-player-list td.data-name { white-space: nowrap; }
+.uss-player-list thead th { font-size: 1.15rem; }
+.uss-player-list td.data-name { font-size: 1.25rem; }
+.uss-player-list td.data-goals { font-size: 1.7rem; font-weight: 900; color: var(--primary-blue); }
+.uss-player-list tbody td.data-rank {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: auto;
+	font-weight: 900;
+	color: var(--primary-blue);
+	width: 36px;
+	height: 36px;
+	font-size: 1.15rem;
+	border-radius: 50%;
+}
+.uss-player-list tbody td.data-rank.rank-1 { background: linear-gradient(135deg, var(--accent-yellow), #d4af37); color: #ffffff; box-shadow: 0 4px 10px rgba(251, 183, 18, 0.4); }
+.uss-player-list tbody td.data-rank.rank-2 { background: linear-gradient(135deg, #d8d8d8, #9e9e9e); color: #ffffff; box-shadow: 0 4px 10px rgba(158, 158, 158, 0.4); }
+.uss-player-list tbody td.data-rank.rank-3 { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #ffffff; box-shadow: 0 4px 10px rgba(205, 127, 50, 0.4); }
+
+.uss-standings-notes {
+	list-style: none !important;
+	padding-left: 0 !important;
+	margin: 12px 0 0 !important;
+	font-size: 0.92rem;
+	color: #555;
+}
+.uss-standings-notes li { margin-bottom: 4px !important; padding-left: 0 !important; }
+
+.page-content p.uss-table-legend {
+	font-size: 0.95rem !important;
+	color: #555;
+	margin: 14px 0 24px !important;
+	line-height: 1.5;
+}
+
+/* --- 05. SINGOLA PARTITA — MATCH CENTER (single-uss_match.php) --- */
+main.container.page-content.uss-single-match { padding-top: 30px; }
+main.page-content.uss-single-match .page-header { padding: 36px 0 0; }
+main.page-content.uss-single-match p.uss-match-kicker {
+	font-size: 1rem !important;
+	font-weight: 700;
+	color: var(--darker-orange);
+	text-transform: uppercase;
+	margin: 0 0 14px !important;
+}
+
+/* Banner stati speciali */
+.uss-match-banner {
+	max-width: 900px;
+	margin: 24px auto 0;
+	padding: 18px 22px;
+	border-radius: 8px;
+	border-left: 7px solid var(--darker-orange);
+	background: #ffffff;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+.uss-match-banner--forfeit { border-left-color: var(--primary-blue); }
+.uss-match-banner--cancelled { border-left-color: #6c757d; }
+.uss-match-banner-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 1.18rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--darker-orange);
+}
+.uss-match-banner--forfeit .uss-match-banner-title { color: var(--primary-blue); }
+.uss-match-banner--cancelled .uss-match-banner-title { color: #555; }
+.page-content p.uss-match-banner-note {
+	margin: 8px 0 0 !important;
+	font-size: 0.98rem !important;
+	color: var(--primary-blue);
+	font-weight: 700;
+}
+
+/* Scoreboard Hero */
+.uss-match-hero { margin: 34px auto 44px; max-width: 1100px; }
+.uss-match-logos { display: flex; align-items: center; justify-content: center; gap: 15px; }
+.uss-match-team-side { display: flex; align-items: center; gap: 20px; flex: 1; }
+.uss-match-team-side--home { justify-content: flex-end; text-align: right; }
+.uss-match-team-side--away { justify-content: flex-start; text-align: left; }
+.uss-match-team-side img { width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08)); flex-shrink: 0; }
+.uss-match-team-name { font-size: 1.75rem; color: var(--primary-blue); font-weight: 900; text-transform: uppercase; line-height: 1.2; letter-spacing: -0.4px; }
+
+.uss-match-center-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.uss-dynamic-center {
+	white-space: nowrap;
+	padding: 10px 38px;
+	border-radius: 60px;
+	margin: 0 14px;
+	letter-spacing: 1px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.uss-dynamic-center.is-score {
+	font-size: 2.7rem;
+	color: var(--primary-blue);
+	font-weight: 900;
+	background: #ffffff;
+	border: 2px solid var(--primary-blue);
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+.uss-dynamic-center.is-time {
+	font-size: 2rem;
+	color: #555;
+	font-weight: 700;
+	border: 2px dashed #ddd;
+	background: #fafafa;
+}
+.uss-dynamic-center.is-postponed { text-decoration: line-through; opacity: 0.65; }
+.uss-score-sub { font-size: 0.9rem; font-weight: 900; color: var(--darker-orange); text-transform: uppercase; }
+.uss-match-ics-wrap { display: flex; justify-content: center; margin-top: 22px; }
+
+/* Distinte & Staff Tecnico */
+.uss-match-rosters {
+	display: flex;
+	gap: 40px;
+	justify-content: center;
+	max-width: 1000px;
+	margin: 0 auto 48px;
+	width: 100%;
+	align-items: flex-start;
+}
+.uss-roster-col { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 18px; }
+.uss-rosters-grid--single .uss-roster-col { max-width: 560px; margin: 0 auto; }
+
+.uss-roster-team-caption {
+	font-size: 1.5rem;
+	color: var(--primary-blue);
+	text-transform: uppercase;
+	font-weight: 900;
+	border-left: 5px solid var(--accent-yellow);
+	padding-left: 14px;
+	margin: 0 auto 4px;
+	width: fit-content;
+}
+.uss-rosters-grid--two .uss-roster-team-caption { display: none; }
+
+.uss-staff-card {
+	border-bottom: 5px solid var(--secondary-orange);
+	background: #ffffff;
+	border-radius: 12px;
+	padding: 15px 20px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+.uss-staff-card-title {
+	font-size: 1.25rem;
+	color: var(--primary-blue);
+	font-weight: 900;
+	text-transform: uppercase;
+	margin-bottom: 10px;
+	line-height: 1.2;
+}
+.page-content p.uss-staff-list {
+	margin: 0 !important;
+	line-height: 2 !important;
+	color: #555;
+	font-weight: 700;
+	font-size: 0.88rem !important;
+}
+.uss-staff-line { display: block; }
+.uss-staff-role { text-transform: uppercase; letter-spacing: 0.4px; }
+.uss-staff-card .uss-no-link-name {
+	color: var(--primary-blue);
+	font-size: 1.08rem;
+	font-weight: 900;
+	margin-left: 6px;
+}
+
+.uss-roster-table-card {
+	background: #ffffff;
+	border-radius: 12px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+	border-bottom: 4px solid var(--secondary-orange);
+	overflow: hidden;
+}
+.uss-roster-public-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.uss-roster-public-table tbody tr { border-bottom: 1px solid #f0f4f8; }
+.uss-roster-public-table tbody tr.odd td { background-color: #f7f9fc; }
+.uss-roster-public-table tbody tr td {
+	padding: 0.65rem 12px;
+	vertical-align: middle;
+	color: var(--primary-blue);
+	transition: background-color 0.2s ease;
+}
+.uss-roster-public-table tbody tr:hover td { background-color: #edf2f8; }
+.uss-roster-public-table tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 var(--secondary-orange); }
+.uss-roster-public-table td.data-number { font-weight: 700; opacity: 0.78; padding-left: 18px; width: 48px; white-space: nowrap; }
+.uss-roster-public-table td.data-name { font-weight: 900; text-align: left; }
+.uss-roster-public-table td.data-goals-icons { text-align: right; white-space: nowrap; padding-right: 18px; }
+
+.uss-cap-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	font-size: 0.72rem;
+	font-weight: 900;
+	background: var(--accent-yellow);
+	color: var(--primary-blue);
+	vertical-align: middle;
+}
+.uss-cap-badge--vice { background: #e9eef5; color: var(--primary-blue); }
+
+.uss-goal-multiplier { font-size: 1.1rem; font-weight: 900; color: var(--primary-blue); margin-right: 4px; }
+.uss-goal-ball { font-size: 1.15rem; color: var(--primary-blue); }
+.page-content p.uss-owngoal-note {
+	margin: 0 !important;
+	padding: 10px 18px;
+	font-size: 0.88rem !important;
+	color: #555;
+	background: #fafafa;
+	border-top: 1px solid #eee;
+}
+
+/* Sezioni Card (Parziali, Dettagli, Luogo, Collegamenti) */
+.uss-match-sections { max-width: 1000px; margin: 0 auto 40px; display: flex; flex-direction: column; gap: 30px; }
+.uss-match-card {
+	background: #ffffff;
+	border-radius: 12px;
+	padding: 26px 28px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+	border-bottom: 5px solid var(--secondary-orange);
+	min-width: 0;
+	overflow: hidden;
+}
+.uss-match-card h2 {
+	color: var(--primary-blue);
+	font-size: 1.38rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	margin: 0 0 22px;
+	border-left: 5px solid var(--accent-yellow);
+	padding-left: 15px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.uss-match-card h2 i { color: var(--secondary-orange); font-size: 1.2rem; }
+
+/* Tabellone Parziali */
+.uss-quarters-scoreboard { display: flex; flex-direction: column; gap: 8px; }
+.uss-quarters-row {
+	display: grid;
+	grid-template-columns: 1.8fr repeat(var(--uss-q-cols, 5), 1fr);
+	align-items: center;
+	padding: 12px 18px;
+	border-radius: 8px;
+	background: #f7f9fc;
+}
+.uss-quarters-row.uss-quarters-header { background: transparent; padding-bottom: 6px; font-size: 0.85rem; text-transform: uppercase; font-weight: 900; color: #555; }
+.uss-quarters-row .q-team-col { display: flex; align-items: center; gap: 12px; padding-right: 12px; font-weight: 900; color: var(--primary-blue); font-size: 1.05rem; text-align: left; }
+.uss-quarters-row .q-team-col img { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
+.uss-quarters-row .q-period-col { text-align: center; font-weight: 700; color: var(--primary-blue); font-size: 1.15rem; }
+.uss-quarters-header .q-period-col { color: #555; font-size: 0.85rem; }
+.uss-quarters-row .q-total-col { font-weight: 900; color: var(--darker-orange); background: #ffffff; border: 1px solid rgba(200, 70, 30, 0.25); padding: 5px 0; border-radius: 6px; }
+.uss-quarters-header .q-total-col { background: transparent; border-color: transparent; color: var(--primary-blue); }
+
+/* Griglia 40/60 Dettagli e Luogo */
+.uss-match-info-grid { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); gap: 30px; align-items: stretch; }
+.uss-match-info-grid--single { grid-template-columns: 1fr; }
+.uss-info-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 13px 0; border-bottom: 1px solid #f0f4f8; }
+.uss-info-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+.uss-info-label { font-size: 0.88rem; color: #666; text-transform: uppercase; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.uss-info-label i { color: var(--secondary-orange); width: 18px; text-align: center; }
+.uss-info-value { font-size: 1.02rem; color: var(--primary-blue); font-weight: 900; text-align: right; }
+
+.uss-match-notes-box { margin-top: 16px; padding: 12px 14px; background: #f7f9fc; border-radius: 8px; border-left: 3px solid var(--accent-yellow); }
+.page-content .uss-match-notes-box p { margin: 0 !important; font-size: 0.95rem !important; color: #444; }
+
+/* Luogo & Mappa Google Maps (Complianz) */
+.uss-venue-badge-title {
+	background: rgba(24, 63, 116, 0.05);
+	color: var(--primary-blue);
+	padding: 12px 16px;
+	border-radius: 8px;
+	border-left: 4px solid var(--primary-blue);
+	margin-bottom: 15px;
+	font-size: 1.05rem;
+}
+.uss-match-venue-map { width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid #eee; margin-bottom: 12px; }
+.uss-match-venue-map p { margin: 0 !important; }
+.uss-match-venue-map iframe,
+.uss-match-venue-map .cmplz-placeholder-parent { width: 100% !important; height: 250px !important; display: block !important; border: 0 !important; }
+
+.page-content p.uss-venue-address {
+	font-size: 0.92rem !important;
+	color: #555;
+	margin: 12px 0 0 !important;
+	line-height: 1.45;
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+.uss-venue-address i { color: var(--secondary-orange); margin-top: 4px; flex-shrink: 0; }
+.page-content p.uss-venue-notes { font-size: 0.88rem !important; color: #666; margin: 6px 0 0 !important; }
+
+.uss-venue-actions { margin-top: 14px; }
+.uss-directions-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 16px;
+	border-radius: 6px;
+	background: var(--primary-blue);
+	color: var(--text-light) !important;
+	font-size: 0.88rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	text-decoration: none;
+	transition: background 0.2s ease;
+}
+.uss-directions-btn:hover { background: var(--darker-orange); }
+
+/* Collegamenti Nativi nel Match Center */
+.uss-match-youtube { margin: 0 auto 24px !important; }
+.uss-linked-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.uss-linked-card {
+	background: #f9fafc;
+	border: 1px solid #e6ebf2;
+	border-bottom: 4px solid var(--primary-blue);
+	border-radius: 8px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	transition: transform 0.25s ease;
+}
+.uss-linked-card:hover { transform: translateY(-4px); }
+.uss-linked-card-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #eee; }
+.uss-linked-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.uss-linked-card-body { padding: 16px 18px; display: flex; flex-direction: column; flex: 1; }
+.uss-linked-card-kicker {
+	font-size: 0.78rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--darker-orange);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+.uss-linked-card-body h3 { margin: 0 0 12px !important; font-size: 1.15rem !important; line-height: 1.3; color: var(--primary-blue); }
+.uss-linked-card-body h3 a { color: inherit; text-decoration: none; }
+.uss-linked-card-cta {
+	margin-top: auto;
+	font-size: 0.85rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--primary-blue);
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.uss-linked-card-cta:hover { color: var(--darker-orange); }
+
+/* --- 06. BOX BIDIREZIONALE SU NEWS E GALLERIE --- */
+.uss-related-match-wrap { max-width: 900px; margin: 32px auto; }
+.uss-related-match-card {
+	background: #ffffff;
+	border-radius: 10px;
+	padding: 18px 22px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+	border-left: 5px solid var(--accent-yellow);
+	border-bottom: 3px solid var(--secondary-orange);
+}
+.uss-related-match-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 12px;
+	flex-wrap: wrap;
+}
+.uss-related-match-kicker {
+	font-size: 0.8rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--darker-orange);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.uss-related-match-date { font-size: 0.82rem; font-weight: 700; color: #666; text-transform: uppercase; }
+.uss-related-match-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.uss-related-match-teams { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.uss-rm-team { display: inline-flex; align-items: center; gap: 8px; color: var(--primary-blue); font-size: 1rem; }
+.uss-rm-team img { width: 32px; height: 32px; object-fit: contain; }
+.uss-rm-score {
+	background: #f4f7fa;
+	border: 1px solid rgba(24, 63, 116, 0.14);
+	padding: 3px 12px;
+	border-radius: 20px;
+	font-weight: 900;
+	color: var(--primary-blue);
+}
+.uss-related-match-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 16px;
+	border-radius: 6px;
+	background: var(--primary-blue);
+	color: var(--text-light) !important;
+	font-size: 0.84rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	text-decoration: none !important;
+	transition: background 0.2s ease;
+}
+.uss-related-match-cta:hover { background: var(--darker-orange); }
+
+/* ==========================================================================
+   RESPONSIVE CONSOLIDATO (BREAKPOINT DISGIUNTI .02px)
+   ========================================================================== */
+@media (min-width: 650.02px) {
+	.uss-mancity-row { display: grid; grid-template-columns: 110px 60px minmax(0, 1fr) 170px; align-items: center; gap: 0; justify-content: unset; }
+	.uss-mc-date { grid-column: 1; }
+	.uss-mc-badge { grid-column: 2; }
+	.uss-mc-match { grid-column: 3; min-width: 0; }
+	.uss-mc-links { grid-column: 4; width: 170px; margin-right: 0; padding-right: 7px; box-sizing: border-box; text-align: right; justify-self: end; }
+}
+
+@media (max-width: 1000px) {
+	.uss-match-rosters { gap: 24px; }
+	.uss-match-team-name { font-size: 1.55rem; }
+	.uss-dynamic-center.is-score { font-size: 2.3rem; padding: 8px 28px; }
+	.uss-match-team-side img { width: 96px; height: 96px; }
+}
+
+@media (max-width: 900px) {
+	.uss-sr-only-mobile {
+		position: absolute !important;
+		width: 1px !important;
+		height: 1px !important;
+		padding: 0 !important;
+		margin: -1px !important;
+		overflow: hidden !important;
+		clip: rect(0, 0, 0, 0) !important;
+		white-space: nowrap !important;
+		border: 0 !important;
+	}
+	.uss-mc-team img { width: 60px; height: 60px; }
+	.uss-match-info-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+	.uss-calendar-wrap { justify-content: center; }
+	.uss-calendar-btn { width: 100%; }
+
+	.uss-match-team-name {
+		position: absolute !important;
+		width: 1px !important;
+		height: 1px !important;
+		padding: 0 !important;
+		margin: -1px !important;
+		overflow: hidden !important;
+		clip: rect(0, 0, 0, 0) !important;
+		white-space: nowrap !important;
+		border: 0 !important;
+	}
+	.uss-match-logos { gap: 12px; }
+	.uss-match-team-side { flex: 0 1 auto; justify-content: center; }
+	.uss-dynamic-center.is-score { font-size: 2.1rem; padding: 8px 30px; }
+	.uss-dynamic-center.is-time { font-size: 1.5rem; padding: 8px 22px; }
+
+	.uss-match-rosters { flex-direction: column; align-items: center; gap: 26px; }
+	.uss-rosters-grid--two .uss-roster-team-caption { display: block; }
+
+	.uss-quarters-scoreboard { overflow-x: auto; }
+	.uss-quarters-row { min-width: 480px; }
+}
+
+@media (max-width: 756px) {
+	.uss-league-table { min-width: 600px; }
+	.uss-league-table tr { grid-template-columns: 40px 1fr 56px 40px 38px 38px 38px 48px 48px 48px; }
+	.uss-league-table .data-rank { order: 1; }
+	.uss-league-table .data-name { order: 2; font-size: 1.05rem; }
+	.uss-league-table .data-pts { order: 3; }
+	.uss-league-table .data-p { order: 4; }
+	.uss-league-table .data-w { order: 5; }
+	.uss-league-table .data-d { order: 6; }
+	.uss-league-table .data-l { order: 7; }
+	.uss-league-table .data-f { order: 8; }
+	.uss-league-table .data-a { order: 9; }
+	.uss-league-table .data-gd { order: 10; }
+}
+
+@media (max-width: 700px) {
+	.uss-subtitle-comp { font-size: 1.7rem; }
+	h2.uss-mancity-month,
+	h2.uss-table-caption { font-size: 1.6rem; }
+}
+
+@media (max-width: 650px) {
+	/* Navbar sportiva in griglia 2x2 minimalista coerente col desktop */
+	.uss-sport-nav {
+		border-bottom: none;
+		margin-bottom: 18px;
+	}
+	.uss-sport-nav ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 4px 12px;
+		width: 100%;
+	}
+	.uss-sport-nav ul a,
+	.uss-sport-nav .uss-nav-active {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: 11px 8px;
+		font-size: 0.82rem;
+		line-height: 1.25;
+		border-radius: 6px 6px 0 0;
+		border: none;
+		border-bottom: 3px solid transparent;
+		box-shadow: inset 0 -1px 0 #e2e6ec;
+		background: transparent;
+		min-height: 44px;
+	}
+	.uss-sport-nav ul a:hover,
+	.uss-sport-nav ul a:focus-visible {
+		border-bottom-color: var(--secondary-orange);
+		box-shadow: none;
+		background-color: rgba(235, 90, 45, 0.06);
+	}
+	.uss-sport-nav .uss-nav-active {
+		border-bottom-color: var(--secondary-orange);
+		box-shadow: none;
+		background: transparent;
+	}
+
+	/* Toolbar filtri unificata in colonna pulita su mobile */
+	.uss-sport-toolbar {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+		padding: 14px;
+	}
+	.uss-toolbar-group--season,
+	.uss-toolbar-group--comp,
+	.uss-toolbar-group--toggle {
+		flex: 1 1 auto;
+		width: 100%;
+		max-width: none;
+		margin-left: 0;
+	}
+	.uss-view-toggle {
+		width: 100%;
+	}
+	.uss-toggle-btn {
+		flex: 1;
+	}
+
+	.uss-mc-date > *:last-child { display: none; }
+	.uss-mancity {
+		display: grid;
+		row-gap: 5px;
+		grid-template-columns: 110px minmax(0, 1fr) 110px;
+		grid-template-rows: auto auto;
+		align-items: center;
+		position: relative;
+	}
+	.uss-mancity-row { display: contents; }
+	.uss-mc-date { grid-column: 1; grid-row: 1; }
+	.uss-mc-excerpt { grid-column: 2; grid-row: 1; margin-bottom: 0; justify-self: center; text-align: center; min-width: 0; font-size: 0.88rem; }
+	.uss-mc-links { grid-column: 3; grid-row: 1; margin-right: 0; text-align: right; }
+	.uss-mc-badge { grid-column: 1; grid-row: 2; justify-self: start; align-self: center; z-index: 2; }
+	.uss-mc-match { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; z-index: 1; }
+	.uss-mc-team { width: 100%; font-size: 0.85rem; gap: 6px; }
+	.uss-mc-score { font-size: 1.2rem; padding: 5px 14px; min-width: 82px; }
+}
+
+@media (max-width: 600px) {
+	/* Tabellone parziali mobile: Squadra -> Totale -> 1°-4° Tempo */
+	.uss-quarters-row .q-team-col { order: 1; }
+	.uss-quarters-row .q-total-col { order: 2; }
+	.uss-quarters-row .q-period-col:not(.q-total-col) { order: 3; }
+
+	.uss-related-match-main { flex-direction: column; align-items: flex-start; }
+	.uss-related-match-cta { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 580px) {
+	.uss-player-list tr { grid-template-columns: 52px max-content 1fr 52px 52px; }
+	.uss-player-list thead th { font-size: 0.95rem; padding: 12px 2px 10px; }
+	.uss-player-list td { padding: 12px 2px; font-size: 0.95rem; }
+	.uss-player-list td.data-name { font-size: 1rem; }
+	.uss-player-list td.data-goals { font-size: 1.25rem; }
+	.uss-player-list tbody td.data-rank { width: 28px; height: 28px; font-size: 0.95rem; }
+}
+
+@media (max-width: 530px) {
+	.uss-match-team-side img { width: 82px; height: 82px; }
+	.uss-dynamic-center.is-score { font-size: 1.55rem; padding: 6px 18px; }
+	.uss-dynamic-center.is-time { font-size: 1.2rem; padding: 6px 14px; }
+}
+
+@media (max-width: 420px) {
+	.uss-sport-nav ul a,
+	.uss-sport-nav .uss-nav-active { padding: 10px 6px; font-size: 0.74rem; }
+
+	.uss-player-list thead tr { grid-template-columns: 50px max-content 1fr 42px 42px; }
+	.uss-player-list tbody tr {
+		grid-template-columns: 50px 1fr 42px 42px;
+		grid-template-areas: "rank name goals pg" "rank role goals pg";
+	}
+	.uss-player-list tbody td.data-rank { grid-area: rank; }
+	.uss-player-list tbody td.data-name { grid-area: name; padding-bottom: 0; }
+	.uss-player-list tbody td.data-position { grid-area: role; padding-left: 0; padding-top: 0; margin-top: -4px; font-size: 0.88rem; opacity: 0.9; }
+	.uss-player-list tbody td.data-goals { grid-area: goals; }
+	.uss-player-list tbody td.data-appearances { grid-area: pg; }
+}
+
+@media (max-width: 410px) {
+	h1 .uss-subtitle-comp { font-size: 1.35rem; }
+	h2.uss-mancity-month,
+	h2.uss-table-caption,
+	.uss-match-card h2 { font-size: 1.3rem !important; }
+	.uss-mc-date { font-size: 0.82rem; }
+	.uss-mc-date strong { font-size: 0.92rem; }
+	.uss-mc-score { font-size: 1.1rem; padding: 4px 10px; min-width: 72px; }
+	.uss-mc-links a { font-size: 0.74rem; }
+	.uss-mancity-fixtures > p.uss-no-matches { font-size: 0.98rem !important; }
+	.page-content p.uss-table-legend,
+	.page-content p.uss-venue-address,
+	.page-content p.uss-staff-list { font-size: 0.88rem !important; }
+	.uss-view-toggle { width: 100%; justify-content: center; }
+	.uss-toggle-btn { flex: 1; text-align: center; font-size: 0.76rem; padding: 0 8px; }
+	.uss-sport-select { font-size: 0.9rem; }
+	.uss-status-badge { font-size: 0.78rem; padding: 5px 11px; }
+}
+
+@media (max-width: 400px) {
+	.uss-league-table { min-width: 430px; }
+	.uss-league-table tr { grid-template-columns: 34px 1fr 44px 34px 30px 30px 30px 42px 42px 42px; }
+	.uss-league-table .data-name,
+	.uss-league-table .data-rank { font-size: 0.92rem; }
+	.uss-roster-public-table tbody tr td { font-size: 0.92rem; padding: 0.55rem 8px; }
+	.uss-match-card { padding: 18px 16px; }
+}
+
+@media (max-width: 355px) {
+	.uss-mc-team img { width: 50px; height: 50px; }
+	.uss-mc-badge span { width: 28px; height: 28px; line-height: 28px; font-size: 0.75rem; }
+}

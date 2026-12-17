@@ -59,6 +59,12 @@
 
                 </article>
 
+                <?php
+                if ( function_exists( 'uss_sport_render_related_match_box' ) ) {
+                    echo uss_sport_render_related_match_box( get_the_ID() );
+                }
+                ?>
+
                 <!-- SEZIONE ULTIME NEWS IN FONDO -->
                 <div class="single-news-related">
                     <h2>I nostri articoli più recenti</h2>
@@ -70,8 +76,11 @@
 
             <?php 
             else : 
-                // Per le partite di SportsPress lascia tutto com'è
+                // Per le partite di SportsPress e Gallerie lascia tutto com'è
                 the_content();
+                if ( 'gallerie' === get_post_type() && function_exists( 'uss_sport_render_related_match_box' ) ) {
+                    echo uss_sport_render_related_match_box( get_the_ID() );
+                }
             endif;
 
         endwhile;

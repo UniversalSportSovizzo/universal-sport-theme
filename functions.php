@@ -11,6 +11,9 @@ function uss_get_default_comp() {
 // Carica tutti gli shortcode del sito
 require_once get_template_directory() . '/inc/shortcodes.php';
 
+// Carica il modulo sportivo custom (Calcio Universale EISI - coabitazione sicura con SportsPress)
+require_once get_template_directory() . '/inc/sport/bootstrap.php';
+
 // FUNZIONE UNIFICATA: Contiene sia le immagini in evidenza che i menu
 function universal_sport_setup() {
     // Abilita le immagini in evidenza per post, pagine e squadre
@@ -69,6 +72,21 @@ function universal_sport_scripts() {
             get_template_directory_uri() . '/assets/css/sportspress.css',
             array( 'universal-sport-style' ),
             filemtime( get_template_directory() . '/assets/css/sportspress.css' )
+        );
+    }
+
+    // CSS dedicato del nuovo modulo sportivo custom (coabita in sicurezza con SportsPress)
+    $load_custom_sport_css = is_singular( 'uss_match' )
+        || is_page_template( array( 'page-sport-results.php', 'page-sport-fixtures.php', 'page-sport-standings.php', 'page-sport-scorers.php' ) )
+        || ( is_front_page() && function_exists( 'uss_sport_is_home_enabled' ) && uss_sport_is_home_enabled() )
+        || ( is_singular( array( 'post', 'gallerie' ) ) && function_exists( 'uss_sport_has_related_match' ) && uss_sport_has_related_match( get_queried_object_id() ) );
+
+    if ( $load_custom_sport_css ) {
+        wp_enqueue_style(
+            'universal-sport-custom-sport',
+            get_template_directory_uri() . '/assets/css/sport.css',
+            array( 'universal-sport-style' ),
+            filemtime( get_template_directory() . '/assets/css/sport.css' )
         );
     }
 

@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "seasons": [
+    { "slug": "2025-2026", "name": "2025/2026" }
+  ],
+  "competitions": [
+    {
+      "slug": "torneo-primavera-eisi-2026",
+      "name": "Torneo Primavera EISI 2026",
+      "parent": null,
+      "season": "2025-2026",
+      "status": "in_corso",
+      "type": "torneo_gironi",
+      "standings_mode": "none",
+      "sort_order": 20
+    },
+    {
+      "slug": "torneo-primavera-2026-girone-a",
+      "name": "Girone A",
+      "parent": "torneo-primavera-eisi-2026",
+      "season": "2025-2026",
+      "status": "in_corso",
+      "type": "torneo_gironi",
+      "standings_mode": "auto",
+      "tiebreaker": "h2h_gd_gf",
+      "sort_order": 1
+    }
+  ],
+  "venues": [
+    {
+      "slug": "palazzetto-vicenza-esempio",
+      "name": "Palestra Comunale Vicenza",
+      "address": "Via Goldoni 10, Vicenza",
+      "map_embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2793.0!2d11.5475!3d45.5455!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zVmljZW56YQ!5e0!3m2!1sit!2sit!4v1700000000001"
+    }
+  ],
+  "matches": [
+    {
+      "external_key": "tp26-ga-g1-uss-padova",
+      "date": "2026-04-12 10:00:00",
+      "status": "played",
+      "round_label": "Girone A — Giornata 1",
+      "competition": "torneo-primavera-2026-girone-a",
+      "season": "2025-2026",
+      "venue": "palazzetto-vicenza-esempio",
+      "home_team": "Universal Sport Sovizzo",
+      "away_team": "Padova Calcio Universale",
+      "score": {
+        "home": 5,
+        "away": 2,
+        "periods": { "q1": [2, 0], "q2": [1, 1], "q3": [1, 1], "q4": [1, 0] },
+        "decided_by": "regular"
+      }
+    },
+    {
+      "external_key": "tp26-ga-g1-padova-verona",
+      "date": "2026-04-12 11:30:00",
+      "status": "played",
+      "round_label": "Girone A — Giornata 1",
+      "competition": "torneo-primavera-2026-girone-a",
+      "season": "2025-2026",
+      "venue": "palazzetto-vicenza-esempio",
+      "home_team": "Padova Calcio Universale",
+      "away_team": "Verona Insieme",
+      "score": {
+        "home": 4,
+        "away": 4,
+        "periods": { "q1": [1, 2], "q2": [1, 0], "q3": [1, 1], "q4": [1, 1] },
+        "decided_by": "regular"
+      }
+    },
+    {
+      "external_key": "tp26-ga-g2-verona-uss",
+      "date": "2026-04-12 15:00:00",
+      "status": "forfeit",
+      "round_label": "Girone A — Giornata 2",
+      "competition": "torneo-primavera-2026-girone-a",
+      "season": "2025-2026",
+      "venue": "palazzetto-vicenza-esempio",
+      "home_team": "Verona Insieme",
+      "away_team": "Universal Sport Sovizzo",
+      "score": {
+        "home": 0,
+        "away": 6,
+        "decided_by": "regular",
+        "status_note": "Vittoria 6-0 a tavolino per assenza squadra ospitante"
+      }
+    }
+  ]
+}

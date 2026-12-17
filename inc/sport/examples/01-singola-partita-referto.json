@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "seasons": [
+    {
+      "slug": "2025-2026",
+      "name": "2025/2026"
+    }
+  ],
+  "competitions": [
+    {
+      "slug": "coppa-dimostrativa-eisi",
+      "name": "Coppa Dimostrativa EISI",
+      "parent": null,
+      "season": "2025-2026",
+      "status": "in_corso",
+      "hidden": false,
+      "type": "torneo_gironi",
+      "standings_mode": "auto",
+      "tiebreaker": "h2h_gd_gf",
+      "sort_order": 10
+    }
+  ],
+  "venues": [
+    {
+      "slug": "palazzetto-sovizzo-esempio",
+      "name": "Palazzetto di Sovizzo (Esempio)",
+      "address": "Via degli Alpini 1, Sovizzo (VI)",
+      "lat": "45.5331",
+      "lng": "11.4452",
+      "map_embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2794.0!2d11.4452!3d45.5331!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zU292aXp6bw!5e0!3m2!1sit!2sit!4v1700000000000",
+      "notes": "Parcheggio accessibile lato palestra"
+    }
+  ],
+  "teams": [
+    {
+      "slug": "universal-sport-sovizzo-esempio",
+      "name": "Universal Sport Sovizzo",
+      "short_name": "USS",
+      "colors": "Blu / Arancione",
+      "competitions": ["coppa-dimostrativa-eisi"]
+    },
+    {
+      "slug": "squadra-ospite-veneto",
+      "name": "Real Universale Veneto",
+      "short_name": "RUV",
+      "colors": "Verde / Bianco",
+      "competitions": ["coppa-dimostrativa-eisi"]
+    }
+  ],
+  "players": [
+    { "name": "Luca Rossi", "role": 1, "default_number": "11", "teams": ["universal-sport-sovizzo-esempio"] },
+    { "name": "Marco Verdi", "role": 2, "default_number": "22", "teams": ["universal-sport-sovizzo-esempio"] },
+    { "name": "Sara Neri", "role": 3, "default_number": "34", "teams": ["universal-sport-sovizzo-esempio"] },
+    { "name": "Davide Gialli", "role": 4, "default_number": "41", "teams": ["universal-sport-sovizzo-esempio"] },
+    { "name": "Matteo Blu", "role": 5, "default_number": "55", "teams": ["universal-sport-sovizzo-esempio"] },
+    { "name": "Elena Rosa", "role": 5, "default_number": "57", "teams": ["universal-sport-sovizzo-esempio"] }
+  ],
+  "staff": [
+    { "name": "Paolo Bianchi", "role": "allenatore", "teams": ["universal-sport-sovizzo-esempio"] },
+    { "name": "Anna Ferri", "role": "primo_dirigente", "teams": ["universal-sport-sovizzo-esempio"] }
+  ],
+  "matches": [
+    {
+      "external_key": "esempio-2026-coppa-eisi-uss-ruv",
+      "title": "Universal Sport Sovizzo - Real Universale Veneto",
+      "date": "2026-03-15 16:00:00",
+      "status": "played",
+      "round_label": "1ª Giornata",
+      "competition": "coppa-dimostrativa-eisi",
+      "season": "2025-2026",
+      "venue": "palazzetto-sovizzo-esempio",
+      "home_team": "universal-sport-sovizzo-esempio",
+      "away_team": "squadra-ospite-veneto",
+      "score": {
+        "home": 6,
+        "away": 3,
+        "periods": {
+          "q1": [2, 1],
+          "q2": [1, 1],
+          "q3": [2, 0],
+          "q4": [1, 1],
+          "ot1": null,
+          "ot2": null,
+          "pens": null
+        },
+        "decided_by": "regular",
+        "own_goals_home": 0,
+        "own_goals_away": 0,
+        "status_note": ""
+      },
+      "rosters": {
+        "home": [
+          { "player": "Luca Rossi", "number": "11", "role": 1, "played": true, "goals": 0, "captain": false, "vice_captain": false },
+          { "player": "Marco Verdi", "number": "22", "role": 2, "played": true, "goals": 1, "captain": true, "vice_captain": false },
+          { "player": "Sara Neri", "number": "34", "role": 3, "played": true, "goals": 1, "captain": false, "vice_captain": true },
+          { "player": "Davide Gialli", "number": "41", "role": 4, "played": true, "goals": 2, "captain": false, "vice_captain": false },
+          { "player": "Matteo Blu", "number": "55", "role": 5, "played": true, "goals": 2, "captain": false, "vice_captain": false },
+          { "player": "Elena Rosa", "number": "57", "role": 5, "played": true, "goals": 0, "captain": false, "vice_captain": false }
+        ],
+        "away": []
+      },
+      "staff": {
+        "home": ["Paolo Bianchi", "Anna Ferri"],
+        "away": []
+      },
+      "notes": "Esempio completo da referto ufficiale EISI."
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+    "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
+    "version": "1.0.0",
+    "generatedTime": 1797334152636,
+    "data": [
+        {
+            "type": "file",
+            "name": "404.php",
+            "size": 435,
+            "hash": "4af847aed91f1a74a8c4b959d204a8323f0bed94eda7c8850f68eb55f00d0a61"
+        },
+        {
+            "type": "folder",
+            "name": "assets"
+        },
+        {
+            "type": "file",
+            "name": "footer.php",
+            "size": 3782,
+            "hash": "ec565e913c646afd97fb602553239d915b4a16aad16ef255deae92f230d095ef"
+        },
+        {
+            "type": "file",
+            "name": "front-page.php",
+            "size": 3956,
+            "hash": "6b59b2b1ebd5bd3dfc8d260295ebe2dcc52c7cc7d045d44bab3e0dec14e7e1e0"
+        },
+        {
+            "type": "file",
+            "name": "functions.php",
+            "size": 47805,
+            "hash": "e24e0975391fab4aca3e0a4f5a980baa093ee8e479e792608d2c174f487fe267"
+        },
+        {
+            "type": "file",
+            "name": "header.php",
+            "size": 6341,
+            "hash": "56fea0f4f59fd341538383a0e2eb675343273efb67ef6083071dd24045c032b8"
+        },
+        {
+            "type": "folder",
+            "name": "inc"
+        },
+        {
+            "type": "file",
+            "name": "index.php",
+            "size": 482,
+            "hash": "e2c11f3a8dbd93f579bdf16805a97b7f98eefd749eda864f563407af3ac92f81"
+        },
+        {
+            "type": "file",
+            "name": "page-news.php",
+            "size": 11320,
+            "hash": "8e9c3cb5425770bb5a3233bf9809208f34cc141a6f29b4405264e2db0b02c26a"
+        },
+        {
+            "type": "file",
+            "name": "page.php",
+            "size": 907,
+            "hash": "359b919851682f3b79c14dbe22581a4b10db917c85a44b597728d8ea9b57f19b"
+        },
+        {
+            "type": "file",
+            "name": "print.css",
+            "size": 1576,
+            "hash": "1ce8743cc0920dc3f990af61c31f794f21f7da66ea3ebb8c7074309ca884e393"
+        },
+        {
+            "type": "file",
+            "name": "single-sp_event.php",
+            "size": 12858,
+            "hash": "420f58e76d049d6a484060a098ffb1a8d498da2b6ec4a97645eddd86879a06b5"
+        },
+        {
+            "type": "folder",
+            "name": "sportspress"
+        },
+        {
+            "type": "file",
+            "name": "style.css",
+            "size": 71551,
+            "hash": "1d6f008df001967010a285981e0a13ffc9030b81290e046244660e3623afe759"
+        },
+        {
+            "type": "folder",
+            "name": "template-parts"
+        },
+        {
+            "type": "folder",
+            "name": "tribe"
+        },
+        {
+            "type": "file",
+            "name": "single.php",
+            "size": 3676,
+            "hash": "76e6bee552522f9dfd10f4d10bd021ed11fce15379102fd328c2aa3a5c8d2093"
+        },
+        {
+            "type": "folder",
+            "name": "assets/css"
+        },
+        {
+            "type": "folder",
+            "name": "assets/fonts"
+        },
+        {
+            "type": "folder",
+            "name": "assets/js"
+        },
+        {
+            "type": "folder",
+            "name": "assets/vendor"
+        },
+        {
+            "type": "file",
+            "name": "inc/shortcodes.php",
+            "size": 39645,
+            "hash": "184c69878e3708c2e9604eb1366c3d373259b79e3c94e11f5fb41d3b4b194869"
+        },
+        {
+            "type": "file",
+            "name": "sportspress/event-performance-table.php",
+            "size": 16342,
+            "hash": "d3255fc1b0a17babc8d453e84aed122ccfdb1131c192a752726ea01c7b9e5176"
+        },
+        {
+            "type": "file",
+            "name": "sportspress/event-staff.php",
+            "size": 1685,
+            "hash": "c4dd0c24bbe84a9aa2b3efc15a9223ff2703b284355e39601ca8e5e33ec35ad4"
+        },
+        {
+            "type": "file",
+            "name": "sportspress/league-table.php",
+            "size": 7347,
+            "hash": "7095cf0cb4fc01bc7174af6bbe85a03c7f31040e2855efec0928dc04364eea71"
+        },
+        {
+            "type": "file",
+            "name": "template-parts/sponsors.php",
+            "size": 1603,
+            "hash": "d71700a92ca87610e31eaa462404e87053139e7ca561c062f003f6114e05004a"
+        },
+        {
+            "type": "folder",
+            "name": "tribe/events"
+        },
+        {
+            "type": "file",
+            "name": "assets/css/news.css",
+            "size": 16855,
+            "hash": "20f048dcdee27aac51809616720d3edbb7184192f94161f3b9a1cf504384b5aa"
+        },
+        {
+            "type": "file",
+            "name": "assets/css/sportspress.css",
+            "size": 32686,
+            "hash": "ecb7654df759d29a7c70be100f0875dfc111228ee946dec451fdd52929a7b363"
+        },
+        {
+            "type": "file",
+            "name": "assets/css/events-calendar.css",
+            "size": 41132,
+            "hash": "cd98f8d94430b686105e0af69b430f5cf1e5bfbd6b6d94021faf5d767b593e30"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-400-italic-latin-ext.woff2",
+            "size": 9796,
+            "hash": "90d887d541fe6e912d15f826aae6ca1190efcf172b65401704472475ed771049"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-400-italic-latin.woff2",
+            "size": 18292,
+            "hash": "bc8825fd435d4aa8e31449937826d583a7daaae15a83832c91b38375131ebf08"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-400-normal-latin-ext.woff2",
+            "size": 9384,
+            "hash": "61eeb0eb8b881a84d069e67be1723f5b353b0b9b866ad8e7ad9dba66cdc4dabd"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-700-italic-latin-ext.woff2",
+            "size": 9920,
+            "hash": "43471ea6265ba9619c8c12d3f9f53c9e1741fa3af69f6b658100a841b09398c8"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-400-normal-latin.woff2",
+            "size": 17208,
+            "hash": "d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-700-italic-latin.woff2",
+            "size": 18484,
+            "hash": "73e0c9e1e284128dda599558f7c15bd5f3c056442c31dfae950528a16b3835cf"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-700-normal-latin-ext.woff2",
+            "size": 9372,
+            "hash": "840ced16f975d8abc2594b436d0206649e0c2a7327e36750ff849d3d37c3c02e"
+        },
+        {
+            "type": "file",
+            "name": "assets/fonts/atkinson-hyperlegible-700-normal-latin.woff2",
+            "size": 17524,
+            "hash": "140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0"
+        },
+        {
+            "type": "file",
+            "name": "assets/js/custom-slider.js",
+            "size": 7860,
+            "hash": "b9563dfce897d47420370c32281103a00b7efebdf8afc09e73810744a3ea9b14"
+        },
+        {
+            "type": "file",
+            "name": "assets/js/mini-calendar.js",
+            "size": 2791,
+            "hash": "982fd74787283705ad22de1ec04c9748dd66e6d4e4ea422be8259b7b8d5ab3dd"
+        },
+        {
+            "type": "folder",
+            "name": "assets/vendor/fontawesome"
+        },
+        {
+            "type": "folder",
+            "name": "tribe/events/v2"
+        },
+        {
+            "type": "folder",
+            "name": "assets/vendor/fontawesome/css"
+        },
+        {
+            "type": "folder",
+            "name": "assets/vendor/fontawesome/webfonts"
+        },
+        {
+            "type": "file",
+            "name": "tribe/events/v2/default-template.php",
+            "size": 793,
+            "hash": "c308dab37248050451cdfdf1e887590ef598462a4266b44f1a06cd265a98afd6"
+        },
+        {
+            "type": "file",
+            "name": "assets/vendor/fontawesome/css/all.min.css",
+            "size": 102025,
+            "hash": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+        },
+        {
+            "type": "file",
+            "name": "assets/vendor/fontawesome/webfonts/fa-brands-400.woff2",
+            "size": 108020,
+            "hash": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+        },
+        {
+            "type": "file",
+            "name": "assets/vendor/fontawesome/webfonts/fa-regular-400.woff2",
+            "size": 24948,
+            "hash": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+        },
+        {
+            "type": "file",
+            "name": "assets/vendor/fontawesome/webfonts/fa-solid-900.woff2",
+            "size": 150124,
+            "hash": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+        },
+        {
+            "type": "file",
+            "name": "assets/vendor/fontawesome/webfonts/fa-v4compatibility.woff2",
+            "size": 4564,
+            "hash": "694a17c3d9d6c05f8aac63c544615552a4b220e9a4de863d87341a6bcfc1bc8d"
+        }
+    ]
+}

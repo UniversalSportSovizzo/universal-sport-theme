@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "matches": [
+    {
+      "external_key": "esempio-2026-coppa-eisi-uss-ruv",
+      "status": "played",
+      "score": {
+        "home": 8,
+        "away": 5,
+        "periods": {
+          "q1": [2, 1],
+          "q2": [2, 2],
+          "q3": [2, 1],
+          "q4": [2, 1],
+          "ot1": null,
+          "ot2": null,
+          "pens": null
+        },
+        "decided_by": "regular",
+        "own_goals_home": 1,
+        "own_goals_away": 0
+      },
+      "notes": "Aggiornamento post-gara: i campi omessi (competizione, luogo, data, etichetta) restano invariati senza duplicare la partita."
+    }
+  ]
+}
