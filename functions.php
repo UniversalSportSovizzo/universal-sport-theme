@@ -456,6 +456,52 @@ add_filter( 'tec_event_status_postponed_label', function( $label ) {
     return uss_get_postponed_event_label();
 } );
 
+// Mostra il badge "Rimandato a data da destinarsi" anche nella sezione "Ultimi eventi" (latest-past)
+add_action( 'tribe_template_before_include:events/v2/latest-past/event/title', function( $file, $name, $template ) {
+    $event = $template->get( 'event' );
+    if ( ! $event instanceof WP_Post ) {
+        return;
+    }
+
+    $event_status = isset( $event->event_status ) ? $event->event_status : get_post_meta( $event->ID, '_tribe_events_status', true );
+    if ( 'postponed' !== $event_status ) {
+        return;
+    }
+
+    echo '<span class="tribe-events-status-label"><span class="tribe-events-status-label__text tribe-events-status-label__text--postponed">' . esc_html( uss_get_postponed_event_label() ) . '</span></span>';
+}, 10, 3 );
+
+// Su evento singolo passato e rimandato, nasconde "Questo evento è passato." lasciando solo il banner di rinvio
+add_filter( 'tribe_the_notices', function( $html, $notices ) {
+    if ( ! is_singular( 'tribe_events' ) ) {
+        return $html;
+    }
+
+    $event_status = get_post_meta( get_the_ID(), '_tribe_events_status', true );
+    if ( 'postponed' !== $event_status ) {
+        return $html;
+    }
+
+    if ( ! is_array( $notices ) || ! isset( $notices['event-past'] ) ) {
+        return $html;
+    }
+
+    unset( $notices['event-past'] );
+
+    if ( empty( $notices ) ) {
+        return '';
+    }
+
+    $items = '';
+    foreach ( $notices as $notice ) {
+        if ( ! empty( $notice ) ) {
+            $items .= '<li>' . $notice . '</li>';
+        }
+    }
+
+    return '' !== $items ? '<div class="tribe-events-notices"><ul>' . $items . '</ul></div>' : '';
+}, 10, 2 );
+
 
 /* ==========================================================================
    MOTORE CALENDARIO (Usato dal caricamento pagina e da AJAX)
