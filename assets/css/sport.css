@@ -1254,6 +1254,20 @@ main.page-content.uss-single-match p.uss-match-kicker {
 	outline-offset: 2px;
 	border-radius: 4px;
 }
+.uss-gallery-news-bar {
+	flex-wrap: nowrap;
+}
+.uss-gmb-news-title {
+	color: var(--primary-blue);
+	font-size: 0.94rem;
+	font-weight: 800;
+	line-height: 1.3;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 560px;
+}
 
 /* Stile più leggero ed editoriale per i contenuti collegati in fondo alle pagine Galleria */
 .uss-gallery-sport-hub {
@@ -1362,6 +1376,20 @@ main.page-content.uss-single-match p.uss-match-kicker {
 		padding-top: 8px;
 		border-top: 1px solid rgba(24, 63, 116, 0.08);
 		gap: 6px 10px;
+	}
+	.uss-gallery-news-bar {
+		flex-wrap: wrap;
+	}
+	.uss-gmb-news-title {
+		order: 3;
+		flex: 1 0 100%;
+		max-width: none;
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+		text-align: center;
+		padding-top: 8px;
+		border-top: 1px solid rgba(24, 63, 116, 0.08);
 	}
 }
 
@@ -1504,19 +1532,32 @@ main.page-content.uss-single-match p.uss-match-kicker {
 		gap: 8px 10px;
 	}
 	.uss-gmb-match {
-		gap: 6px 8px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: center;
+		gap: 8px 10px;
+		width: 100%;
 	}
 	.uss-gmb-team {
-		font-size: 0.86rem;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		font-size: 0.84rem;
+		line-height: 1.2;
 		gap: 5px;
+		overflow-wrap: break-word;
 	}
 	.uss-gmb-team img {
-		width: 24px;
-		height: 24px;
+		width: 28px;
+		height: 28px;
 	}
 	.uss-gmb-score {
-		font-size: 0.86rem;
-		padding: 2px 9px;
+		font-size: 0.9rem;
+		padding: 3px 10px;
+	}
+	.uss-gmb-news-title {
+		font-size: 0.88rem;
+		text-align: left;
 	}
 }
 
@@ -1579,11 +1620,15 @@ main.page-content.uss-single-match p.uss-match-kicker {
 	.uss-linked-match-score { font-size: 1.02rem; padding: 5px 11px; }
 	.uss-linked-match-footer { padding: 12px 16px; }
 	.uss-gallery-match-bar { padding: 9px 12px; gap: 7px 8px; }
-	.uss-gmb-meta { font-size: 0.72rem; }
-	.uss-gmb-cta { font-size: 0.74rem; }
-	.uss-gmb-team { font-size: 0.82rem; }
-	.uss-gmb-team img { width: 22px; height: 22px; }
-	.uss-gmb-score { font-size: 0.82rem; padding: 2px 8px; }
+	.uss-gmb-meta { font-size: 0.72rem; gap: 5px; }
+	.uss-gallery-match-bar:not(.uss-gallery-news-bar) .uss-gmb-label,
+	.uss-gallery-match-bar:not(.uss-gallery-news-bar) .uss-gmb-sep { display: none; }
+	.uss-gmb-cta { font-size: 0.74rem; gap: 4px; }
+	.uss-gmb-match { gap: 6px 8px; }
+	.uss-gmb-team { font-size: 0.8rem; }
+	.uss-gmb-team img { width: 26px; height: 26px; }
+	.uss-gmb-score { font-size: 0.84rem; padding: 3px 9px; }
+	.uss-gmb-news-title { font-size: 0.84rem; }
 	.page-content p.uss-hub-season-line { font-size: 0.84rem !important; }
 	.uss-video-title { font-size: 0.92rem !important; }
 	.uss-playlist-link { font-size: 0.74rem; }

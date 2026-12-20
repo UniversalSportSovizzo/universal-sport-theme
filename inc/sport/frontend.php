@@ -1947,9 +1947,11 @@ function uss_sport_render_article_sport_hub( $post_id ) {
 }
 
 /**
- * Renderizza la barra compatta "Partita collegata" in cima alle gallerie di singola partita
- * (subito sotto il testo descrittivo e sopra la griglia foto).
- * Non stampa nulla se la galleria ha una Competizione collegata impostata manualmente.
+ * Renderizza le barre compatte in cima alle gallerie singole (senza Competizione collegata),
+ * subito sotto il testo descrittivo e sopra la griglia foto:
+ * - Partita collegata (se presente dal lato uss_match);
+ * - Articolo News collegato (se impostato nel metabox della galleria).
+ * Non stampa nulla se la galleria è una galleria madre con Competizione collegata.
  *
  * @param int $post_id ID galleria corrente.
  * @return string
@@ -1966,7 +1968,9 @@ function uss_sport_render_gallery_match_bar( $post_id ) {
 	}
 
 	$match_ids = uss_sport_get_related_match_ids( $post_id );
-	if ( empty( $match_ids ) ) {
+	$news_id   = absint( $links['news_id'] );
+
+	if ( empty( $match_ids ) && 0 === $news_id ) {
 		return '';
 	}
 
@@ -2027,19 +2031,40 @@ function uss_sport_render_gallery_match_bar( $post_id ) {
 		$bars .= '</div>';
 	}
 
+	if ( $news_id > 0 && 'post' === get_post_type( $news_id ) && 'publish' === get_post_status( $news_id ) ) {
+		$n_url      = get_permalink( $news_id );
+		$n_title    = get_the_title( $news_id );
+		$n_meta_lbl = $is_en ? 'News' : 'Articolo';
+		$n_cta_lbl  = $is_en ? 'Read article' : 'Leggi articolo';
+
+		$bars .= '<div class="uss-gallery-match-bar uss-gallery-news-bar">';
+		$bars .= '<span class="uss-gmb-meta">';
+		$bars .= '<i class="fa-solid fa-newspaper" aria-hidden="true"></i>';
+		$bars .= '<span class="uss-gmb-label">' . esc_html( $n_meta_lbl ) . '</span>';
+		$bars .= '</span>';
+		$bars .= '<span class="uss-gmb-divider" aria-hidden="true"></span>';
+		$bars .= '<span class="uss-gmb-news-title">' . esc_html( $n_title ) . '</span>';
+		$bars .= '<span class="uss-gmb-divider" aria-hidden="true"></span>';
+		$bars .= '<a href="' . esc_url( $n_url ) . '" class="uss-gmb-cta">' . esc_html( $n_cta_lbl ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+		$bars .= '</div>';
+	}
+
 	if ( '' === $bars ) {
 		return '';
 	}
 
-	$aria_lbl = $is_en ? 'Linked match' : 'Partita collegata';
+	$aria_lbl = ! empty( $match_ids )
+		? ( $is_en ? 'Linked match' : 'Partita collegata' )
+		: ( $is_en ? 'Related article' : 'Articolo collegato' );
+
 	return '<div class="uss-gallery-match-bar-wrap uss-related-match-wrap" role="region" aria-label="' . esc_attr( $aria_lbl ) . '">' . $bars . '</div>';
 }
 
 /**
- * Renderizza il blocco dei contenuti collegati in fondo alle pagine Galleria (gallerie):
- * - Competizione collegata (.uss-hub-tournament-card) e/o Articolo News collegato (.uss-hub-news-card).
- * - La singola Partita collegata viene invece mostrata in cima tramite uss_sport_render_gallery_match_bar(),
- *   evitando duplicazioni in fondo alla pagina.
+ * Renderizza il blocco dei contenuti collegati in fondo alle gallerie madre (con Competizione collegata):
+ * - Competizione collegata (.uss-hub-tournament-card) ed eventuale Articolo News collegato (.uss-hub-news-card).
+ * - Sulle gallerie singole (senza Competizione collegata), Partita e Articolo vengono invece mostrati
+ *   in cima tramite uss_sport_render_gallery_match_bar(), evitando card verticali isolate in fondo.
  *
  * @param int $post_id ID galleria corrente.
  * @return string
@@ -2049,13 +2074,13 @@ function uss_sport_render_gallery_sport_hub( $post_id ) {
 		return '';
 	}
 
-	$links      = uss_sport_get_gallery_links( $post_id );
-	$is_en      = uss_sport_is_english();
-	$cards_html = '';
-
-	if ( $links['competition_id'] > 0 ) {
-		$cards_html .= uss_sport_render_competition_card( $links['competition_id'], $is_en );
+	$links = uss_sport_get_gallery_links( $post_id );
+	if ( 0 === $links['competition_id'] ) {
+		return '';
 	}
+
+	$is_en      = uss_sport_is_english();
+	$cards_html = uss_sport_render_competition_card( $links['competition_id'], $is_en );
 
 	if ( $links['news_id'] > 0 ) {
 		$cards_html .= uss_sport_render_news_card( $links['news_id'], $is_en );
