@@ -741,7 +741,145 @@ main.page-content.uss-single-match p.uss-match-kicker {
 
 /* Collegamenti Nativi nel Match Center */
 .uss-match-youtube { margin: 0 auto 24px !important; }
-.uss-linked-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.uss-videos-grid {
+	display: grid;
+	gap: 22px;
+	margin-bottom: 24px;
+}
+.uss-videos-grid:last-child { margin-bottom: 0; }
+.uss-videos-grid--single { grid-template-columns: 1fr; }
+.uss-videos-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.uss-video-item {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.uss-video-item-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px 12px;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+.uss-video-title {
+	margin: 0 !important;
+	font-size: 1rem !important;
+	line-height: 1.3;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--primary-blue);
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.uss-video-title i { color: var(--secondary-orange); }
+.uss-playlist-link {
+	font-size: 0.78rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--primary-blue);
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	transition: color 0.2s ease;
+}
+.uss-playlist-link:hover,
+.uss-playlist-link:focus-visible {
+	color: var(--darker-orange);
+	text-decoration: underline;
+}
+.uss-playlist-link:focus-visible {
+	outline: 2px solid var(--accent-yellow);
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+.uss-videos-grid .uss-match-youtube {
+	width: 100%;
+	max-width: none !important;
+	margin: auto 0 0 !important;
+}
+.uss-videos-grid .wp-block-embed-youtube .cmplz-placeholder-parent {
+	max-width: 100%;
+}
+.uss-videos-grid .wp-block-embed-youtube .cmplz-blocked-content-container {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	min-height: 0 !important;
+	background-size: cover !important;
+	background-position: center !important;
+}
+
+/* Fascia CTA a larghezza piena per link YouTube non incorporabili (es. canale) */
+.uss-video-external-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-bottom: 24px;
+}
+.uss-video-external-list:last-child { margin-bottom: 0; }
+.uss-video-external-cta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 18px;
+	flex-wrap: wrap;
+	padding: 14px 18px;
+	border-radius: 8px;
+	background: #f7f9fc;
+	border: 1px solid #e6ebf2;
+	border-left: 4px solid var(--secondary-orange);
+	color: var(--primary-blue);
+	text-decoration: none !important;
+	transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.uss-video-external-cta:hover,
+.uss-video-external-cta:focus-visible {
+	background: #eef3fa;
+	border-color: var(--primary-blue);
+	transform: translateY(-2px);
+}
+.uss-video-external-cta:focus-visible {
+	outline: 3px solid var(--accent-yellow);
+	outline-offset: 2px;
+}
+.uss-video-external-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 0.96rem;
+	text-transform: uppercase;
+	color: var(--primary-blue);
+}
+.uss-video-external-label i {
+	color: #cc0000;
+	font-size: 1.35rem;
+}
+.uss-video-external-action {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.84rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: var(--darker-orange);
+}
+
+.uss-linked-cards-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 20px;
+}
+.uss-linked-cards-grid .uss-linked-card {
+	flex: 0 1 calc((100% - 40px) / 3);
+	min-width: 250px;
+	max-width: 100%;
+	box-sizing: border-box;
+}
 .uss-linked-card {
 	background: #f9fafc;
 	border: 1px solid #e6ebf2;
@@ -781,7 +919,130 @@ main.page-content.uss-single-match p.uss-match-kicker {
 }
 .uss-linked-card-cta:hover { color: var(--darker-orange); }
 
-/* --- 06. BOX BIDIREZIONALE SU NEWS E GALLERIE --- */
+/* --- 06. HUB TORNEO / MEDIA E BOX BIDIREZIONALE SU NEWS E GALLERIE --- */
+.uss-article-hub {
+	max-width: 900px;
+	margin: 36px auto;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+.uss-article-hub-cards {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 20px;
+}
+.uss-article-hub-cards .uss-linked-card {
+	flex: 0 1 calc((100% - 20px) / 2);
+	min-width: 260px;
+	max-width: 100%;
+	box-sizing: border-box;
+	background: #ffffff;
+	border-radius: 10px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+.uss-hub-comp-header {
+	background: linear-gradient(135deg, var(--primary-blue) 0%, #102b52 100%);
+	color: var(--text-light);
+	padding: 20px 22px 22px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 12px;
+	flex: 1 1 auto;
+	border-bottom: 3px solid var(--accent-yellow);
+}
+.uss-hub-tournament-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px 12px;
+	flex-wrap: wrap;
+}
+.uss-hub-comp-header .uss-linked-card-kicker {
+	margin-bottom: 0;
+	color: var(--accent-yellow);
+}
+.uss-status-badge--compact {
+	font-size: 0.72rem;
+	padding: 3px 10px;
+}
+.uss-hub-comp-header .uss-status-badge--compact {
+	border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.uss-hub-comp-identity {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.uss-hub-comp-header h3 {
+	margin: 0 !important;
+	font-size: 1.38rem !important;
+	line-height: 1.25;
+	font-weight: 900;
+	color: var(--text-light) !important;
+}
+.page-content p.uss-hub-season-line {
+	margin: 0 !important;
+	font-size: 0.88rem !important;
+	font-weight: 700;
+	color: rgba(255, 255, 255, 0.9);
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+}
+.page-content p.uss-hub-season-line i {
+	color: var(--accent-yellow);
+}
+.uss-hub-comp-body {
+	flex: 0 0 auto;
+	padding: 8px 20px 10px;
+	display: flex;
+	flex-direction: column;
+}
+.uss-hub-quick-links {
+	display: flex;
+	flex-direction: column;
+}
+.uss-hub-quick-link {
+	margin-top: 0;
+	font-size: 0.9rem;
+	justify-content: space-between;
+	align-items: center;
+	padding: 15px 4px;
+	border-bottom: 1px solid #f0f4f8;
+	transition: color 0.2s ease, padding-left 0.2s ease;
+}
+.uss-hub-quick-link:last-child {
+	border-bottom: none;
+}
+.uss-hub-quick-link span {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+}
+.uss-hub-quick-link span i {
+	color: var(--secondary-orange);
+	font-size: 0.95rem;
+	width: 18px;
+	text-align: center;
+}
+.uss-hub-quick-link:hover,
+.uss-hub-quick-link:focus-visible {
+	color: var(--darker-orange);
+	padding-left: 4px;
+}
+.uss-hub-quick-link:focus-visible {
+	outline: 2px solid var(--accent-yellow);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.uss-article-hub-videos.uss-match-card {
+	margin: 0;
+}
+
 .uss-related-match-wrap { max-width: 900px; margin: 32px auto; }
 .uss-related-match-card {
 	background: #ffffff;
@@ -855,6 +1116,13 @@ main.page-content.uss-single-match p.uss-match-kicker {
 	.uss-match-team-side img { width: 96px; height: 96px; }
 }
 
+@media (max-width: 960px) {
+	.uss-linked-cards-grid .uss-linked-card {
+		flex: 0 1 calc((100% - 20px) / 2);
+		min-width: 240px;
+	}
+}
+
 @media (max-width: 900px) {
 	.uss-sr-only-mobile {
 		position: absolute !important;
@@ -896,6 +1164,8 @@ main.page-content.uss-single-match p.uss-match-kicker {
 
 	.uss-quarters-scoreboard { overflow-x: auto; }
 	.uss-quarters-row { min-width: 480px; }
+
+	.uss-videos-grid--two { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 756px) {
@@ -998,6 +1268,10 @@ main.page-content.uss-single-match p.uss-match-kicker {
 	.uss-mc-match { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; z-index: 1; }
 	.uss-mc-team { width: 100%; font-size: 0.85rem; gap: 6px; }
 	.uss-mc-score { font-size: 1.2rem; padding: 5px 14px; min-width: 82px; }
+	.uss-article-hub-cards .uss-linked-card {
+		flex: 0 1 100%;
+		min-width: 0;
+	}
 }
 
 @media (max-width: 600px) {
@@ -1006,6 +1280,10 @@ main.page-content.uss-single-match p.uss-match-kicker {
 	.uss-quarters-row .q-total-col { order: 2; }
 	.uss-quarters-row .q-period-col:not(.q-total-col) { order: 3; }
 
+	.uss-linked-cards-grid .uss-linked-card {
+		flex: 0 1 100%;
+		min-width: 0;
+	}
 	.uss-related-match-main { flex-direction: column; align-items: flex-start; }
 	.uss-related-match-cta { width: 100%; justify-content: center; }
 }
@@ -1046,6 +1324,15 @@ main.page-content.uss-single-match p.uss-match-kicker {
 	h2.uss-mancity-month,
 	h2.uss-table-caption,
 	.uss-match-card h2 { font-size: 1.3rem !important; }
+	.uss-linked-card-body h3 { font-size: 1.08rem !important; }
+	.uss-hub-comp-header { padding: 16px 16px 18px; gap: 12px; }
+	.uss-hub-comp-header h3 { font-size: 1.2rem !important; }
+	.page-content p.uss-hub-season-line { font-size: 0.84rem !important; }
+	.uss-video-title { font-size: 0.92rem !important; }
+	.uss-playlist-link { font-size: 0.74rem; }
+	.uss-video-external-cta { padding: 12px 14px; }
+	.uss-video-external-label { font-size: 0.88rem; }
+	.uss-video-external-action { font-size: 0.78rem; }
 	.uss-mc-date { font-size: 0.82rem; }
 	.uss-mc-date strong { font-size: 0.92rem; }
 	.uss-mc-score { font-size: 1.1rem; padding: 4px 10px; min-width: 72px; }

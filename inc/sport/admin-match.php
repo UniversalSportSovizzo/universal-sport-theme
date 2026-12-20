@@ -33,8 +33,9 @@ function uss_sport_enqueue_admin_assets( $hook_suffix ) {
 	$is_sport_screen = in_array( $screen->post_type, $sport_post_types, true )
 		|| in_array( $screen->taxonomy, $sport_taxonomies, true )
 		|| ( strpos( (string) $hook_suffix, 'uss-sport' ) !== false );
+	$is_post_editor  = ( 'post' === $screen->post_type );
 
-	if ( ! $is_sport_screen ) {
+	if ( ! $is_sport_screen && ! $is_post_editor ) {
 		return;
 	}
 
@@ -50,7 +51,7 @@ function uss_sport_enqueue_admin_assets( $hook_suffix ) {
 		);
 	}
 
-	if ( file_exists( $js_path ) ) {
+	if ( $is_sport_screen && file_exists( $js_path ) ) {
 		wp_enqueue_script(
 			'uss-sport-admin',
 			USS_SPORT_URI . '/assets/admin-sport.js',
@@ -751,10 +752,11 @@ function uss_sport_render_match_links_metabox( $post ) {
 	$links = wp_parse_args(
 		$links,
 		array(
-			'news_id'      => 0,
-			'gallery_id'   => 0,
-			'tec_event_id' => 0,
-			'youtube_url'  => '',
+			'news_id'                => 0,
+			'gallery_id'             => 0,
+			'tec_event_id'           => 0,
+			'youtube_url'            => '',
+			'youtube_highlights_url' => '',
 		)
 	);
 	$notes = (string) get_post_meta( $post->ID, '_uss_notes', true );
@@ -831,9 +833,15 @@ function uss_sport_render_match_links_metabox( $post ) {
 		</div>
 
 		<div class="uss-admin-field">
-			<label for="uss_link_youtube_url">Video / Diretta YouTube (URL)</label>
+			<label for="uss_link_youtube_url">Livestream / Partita intera (YouTube URL)</label>
 			<input type="url" id="uss_link_youtube_url" name="uss_links[youtube_url]" value="<?php echo esc_attr( $links['youtube_url'] ); ?>" placeholder="https://www.youtube.com/watch?v=...">
-			<span class="description">Compatibile con blocco preventivo Complianz GDPR nel frontend.</span>
+			<span class="description">Accetta video singoli, playlist YouTube (?list=...) o link al canale. Compatibile con Complianz GDPR.</span>
+		</div>
+
+		<div class="uss-admin-field">
+			<label for="uss_link_youtube_highlights_url">Highlights (YouTube URL)</label>
+			<input type="url" id="uss_link_youtube_highlights_url" name="uss_links[youtube_highlights_url]" value="<?php echo esc_attr( $links['youtube_highlights_url'] ); ?>" placeholder="https://www.youtube.com/watch?v=...">
+			<span class="description">Accetta video singoli, playlist YouTube (?list=...) o link al canale. Compatibile con Complianz GDPR.</span>
 		</div>
 
 		<div class="uss-admin-field uss-admin-field--full">
@@ -991,22 +999,16 @@ function uss_sport_save_match_metaboxes( $post_id ) {
 	update_post_meta( $post_id, '_uss_staff_away', $staff_away );
 
 	// 5. Collegamenti Sito e Note
-	$raw_links   = ( isset( $_POST['uss_links'] ) && is_array( $_POST['uss_links'] ) ) ? wp_unslash( $_POST['uss_links'] ) : array();
-	$youtube_raw = isset( $raw_links['youtube_url'] ) ? trim( (string) $raw_links['youtube_url'] ) : '';
-	$youtube_url = '';
-	if ( '' !== $youtube_raw ) {
-		$parsed = wp_parse_url( $youtube_raw );
-		$host   = isset( $parsed['host'] ) ? strtolower( $parsed['host'] ) : '';
-		if ( in_array( $host, array( 'www.youtube.com', 'youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtube-nocookie.com' ), true ) ) {
-			$youtube_url = esc_url_raw( $youtube_raw, array( 'https', 'http' ) );
-		}
-	}
+	$raw_links              = ( isset( $_POST['uss_links'] ) && is_array( $_POST['uss_links'] ) ) ? wp_unslash( $_POST['uss_links'] ) : array();
+	$youtube_url            = isset( $raw_links['youtube_url'] ) ? uss_sport_sanitize_youtube_url( (string) $raw_links['youtube_url'] ) : '';
+	$youtube_highlights_url = isset( $raw_links['youtube_highlights_url'] ) ? uss_sport_sanitize_youtube_url( (string) $raw_links['youtube_highlights_url'] ) : '';
 
 	$clean_links = array(
-		'news_id'      => isset( $raw_links['news_id'] ) ? absint( $raw_links['news_id'] ) : 0,
-		'gallery_id'   => isset( $raw_links['gallery_id'] ) ? absint( $raw_links['gallery_id'] ) : 0,
-		'tec_event_id' => isset( $raw_links['tec_event_id'] ) ? absint( $raw_links['tec_event_id'] ) : 0,
-		'youtube_url'  => $youtube_url,
+		'news_id'                => isset( $raw_links['news_id'] ) ? absint( $raw_links['news_id'] ) : 0,
+		'gallery_id'             => isset( $raw_links['gallery_id'] ) ? absint( $raw_links['gallery_id'] ) : 0,
+		'tec_event_id'           => isset( $raw_links['tec_event_id'] ) ? absint( $raw_links['tec_event_id'] ) : 0,
+		'youtube_url'            => $youtube_url,
+		'youtube_highlights_url' => $youtube_highlights_url,
 	);
 	update_post_meta( $post_id, '_uss_links', $clean_links );
 
@@ -1168,3 +1170,198 @@ function uss_sport_match_apply_admin_filters( $query ) {
 	}
 }
 add_action( 'pre_get_posts', 'uss_sport_match_apply_admin_filters' );
+
+/* ==========================================================================
+   METABOX HUB TORNEO E MEDIA SU ARTICOLI NEWS (post)
+   ========================================================================== */
+
+/**
+ * Registra il metabox leggero "Calcio Universale: Torneo e Media collegati" nell'editor degli articoli.
+ *
+ * @return void
+ */
+function uss_sport_register_post_hub_metabox() {
+	add_meta_box(
+		'uss-post-sport-hub-box',
+		'Calcio Universale: Torneo e Media collegati',
+		'uss_sport_render_post_sport_hub_metabox',
+		'post',
+		'normal',
+		'default'
+	);
+}
+add_action( 'add_meta_boxes_post', 'uss_sport_register_post_hub_metabox' );
+
+/**
+ * Renderizza il metabox Hub Torneo e Media per gli articoli News.
+ *
+ * @param WP_Post $post Articolo corrente.
+ * @return void
+ */
+function uss_sport_render_post_sport_hub_metabox( $post ) {
+	wp_nonce_field( 'uss_sport_save_post_hub', 'uss_sport_post_hub_nonce' );
+
+	$saved = get_post_meta( $post->ID, '_uss_article_links', true );
+	if ( ! is_array( $saved ) ) {
+		$saved = array();
+	}
+	$links = wp_parse_args(
+		$saved,
+		array(
+			'competition_id'         => 0,
+			'gallery_id'             => 0,
+			'youtube_url'            => '',
+			'youtube_highlights_url' => '',
+		)
+	);
+
+	$all_comps = get_terms(
+		array(
+			'taxonomy'   => 'uss_competition',
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+	if ( is_wp_error( $all_comps ) ) {
+		$all_comps = array();
+	}
+
+	$parents  = array();
+	$children = array();
+	foreach ( $all_comps as $c ) {
+		if ( 0 === (int) $c->parent ) {
+			$parents[] = $c;
+		} else {
+			$children[ (int) $c->parent ][] = $c;
+		}
+	}
+
+	$galleries = post_type_exists( 'gallerie' ) ? get_posts(
+		array(
+			'post_type'      => 'gallerie',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		)
+	) : array();
+	?>
+	<div class="uss-admin-grid">
+		<div class="uss-admin-field">
+			<label for="uss_article_competition_id">Competizione / Torneo collegato</label>
+			<select id="uss_article_competition_id" name="uss_article_links[competition_id]">
+				<option value="0">— Nessun torneo collegato —</option>
+				<?php foreach ( $parents as $p ) : ?>
+					<option value="<?php echo esc_attr( $p->term_id ); ?>" <?php selected( absint( $links['competition_id'] ), (int) $p->term_id ); ?>>
+						<?php echo esc_html( $p->name ); ?>
+					</option>
+					<?php if ( ! empty( $children[ (int) $p->term_id ] ) ) : ?>
+						<?php foreach ( $children[ (int) $p->term_id ] as $ch ) : ?>
+							<option value="<?php echo esc_attr( $ch->term_id ); ?>" <?php selected( absint( $links['competition_id'] ), (int) $ch->term_id ); ?>>
+								&nbsp;&nbsp;&mdash; <?php echo esc_html( $ch->name ); ?>
+							</option>
+						<?php endforeach; ?>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</select>
+			<span class="description">Mostra la card del torneo con i link rapidi e funge da fallback automatico sulle partite della competizione prive di News diretta.</span>
+		</div>
+
+		<div class="uss-admin-field">
+			<label for="uss_article_gallery_id">Galleria Foto collegata</label>
+			<select id="uss_article_gallery_id" name="uss_article_links[gallery_id]">
+				<option value="0">— Nessuna galleria collegata —</option>
+				<?php foreach ( $galleries as $gal ) : ?>
+					<option value="<?php echo esc_attr( $gal->ID ); ?>" <?php selected( absint( $links['gallery_id'] ), (int) $gal->ID ); ?>>
+						<?php echo esc_html( $gal->post_title ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+
+		<div class="uss-admin-field">
+			<label for="uss_article_youtube_url">Livestream / Partita intera (YouTube URL)</label>
+			<input type="url" id="uss_article_youtube_url" name="uss_article_links[youtube_url]" value="<?php echo esc_attr( $links['youtube_url'] ); ?>" placeholder="https://www.youtube.com/watch?v=...">
+			<span class="description">Accetta video singoli, playlist YouTube (?list=...) o link al canale. Compatibile con Complianz GDPR.</span>
+		</div>
+
+		<div class="uss-admin-field">
+			<label for="uss_article_youtube_highlights_url">Highlights (YouTube URL)</label>
+			<input type="url" id="uss_article_youtube_highlights_url" name="uss_article_links[youtube_highlights_url]" value="<?php echo esc_attr( $links['youtube_highlights_url'] ); ?>" placeholder="https://www.youtube.com/watch?v=...">
+			<span class="description">Accetta video singoli, playlist YouTube (?list=...) o link al canale. Compatibile con Complianz GDPR.</span>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Sanitizza e salva il metabox Hub Torneo e Media sugli articoli News (post).
+ *
+ * @param int $post_id ID articolo corrente.
+ * @return void
+ */
+function uss_sport_save_post_sport_hub_metabox( $post_id ) {
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	if ( ! isset( $_POST['uss_sport_post_hub_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['uss_sport_post_hub_nonce'] ) ), 'uss_sport_save_post_hub' ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+
+	$prev     = get_post_meta( $post_id, '_uss_article_links', true );
+	$had_prev = is_array( $prev ) && (
+		! empty( $prev['competition_id'] )
+		|| ! empty( $prev['gallery_id'] )
+		|| ! empty( $prev['youtube_url'] )
+		|| ! empty( $prev['youtube_highlights_url'] )
+	);
+
+	$raw     = ( isset( $_POST['uss_article_links'] ) && is_array( $_POST['uss_article_links'] ) ) ? wp_unslash( $_POST['uss_article_links'] ) : array();
+	$comp_id = isset( $raw['competition_id'] ) ? absint( $raw['competition_id'] ) : 0;
+	if ( $comp_id > 0 ) {
+		$comp_term = get_term( $comp_id, 'uss_competition' );
+		if ( ! $comp_term || is_wp_error( $comp_term ) ) {
+			$comp_id = 0;
+		}
+	}
+
+	$gallery_id = isset( $raw['gallery_id'] ) ? absint( $raw['gallery_id'] ) : 0;
+	if ( $gallery_id > 0 && 'gallerie' !== get_post_type( $gallery_id ) ) {
+		$gallery_id = 0;
+	}
+
+	$youtube_url            = isset( $raw['youtube_url'] ) ? uss_sport_sanitize_youtube_url( (string) $raw['youtube_url'] ) : '';
+	$youtube_highlights_url = isset( $raw['youtube_highlights_url'] ) ? uss_sport_sanitize_youtube_url( (string) $raw['youtube_highlights_url'] ) : '';
+
+	$has_new = ( $comp_id > 0 || $gallery_id > 0 || '' !== $youtube_url || '' !== $youtube_highlights_url );
+
+	if ( ! $has_new ) {
+		delete_post_meta( $post_id, '_uss_article_links' );
+		delete_post_meta( $post_id, '_uss_linked_competition_id' );
+	} else {
+		$clean = array(
+			'competition_id'         => $comp_id,
+			'gallery_id'             => $gallery_id,
+			'youtube_url'            => $youtube_url,
+			'youtube_highlights_url' => $youtube_highlights_url,
+		);
+		update_post_meta( $post_id, '_uss_article_links', $clean );
+		if ( $comp_id > 0 ) {
+			update_post_meta( $post_id, '_uss_linked_competition_id', $comp_id );
+		} else {
+			delete_post_meta( $post_id, '_uss_linked_competition_id' );
+		}
+	}
+
+	if ( $had_prev || $has_new ) {
+		uss_sport_bump_cache();
+	}
+}
+add_action( 'save_post_post', 'uss_sport_save_post_sport_hub_metabox', 15 );

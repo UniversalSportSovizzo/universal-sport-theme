@@ -389,6 +389,112 @@ function uss_sport_sanitize_map_iframe( $raw, $title = '' ) {
 }
 
 /* ==========================================================================
+   SANITIZZAZIONE URL YOUTUBE (WHITELIST)
+   ========================================================================== */
+
+/**
+ * Sanitizza un URL YouTube accettando solo domini ufficiali YouTube (http/https).
+ *
+ * @param string $raw URL grezzo inserito dall'utente.
+ * @return string URL sanitizzato oppure stringa vuota se non valido.
+ */
+function uss_sport_sanitize_youtube_url( $raw ) {
+	$raw = trim( (string) $raw );
+	if ( '' === $raw ) {
+		return '';
+	}
+
+	$parsed = wp_parse_url( $raw );
+	if ( ! is_array( $parsed ) ) {
+		return '';
+	}
+
+	$host          = isset( $parsed['host'] ) ? strtolower( $parsed['host'] ) : '';
+	$allowed_hosts = array(
+		'www.youtube.com',
+		'youtube.com',
+		'm.youtube.com',
+		'youtu.be',
+		'www.youtube-nocookie.com',
+	);
+
+	if ( ! in_array( $host, $allowed_hosts, true ) ) {
+		return '';
+	}
+
+	return esc_url_raw( $raw, array( 'https', 'http' ) );
+}
+
+/**
+ * Analizza un URL YouTube sanitizzato e determina se è una playlist (?list=...),
+ * un singolo video incorporabile (via oEmbed) oppure un link esterno (es. canale).
+ *
+ * @param string $raw_url URL YouTube grezzo.
+ * @return array{kind:string, embeddable:bool, url:string, embed_html:string, playlist_url:string, is_channel:bool}|null
+ */
+function uss_sport_parse_youtube_media( $raw_url ) {
+	$url = uss_sport_sanitize_youtube_url( (string) $raw_url );
+	if ( '' === $url ) {
+		return null;
+	}
+
+	$parsed = wp_parse_url( $url );
+	$query  = array();
+	if ( ! empty( $parsed['query'] ) ) {
+		parse_str( (string) $parsed['query'], $query );
+	}
+
+	// 1. Playlist YouTube (?list=PL... o watch?v=...&list=PL...)
+	if ( ! empty( $query['list'] ) && is_string( $query['list'] ) ) {
+		$list_id = preg_replace( '/[^A-Za-z0-9_-]/', '', $query['list'] );
+		if ( strlen( $list_id ) >= 10 ) {
+			$embed_src    = 'https://www.youtube.com/embed/videoseries?list=' . rawurlencode( $list_id );
+			$playlist_url = 'https://www.youtube.com/playlist?list=' . rawurlencode( $list_id );
+			$embed_html   = sprintf(
+				'<iframe width="560" height="315" src="%s" title="%s" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>',
+				esc_url( $embed_src ),
+				esc_attr( 'YouTube playlist' )
+			);
+
+			return array(
+				'kind'         => 'playlist',
+				'embeddable'   => true,
+				'url'          => $url,
+				'embed_html'   => $embed_html,
+				'playlist_url' => $playlist_url,
+				'is_channel'   => false,
+			);
+		}
+	}
+
+	// 2. Singolo video incorporabile via oEmbed nativo di WordPress
+	$oembed_html = wp_oembed_get( $url );
+	if ( $oembed_html ) {
+		return array(
+			'kind'         => 'video',
+			'embeddable'   => true,
+			'url'          => $url,
+			'embed_html'   => $oembed_html,
+			'playlist_url' => '',
+			'is_channel'   => false,
+		);
+	}
+
+	// 3. Fallback esterno non incorporabile (es. link al canale /@..., /channel/..., /c/...)
+	$path       = isset( $parsed['path'] ) ? (string) $parsed['path'] : '';
+	$is_channel = (bool) preg_match( '#^/(@|channel/|c/|user/)#i', $path );
+
+	return array(
+		'kind'         => 'external',
+		'embeddable'   => false,
+		'url'          => $url,
+		'embed_html'   => '',
+		'playlist_url' => '',
+		'is_channel'   => $is_channel,
+	);
+}
+
+/* ==========================================================================
    CACHE TRANSIENT CON INVALIDAZIONE O(1) (VERSION-BUMP)
    ========================================================================== */
 
@@ -438,7 +544,7 @@ function uss_sport_bump_cache( $object_id = 0 ) {
 		$post_hooks     = array( 'trashed_post', 'untrashed_post', 'deleted_post' );
 		if ( in_array( $current_filter, $post_hooks, true ) ) {
 			$pt = get_post_type( (int) $object_id );
-			if ( ! in_array( $pt, array( 'uss_match', 'uss_team', 'uss_player', 'uss_staff' ), true ) ) {
+			if ( ! in_array( $pt, array( 'uss_match', 'uss_team', 'uss_player', 'uss_staff', 'post' ), true ) ) {
 				return uss_sport_get_cache_version();
 			}
 		}

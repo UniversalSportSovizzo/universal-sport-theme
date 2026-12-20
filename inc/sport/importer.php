@@ -400,10 +400,11 @@ function uss_sport_json_export_payload( array $args = array() ) {
 		$links = wp_parse_args(
 			$links,
 			array(
-				'news_id'      => 0,
-				'gallery_id'   => 0,
-				'tec_event_id' => 0,
-				'youtube_url'  => '',
+				'news_id'                => 0,
+				'gallery_id'             => 0,
+				'tec_event_id'           => 0,
+				'youtube_url'            => '',
+				'youtube_highlights_url' => '',
 			)
 		);
 
@@ -522,10 +523,11 @@ function uss_sport_json_export_payload( array $args = array() ) {
 				'away' => $staff_away_slugs,
 			),
 			'links'       => array(
-				'news'        => absint( $links['news_id'] ) ? ( get_post_field( 'post_name', absint( $links['news_id'] ) ) ?: absint( $links['news_id'] ) ) : null,
-				'gallery'     => absint( $links['gallery_id'] ) ? ( get_post_field( 'post_name', absint( $links['gallery_id'] ) ) ?: absint( $links['gallery_id'] ) ) : null,
-				'tec_event'   => absint( $links['tec_event_id'] ) ? ( get_post_field( 'post_name', absint( $links['tec_event_id'] ) ) ?: absint( $links['tec_event_id'] ) ) : null,
-				'youtube_url' => trim( (string) $links['youtube_url'] ),
+				'news'                   => absint( $links['news_id'] ) ? ( get_post_field( 'post_name', absint( $links['news_id'] ) ) ?: absint( $links['news_id'] ) ) : null,
+				'gallery'                => absint( $links['gallery_id'] ) ? ( get_post_field( 'post_name', absint( $links['gallery_id'] ) ) ?: absint( $links['gallery_id'] ) ) : null,
+				'tec_event'              => absint( $links['tec_event_id'] ) ? ( get_post_field( 'post_name', absint( $links['tec_event_id'] ) ) ?: absint( $links['tec_event_id'] ) ) : null,
+				'youtube_url'            => trim( (string) $links['youtube_url'] ),
+				'youtube_highlights_url' => trim( (string) $links['youtube_highlights_url'] ),
 			),
 			'notes'       => uss_sport_json_clean_text( $notes ),
 		);
@@ -1055,7 +1057,7 @@ function uss_sport_json_build_registry() {
 			'periods'        => $periods,
 			'staff_home'     => is_array( $sh ) ? array_values( array_filter( array_map( 'absint', $sh ) ) ) : array(),
 			'staff_away'     => is_array( $sa ) ? array_values( array_filter( array_map( 'absint', $sa ) ) ) : array(),
-			'links'          => wp_parse_args( $links, array( 'news_id' => 0, 'gallery_id' => 0, 'tec_event_id' => 0, 'youtube_url' => '' ) ),
+			'links'          => wp_parse_args( $links, array( 'news_id' => 0, 'gallery_id' => 0, 'tec_event_id' => 0, 'youtube_url' => '', 'youtube_highlights_url' => '' ) ),
 			'notes'          => uss_sport_json_clean_text( get_post_meta( $mid, '_uss_notes', true ) ),
 			'roster_home'    => $roster_home,
 			'roster_away'    => $roster_away,
@@ -2585,7 +2587,7 @@ function uss_sport_json_run_pipeline( $raw_json, array $options, $write ) {
 			}
 
 			// Collegamenti sito (links)
-			$links_save = $cur_match ? $cur_match['links'] : array( 'news_id' => 0, 'gallery_id' => 0, 'tec_event_id' => 0, 'youtube_url' => '' );
+			$links_save = $cur_match ? $cur_match['links'] : array( 'news_id' => 0, 'gallery_id' => 0, 'tec_event_id' => 0, 'youtube_url' => '', 'youtube_highlights_url' => '' );
 			if ( isset( $item['links'] ) && is_array( $item['links'] ) ) {
 				$lk = $item['links'];
 				if ( array_key_exists( 'news', $lk ) ) {
@@ -2628,6 +2630,14 @@ function uss_sport_json_run_pipeline( $raw_json, array $options, $write ) {
 						continue;
 					}
 					$links_save['youtube_url'] = $yt ? esc_url_raw( $yt ) : '';
+				}
+				if ( array_key_exists( 'youtube_highlights_url', $lk ) ) {
+					$yt_hl = trim( (string) $lk['youtube_highlights_url'] );
+					if ( '' !== $yt_hl && ! filter_var( $yt_hl, FILTER_VALIDATE_URL ) ) {
+						$result['blocking_errors'][] = sprintf( '%s: links.youtube_highlights_url "%s" non è un URL valido.', $ctx_label, $yt_hl );
+						continue;
+					}
+					$links_save['youtube_highlights_url'] = $yt_hl ? esc_url_raw( $yt_hl ) : '';
 				}
 			}
 

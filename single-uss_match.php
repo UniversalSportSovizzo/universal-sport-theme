@@ -76,6 +76,7 @@ get_header();
 			$comps            = wp_get_object_terms( $match_id, 'uss_competition' );
 			$parent_comp_slug = '';
 			$comp_display     = '';
+			$match_comp_ids   = array();
 			if ( ! is_wp_error( $comps ) && ! empty( $comps ) ) {
 				$parent_term = null;
 				$child_term  = null;
@@ -89,13 +90,19 @@ get_header();
 				if ( $parent_term && $child_term ) {
 					$parent_comp_slug = $parent_term->slug;
 					$comp_display     = $parent_term->name . ' — ' . $child_term->name;
+					$match_comp_ids   = array( (int) $child_term->term_id, (int) $parent_term->term_id );
 				} elseif ( $parent_term ) {
 					$parent_comp_slug = $parent_term->slug;
 					$comp_display     = $parent_term->name;
+					$match_comp_ids   = array( (int) $parent_term->term_id );
 				} elseif ( $child_term ) {
 					$p_obj            = get_term( (int) $child_term->parent, 'uss_competition' );
 					$parent_comp_slug = ( $p_obj && ! is_wp_error( $p_obj ) ) ? $p_obj->slug : $child_term->slug;
 					$comp_display     = $child_term->name;
+					$match_comp_ids   = array( (int) $child_term->term_id );
+					if ( $p_obj && ! is_wp_error( $p_obj ) ) {
+						$match_comp_ids[] = (int) $p_obj->term_id;
+					}
 				}
 			}
 
@@ -147,15 +154,20 @@ get_header();
 			$roster_cols  = ( $has_home_col ? 1 : 0 ) + ( $has_away_col ? 1 : 0 );
 
 			// 5. Collegamenti Sito
-			$links        = get_post_meta( $match_id, '_uss_links', true );
-			$links        = is_array( $links ) ? $links : array();
-			$news_id      = isset( $links['news_id'] ) ? absint( $links['news_id'] ) : 0;
-			$gallery_id   = isset( $links['gallery_id'] ) ? absint( $links['gallery_id'] ) : 0;
-			$tec_event_id = isset( $links['tec_event_id'] ) ? absint( $links['tec_event_id'] ) : 0;
-			$youtube_url  = isset( $links['youtube_url'] ) ? trim( (string) $links['youtube_url'] ) : '';
+			$links                  = get_post_meta( $match_id, '_uss_links', true );
+			$links                  = is_array( $links ) ? $links : array();
+			$news_id                = isset( $links['news_id'] ) ? absint( $links['news_id'] ) : 0;
+			$gallery_id             = isset( $links['gallery_id'] ) ? absint( $links['gallery_id'] ) : 0;
+			$tec_event_id           = isset( $links['tec_event_id'] ) ? absint( $links['tec_event_id'] ) : 0;
+			$youtube_url            = isset( $links['youtube_url'] ) ? trim( (string) $links['youtube_url'] ) : '';
+			$youtube_highlights_url = isset( $links['youtube_highlights_url'] ) ? trim( (string) $links['youtube_highlights_url'] ) : '';
 
 			if ( $news_id && 'publish' !== get_post_status( $news_id ) ) {
 				$news_id = 0;
+			}
+			// Fallback intelligente: se la partita non ha una News diretta, usa l'articolo collegato al torneo/girone.
+			if ( 0 === $news_id && ! empty( $match_comp_ids ) && function_exists( 'uss_sport_get_competition_news_id' ) ) {
+				$news_id = uss_sport_get_competition_news_id( $match_comp_ids );
 			}
 			if ( $gallery_id && 'publish' !== get_post_status( $gallery_id ) ) {
 				$gallery_id = 0;
@@ -163,7 +175,7 @@ get_header();
 			if ( $tec_event_id && 'publish' !== get_post_status( $tec_event_id ) ) {
 				$tec_event_id = 0;
 			}
-			$has_links_section = ( $news_id > 0 || $gallery_id > 0 || $tec_event_id > 0 || '' !== $youtube_url );
+			$has_links_section = ( $news_id > 0 || $gallery_id > 0 || $tec_event_id > 0 || '' !== $youtube_url || '' !== $youtube_highlights_url );
 
 			// Sottotitolo extra per d.t.s. / d.c.r.
 			$score_sub = '';
@@ -519,25 +531,11 @@ get_header();
 					<section class="uss-match-card uss-match-links-card">
 						<h2><i class="fa-solid fa-photo-film" aria-hidden="true"></i> <?php echo esc_html( $is_en ? 'Media & Related Content' : 'Cronaca, Foto e Video' ); ?></h2>
 
-						<?php if ( '' !== $youtube_url ) : ?>
-							<?php
-							$embed_html = wp_oembed_get( $youtube_url );
-							if ( $embed_html ) :
-								?>
-								<div class="wp-block-embed-youtube uss-match-youtube">
-									<div class="wp-block-embed__wrapper">
-										<?php echo apply_filters( 'the_content', $embed_html ); ?>
-									</div>
-								</div>
-							<?php else : ?>
-								<p class="uss-youtube-fallback">
-									<a href="<?php echo esc_url( $youtube_url ); ?>" target="_blank" rel="noopener noreferrer">
-										<i class="fa-brands fa-youtube" aria-hidden="true"></i>
-										<?php echo esc_html( $is_en ? 'Watch video on YouTube' : 'Guarda il video su YouTube' ); ?>
-									</a>
-								</p>
-							<?php endif; ?>
-						<?php endif; ?>
+						<?php
+						if ( function_exists( 'uss_sport_render_videos_section' ) ) {
+							echo uss_sport_render_videos_section( $youtube_url, $youtube_highlights_url, $is_en );
+						}
+						?>
 
 						<?php
 						$linked_cards = array();

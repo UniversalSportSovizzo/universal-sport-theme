@@ -172,13 +172,15 @@ Campi supportati:
     "news": "articolo-vittoria-sovizzo",
     "gallery": null,
     "tec_event": null,
-    "youtube_url": ""
+    "youtube_url": "",
+    "youtube_highlights_url": ""
   },
   "notes": "Gara disputata in clima di grande sportività."
 }
 ```
 - `status`: `"scheduled"` | `"played"` | `"postponed"` | `"cancelled"` | `"forfeit"` (6–0 a tavolino).
 - `decided_by`: `"regular"` | `"ot"` | `"pens"`.
+- `links.youtube_highlights_url`: opzionale (URL YouTube highlights, retrocompatibile con `schema_version: "1.0"`).
 - **Aggiornamenti parziali sicuri:** in fase di update di una partita già esistente, i campi o lati distinta omessi dal JSON mantengono il valore già presente nel database.
 
 ### `manual_standings`

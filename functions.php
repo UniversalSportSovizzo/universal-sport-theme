@@ -65,7 +65,8 @@ function universal_sport_scripts() {
     $load_custom_sport_css = is_front_page()
         || is_singular( 'uss_match' )
         || is_page_template( array( 'page-sport-results.php', 'page-sport-fixtures.php', 'page-sport-standings.php', 'page-sport-scorers.php' ) )
-        || ( is_singular( array( 'post', 'gallerie' ) ) && function_exists( 'uss_sport_has_related_match' ) && uss_sport_has_related_match( get_queried_object_id() ) );
+        || ( is_singular( array( 'post', 'gallerie' ) ) && function_exists( 'uss_sport_has_related_match' ) && uss_sport_has_related_match( get_queried_object_id() ) )
+        || ( is_singular( 'post' ) && function_exists( 'uss_sport_has_article_hub' ) && uss_sport_has_article_hub( get_queried_object_id() ) );
 
     if ( $load_custom_sport_css ) {
         wp_enqueue_style(

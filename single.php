@@ -60,6 +60,9 @@
                 </article>
 
                 <?php
+                if ( function_exists( 'uss_sport_render_article_sport_hub' ) ) {
+                    echo uss_sport_render_article_sport_hub( get_the_ID() );
+                }
                 if ( function_exists( 'uss_sport_render_related_match_box' ) ) {
                     echo uss_sport_render_related_match_box( get_the_ID() );
                 }

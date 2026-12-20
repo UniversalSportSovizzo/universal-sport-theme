@@ -1395,12 +1395,381 @@ function uss_sport_has_related_match( $post_id ) {
 }
 
 /**
+ * Renderizza la sezione video YouTube responsive:
+ * - Video singoli e Playlist (?list=...) incorporabili: 1 player = piena larghezza 16:9,
+ *   2 player = 2 colonne affiancate su desktop (> 768px) e 1 colonna su mobile (<= 768px),
+ *   compatibili con Complianz GDPR. Le playlist includono un link diretto alla playlist su YouTube.
+ * - Link non incorporabili (es. canale youtube.com/@...): sempre mostrati sotto eventuali player
+ *   come fascia CTA pulita a larghezza piena, mai affiancati in colonna a un player 16:9.
+ *
+ * @param string    $livestream_url URL YouTube Livestream / Partita intera.
+ * @param string    $highlights_url URL YouTube Highlights.
+ * @param bool|null $is_en          Lingua inglese opzionale (auto se null).
+ * @return string
+ */
+function uss_sport_render_videos_section( $livestream_url, $highlights_url, $is_en = null ) {
+	if ( null === $is_en ) {
+		$is_en = uss_sport_is_english();
+	}
+
+	$raw_items = array(
+		array(
+			'url'   => (string) $livestream_url,
+			'icon'  => 'fa-solid fa-video',
+			'title' => $is_en ? 'Livestream / Full Match' : 'Diretta / Partita intera',
+		),
+		array(
+			'url'   => (string) $highlights_url,
+			'icon'  => 'fa-solid fa-film',
+			'title' => 'Highlights',
+		),
+	);
+
+	$embeddables = array();
+	$externals   = array();
+
+	foreach ( $raw_items as $item ) {
+		$media = uss_sport_parse_youtube_media( $item['url'] );
+		if ( ! $media ) {
+			continue;
+		}
+		$item['media'] = $media;
+		if ( $media['embeddable'] ) {
+			$embeddables[] = $item;
+		} else {
+			$externals[] = $item;
+		}
+	}
+
+	if ( empty( $embeddables ) && empty( $externals ) ) {
+		return '';
+	}
+
+	$out = '';
+
+	if ( ! empty( $embeddables ) ) {
+		$grid_mod = ( 2 === count( $embeddables ) ) ? 'uss-videos-grid--two' : 'uss-videos-grid--single';
+		$out     .= '<div class="uss-videos-grid ' . esc_attr( $grid_mod ) . '">';
+
+		foreach ( $embeddables as $v ) {
+			$media = $v['media'];
+			$out  .= '<div class="uss-video-item">';
+			$out  .= '<div class="uss-video-item-head">';
+			$out  .= '<h3 class="uss-video-title"><i class="' . esc_attr( $v['icon'] ) . '" aria-hidden="true"></i> ' . esc_html( $v['title'] ) . '</h3>';
+			if ( 'playlist' === $media['kind'] && '' !== $media['playlist_url'] ) {
+				$pl_lbl = $is_en ? 'Open playlist on YouTube' : 'Apri playlist su YouTube';
+				$out   .= '<a href="' . esc_url( $media['playlist_url'] ) . '" target="_blank" rel="noopener noreferrer" class="uss-playlist-link">' . esc_html( $pl_lbl ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+			}
+			$out .= '</div>';
+
+			$out .= '<div class="wp-block-embed-youtube uss-match-youtube">';
+			$out .= '<div class="wp-block-embed__wrapper">';
+			$out .= apply_filters( 'the_content', $media['embed_html'] );
+			$out .= '</div></div>';
+			$out .= '</div>';
+		}
+
+		$out .= '</div>';
+	}
+
+	if ( ! empty( $externals ) ) {
+		$out .= '<div class="uss-video-external-list">';
+		foreach ( $externals as $ext ) {
+			$media   = $ext['media'];
+			$cta_lbl = $media['is_channel']
+				? ( $is_en ? 'Open YouTube channel' : 'Apri il canale YouTube' )
+				: ( $is_en ? 'Watch on YouTube' : 'Guarda su YouTube' );
+
+			$out .= '<a href="' . esc_url( $media['url'] ) . '" target="_blank" rel="noopener noreferrer" class="uss-video-external-cta">';
+			$out .= '<span class="uss-video-external-label"><i class="fa-brands fa-youtube" aria-hidden="true"></i> <strong>' . esc_html( $ext['title'] ) . '</strong></span>';
+			$out .= '<span class="uss-video-external-action">' . esc_html( $cta_lbl ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>';
+			$out .= '</a>';
+		}
+		$out .= '</div>';
+	}
+
+	return $out;
+}
+
+/**
+ * Restituisce i collegamenti sportivi normalizzati salvati su un articolo News (post).
+ *
+ * @param int $post_id ID articolo.
+ * @return array{competition_id:int, gallery_id:int, youtube_url:string, youtube_highlights_url:string}
+ */
+function uss_sport_get_article_links( $post_id ) {
+	$defaults = array(
+		'competition_id'         => 0,
+		'gallery_id'             => 0,
+		'youtube_url'            => '',
+		'youtube_highlights_url' => '',
+	);
+
+	$post_id = absint( $post_id );
+	if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
+		return $defaults;
+	}
+
+	$saved = get_post_meta( $post_id, '_uss_article_links', true );
+	if ( ! is_array( $saved ) ) {
+		return $defaults;
+	}
+
+	$data    = wp_parse_args( $saved, $defaults );
+	$comp_id = absint( $data['competition_id'] );
+	if ( $comp_id > 0 ) {
+		$term = get_term( $comp_id, 'uss_competition' );
+		if ( ! $term || is_wp_error( $term ) ) {
+			$comp_id = 0;
+		}
+	}
+
+	$gallery_id = absint( $data['gallery_id'] );
+	if ( $gallery_id > 0 && ( 'gallerie' !== get_post_type( $gallery_id ) || 'publish' !== get_post_status( $gallery_id ) ) ) {
+		$gallery_id = 0;
+	}
+
+	return array(
+		'competition_id'         => $comp_id,
+		'gallery_id'             => $gallery_id,
+		'youtube_url'            => uss_sport_sanitize_youtube_url( (string) $data['youtube_url'] ),
+		'youtube_highlights_url' => uss_sport_sanitize_youtube_url( (string) $data['youtube_highlights_url'] ),
+	);
+}
+
+/**
+ * Verifica rapidamente se un articolo News ha almeno un elemento Hub Torneo/Media attivo.
+ * Usato per l'enqueue condizionale di assets/css/sport.css su single.php.
+ *
+ * @param int $post_id ID articolo.
+ * @return bool
+ */
+function uss_sport_has_article_hub( $post_id ) {
+	if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
+		return false;
+	}
+	$hub = uss_sport_get_article_links( $post_id );
+	return (
+		$hub['competition_id'] > 0
+		|| $hub['gallery_id'] > 0
+		|| '' !== $hub['youtube_url']
+		|| '' !== $hub['youtube_highlights_url']
+	);
+}
+
+/**
+ * Fallback intelligente per il Match Center: dato un elenco ordinato di term ID uss_competition
+ * (es. girone figlio -> torneo padre), restituisce l'ID dell'articolo News pubblicato più recente
+ * collegato a quella competizione, oppure 0.
+ *
+ * @param int[] $comp_term_ids Elenco ordinato di term ID uss_competition.
+ * @return int
+ */
+function uss_sport_get_competition_news_id( array $comp_term_ids ) {
+	$clean_ids = array_values( array_unique( array_filter( array_map( 'absint', $comp_term_ids ) ) ) );
+	if ( empty( $clean_ids ) ) {
+		return 0;
+	}
+
+	$cache_key = uss_sport_cache_key( 'comp_news', array( 'c' => $clean_ids ) );
+	$cached    = get_transient( $cache_key );
+	if ( false !== $cached ) {
+		return absint( $cached );
+	}
+
+	$found_id = 0;
+	foreach ( $clean_ids as $cid ) {
+		$posts = get_posts(
+			array(
+				'post_type'              => 'post',
+				'post_status'            => 'publish',
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+				'orderby'                => 'date',
+				'order'                  => 'DESC',
+				'meta_key'               => '_uss_linked_competition_id',
+				'meta_value'             => $cid,
+			)
+		);
+		if ( ! empty( $posts ) ) {
+			$found_id = absint( $posts[0] );
+			break;
+		}
+	}
+
+	set_transient( $cache_key, $found_id, 12 * HOUR_IN_SECONDS );
+	return $found_id;
+}
+
+/**
+ * Renderizza l'Hub Torneo e Media (card torneo con CTA dirette, galleria foto e video YouTube)
+ * sugli articoli News che hanno collegamenti impostati.
+ *
+ * @param int $post_id ID articolo News.
+ * @return string
+ */
+function uss_sport_render_article_sport_hub( $post_id ) {
+	$hub = uss_sport_get_article_links( $post_id );
+	if (
+		0 === $hub['competition_id']
+		&& 0 === $hub['gallery_id']
+		&& '' === $hub['youtube_url']
+		&& '' === $hub['youtube_highlights_url']
+	) {
+		return '';
+	}
+
+	$is_en = uss_sport_is_english();
+	$out   = '<section class="uss-article-hub" aria-label="' . esc_attr( $is_en ? 'Related tournament and media' : 'Torneo e media collegati' ) . '">';
+
+	$cards_html = '';
+
+	// 1. Card Torneo collegato (stile coerente con le card verticali del Match Center)
+	if ( $hub['competition_id'] > 0 ) {
+		$comp_term = get_term( $hub['competition_id'], 'uss_competition' );
+		if ( $comp_term && ! is_wp_error( $comp_term ) ) {
+			$parent_term  = null;
+			$filter_slug  = $comp_term->slug;
+			$comp_display = $comp_term->name;
+
+			if ( (int) $comp_term->parent > 0 ) {
+				$maybe_parent = get_term( (int) $comp_term->parent, 'uss_competition' );
+				if ( $maybe_parent && ! is_wp_error( $maybe_parent ) ) {
+					$parent_term  = $maybe_parent;
+					$filter_slug  = $parent_term->slug;
+					$comp_display = $parent_term->name . ' — ' . $comp_term->name;
+				}
+			}
+
+			$season_id = absint( get_term_meta( $comp_term->term_id, 'comp_season_id', true ) );
+			if ( 0 === $season_id && $parent_term ) {
+				$season_id = absint( get_term_meta( $parent_term->term_id, 'comp_season_id', true ) );
+			}
+			$season_name = '';
+			if ( $season_id > 0 ) {
+				$season_term = get_term( $season_id, 'uss_season' );
+				if ( $season_term && ! is_wp_error( $season_term ) ) {
+					$season_name = $season_term->name;
+				}
+			}
+
+			$status = (string) get_term_meta( $comp_term->term_id, 'comp_status', true );
+			if ( '' === $status && $parent_term ) {
+				$status = (string) get_term_meta( $parent_term->term_id, 'comp_status', true );
+			}
+			if ( '' === $status ) {
+				$status = 'in_corso';
+			}
+
+			$badge_html = '';
+			if ( 'in_corso' === $status ) {
+				$lbl        = $is_en ? 'In progress' : 'In corso';
+				$aria       = $is_en ? 'Competition status: In progress' : 'Stato della competizione: In corso';
+				$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-corso" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-play" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
+			} elseif ( 'finita' === $status ) {
+				$lbl        = $is_en ? 'Finished' : 'Conclusa';
+				$aria       = $is_en ? 'Competition status: Finished' : 'Stato della competizione: Conclusa';
+				$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-finita" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-check" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
+			} elseif ( 'non_iniziata' === $status ) {
+				$lbl        = $is_en ? 'Upcoming' : 'In arrivo';
+				$aria       = $is_en ? 'Competition status: Upcoming' : 'Stato della competizione: In arrivo';
+				$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-attesa" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
+			}
+
+			$standings_mode = (string) get_term_meta( $comp_term->term_id, 'comp_standings_mode', true );
+			if ( '' === $standings_mode && $parent_term ) {
+				$standings_mode = (string) get_term_meta( $parent_term->term_id, 'comp_standings_mode', true );
+			}
+			if ( '' === $standings_mode ) {
+				$standings_mode = 'auto';
+			}
+
+			$default_comp = uss_sport_get_default_competition_slug();
+			$q_args       = ( $filter_slug !== $default_comp ) ? array( 'comp' => $filter_slug ) : array();
+
+			$cards_html .= '<article class="uss-linked-card uss-hub-tournament-card">';
+			$cards_html .= '<div class="uss-hub-comp-header">';
+			$cards_html .= '<div class="uss-hub-tournament-top">';
+			$cards_html .= '<span class="uss-linked-card-kicker"><i class="fa-solid fa-trophy" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Linked Competition' : 'Competizione collegata' ) . '</span>';
+			if ( '' !== $badge_html ) {
+				$cards_html .= $badge_html;
+			}
+			$cards_html .= '</div>';
+
+			$cards_html .= '<div class="uss-hub-comp-identity">';
+			$cards_html .= '<h3>' . esc_html( $comp_display ) . '</h3>';
+			if ( '' !== $season_name ) {
+				$cards_html .= '<p class="uss-hub-season-line"><i class="fa-regular fa-calendar" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Season ' . $season_name : 'Stagione ' . $season_name ) . '</p>';
+			}
+			$cards_html .= '</div>';
+			$cards_html .= '</div>';
+
+			$cards_html .= '<div class="uss-linked-card-body uss-hub-comp-body">';
+			$cards_html .= '<div class="uss-hub-quick-links">';
+			$cards_html .= '<a href="' . esc_url( uss_sport_get_view_url( 'results', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-futbol" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Results' : 'Partite Giocate' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+			if ( 'none' !== $standings_mode ) {
+				$cards_html .= '<a href="' . esc_url( uss_sport_get_view_url( 'standings', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-list-ol" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Table' : 'Classifica' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+			}
+			$cards_html .= '<a href="' . esc_url( uss_sport_get_view_url( 'scorers', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-award" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Top Scorers' : 'Marcatori' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+			$cards_html .= '</div>';
+			$cards_html .= '</div>';
+			$cards_html .= '</article>';
+		}
+	}
+
+	// 2. Card Galleria Foto collegata (identico layout verticale del Match Center)
+	if ( $hub['gallery_id'] > 0 ) {
+		$gid     = $hub['gallery_id'];
+		$g_url   = get_permalink( $gid );
+		$g_title = get_the_title( $gid );
+		$g_thumb = has_post_thumbnail( $gid ) ? get_the_post_thumbnail( $gid, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+
+		$cards_html .= '<article class="uss-linked-card uss-hub-gallery-card">';
+		if ( '' !== $g_thumb ) {
+			$cards_html .= '<a href="' . esc_url( $g_url ) . '" class="uss-linked-card-thumb" aria-hidden="true" tabindex="-1">' . $g_thumb . '</a>';
+		}
+		$cards_html .= '<div class="uss-linked-card-body">';
+		$cards_html .= '<span class="uss-linked-card-kicker"><i class="fa-solid fa-images" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Photo Gallery' : 'Galleria Fotografica' ) . '</span>';
+		$cards_html .= '<h3><a href="' . esc_url( $g_url ) . '">' . esc_html( $g_title ) . '</a></h3>';
+		$cards_html .= '<a href="' . esc_url( $g_url ) . '" class="uss-linked-card-cta">' . esc_html( $is_en ? 'View gallery' : 'Guarda le foto' ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+		$cards_html .= '</div>';
+		$cards_html .= '</article>';
+	}
+
+	if ( '' !== $cards_html ) {
+		$out .= '<div class="uss-article-hub-cards">' . $cards_html . '</div>';
+	}
+
+	// 3. Sezione Video (Livestream e/o Highlights)
+	$videos_html = uss_sport_render_videos_section( $hub['youtube_url'], $hub['youtube_highlights_url'], $is_en );
+	if ( '' !== $videos_html ) {
+		$out .= '<div class="uss-match-card uss-article-hub-videos">';
+		$out .= '<h2><i class="fa-solid fa-circle-play" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Video' : 'Video' ) . '</h2>';
+		$out .= $videos_html;
+		$out .= '</div>';
+	}
+
+	$out .= '</section>';
+	return $out;
+}
+
+/**
  * Renderizza il box discreto "Partita collegata → Vedi tabellino" su News e Gallerie.
+ * Se un articolo News ha già una Competizione collegata nell'Hub, evita la ridondanza dei box partita.
  *
  * @param int $post_id ID della News o Galleria corrente.
  * @return string
  */
 function uss_sport_render_related_match_box( $post_id ) {
+	if ( 'post' === get_post_type( $post_id ) ) {
+		$hub = uss_sport_get_article_links( $post_id );
+		if ( $hub['competition_id'] > 0 ) {
+			return '';
+		}
+	}
+
 	$match_ids = uss_sport_get_related_match_ids( $post_id );
 	if ( empty( $match_ids ) ) {
 		return '';
