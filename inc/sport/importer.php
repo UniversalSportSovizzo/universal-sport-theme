@@ -4,7 +4,6 @@
  *
  * Schema v1.0 100% speculare per backup, importazione da referti/AI e
  * aggiornamento idempotente delle gare (Dry-Run -> Conferma ed Esegui).
- * Nessuna dipendenza da SportsPress.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

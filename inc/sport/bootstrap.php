@@ -3,7 +3,6 @@
  * Universal Sport Sovizzo - Sport Module Bootstrap (Calcio Universale EISI)
  *
  * Punto di ingresso unico del modulo sportivo custom.
- * Coabita in sicurezza con SportsPress fino allo switch completo.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,7 +33,6 @@ require_once USS_SPORT_DIR . '/seo.php';
 if ( is_admin() ) {
 	require_once USS_SPORT_DIR . '/settings.php';
 	require_once USS_SPORT_DIR . '/importer.php';
-	require_once USS_SPORT_DIR . '/migrator.php';
 	require_once USS_SPORT_DIR . '/admin-match.php';
 	require_once USS_SPORT_DIR . '/admin-entities.php';
 }

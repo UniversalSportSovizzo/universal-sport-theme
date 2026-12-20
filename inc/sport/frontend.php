@@ -4,7 +4,7 @@
  *
  * Renderer unificato per le 4 viste sportive (Partite Giocate, Prossime Partite,
  * Classifica, Marcatori), widget Homepage, box collegamenti bidirezionali su News/Gallerie
- * e risoluzione dinamica URL dei Page Template per coabitazione sicura.
+ * e risoluzione dinamica URL dei Page Template sportivi.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /* ==========================================================================
-   1. RISOLUZIONE DINAMICA URL PAGINE SPORTIVE (PER COABITAZIONE E TEST AFFIANCATO)
+   1. RISOLUZIONE DINAMICA URL PAGINE SPORTIVE
    ========================================================================== */
 
 /**

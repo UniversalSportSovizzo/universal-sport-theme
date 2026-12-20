@@ -471,9 +471,8 @@ main.page-content > .text-center { margin: 0 auto !important; }
 main.page-content > .text-center p { font-size: 1.1rem !important; color: #555 !important; margin: 0 auto 15px !important; line-height: 1.6 !important; }
 .entry-content p { margin-bottom: 25px; font-size: 1.2rem; color: #333; }
 /*.entry-content h2 { color: var(--primary-blue); font-size: 1.8rem; margin: 25px 0 15px; border-left: 5px solid var(--accent-yellow); padding-left: 15px; }
-/* Stile Globale H2 (Pagine Statiche, News Singola, SportsPress) con riga gialla inferiore */
-/* Stile Globale H2 (Pagine, News, SportsPress, Eventi) - Bordo a sinistra */
-.entry-content h2, .single-news-content h2, main.page-content h2.sp-table-caption, main.page-content h4.sp-table-caption, .tribe-events-single-event-description h2 { color: var(--primary-blue) !important; font-size: 1.8rem !important; font-weight: 900 !important; margin: 25px 0 15px !important; border-left: 5px solid var(--accent-yellow) !important; border-bottom: none !important; border-top: none !important; border-right: none !important; padding: 0 0 0 15px !important; position: relative !important; text-align: left !important; text-transform: none !important; box-shadow: none !important; background: transparent !important; display: flow-root !important; }
+/* Stile Globale H2 (Pagine, News, Eventi) - Bordo a sinistra */
+.entry-content h2, .single-news-content h2, .tribe-events-single-event-description h2 { color: var(--primary-blue) !important; font-size: 1.8rem !important; font-weight: 900 !important; margin: 25px 0 15px !important; border-left: 5px solid var(--accent-yellow) !important; border-bottom: none !important; border-top: none !important; border-right: none !important; padding: 0 0 0 15px !important; position: relative !important; text-align: left !important; text-transform: none !important; box-shadow: none !important; background: transparent !important; display: flow-root !important; }
 /* Titoli Strutturali Centrati (Es. "I prossimi appuntamenti") */
 .section-title.text-center h2 { display: inline-block !important; border-left: 5px solid var(--accent-yellow) !important; padding: 0 0 0 15px !important; margin: 0 !important; }
 /* Titoli Gutenberg Centrati (Es. Pagine testuali) - Grazie al fit-content il bordo si attacca al testo! */
@@ -752,7 +751,7 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
 }
 @media (max-width: 700px) {
     h1.page-title { font-size: 2.7rem !important; }
-    .entry-content h2, .single-news-content h2, main.page-content h2.sp-table-caption, main.page-content h4.sp-table-caption { font-size: 1.6rem !important; }
+    .entry-content h2, .single-news-content h2 { font-size: 1.6rem !important; }
     h1 .subtitle-comp { font-size: 1.8rem; }
     .wp-block-table { 
         font-size: 0.8rem !important;
@@ -774,9 +773,9 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
     .wp-block-gallery:not(.galleria-slider) { column-count: 1 !important; }
 }
 @media (max-width: 410px) {
-    h1.page-title, h1.sp-match-main-title { font-size: 1.8rem !important; }
+    h1.page-title { font-size: 1.8rem !important; }
     .champion-banner .title-gold { font-size: 2rem !important; }
-    h2, .vicenza-widget-title span, .entry-content h2, .single-news-content h2, main.page-content h2.sp-table-caption, main.page-content h4.sp-table-caption { font-size: 1.3rem !important; line-height: 1.4 !important; }
+    h2, .vicenza-widget-title span, .entry-content h2, .single-news-content h2 { font-size: 1.3rem !important; line-height: 1.4 !important; }
     h3 { font-size: 1.1rem !important; margin-top: 1.5em; margin-bottom: 0.5em; }
     .tier-title-home-jersey { font-size: 1.1rem !important; }
     .tier-title-official { font-size: 0.95rem !important; }

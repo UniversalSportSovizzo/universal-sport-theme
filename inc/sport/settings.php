@@ -2,8 +2,8 @@
 /**
  * Universal Sport Sovizzo - WP Admin Settings Page (Calcio Universale)
  *
- * Gestisce le impostazioni globali del modulo sportivo (coabitazione Homepage,
- * squadra principale, competizione/stagione di default, spareggi, immagine OG
+ * Gestisce le impostazioni globali del modulo sportivo (squadra principale,
+ * competizione/stagione di default, spareggi, immagine OG
  * e svuotamento manuale cache O(1)).
  */
 
@@ -59,8 +59,6 @@ function uss_sport_sanitize_settings( $input ) {
 	}
 
 	$clean = array();
-
-	$clean['enable_home_widget'] = ! empty( $input['enable_home_widget'] ) ? 1 : 0;
 
 	$team_id = isset( $input['primary_team_id'] ) ? absint( $input['primary_team_id'] ) : 0;
 	if ( $team_id > 0 && 'uss_team' !== get_post_type( $team_id ) ) {
@@ -190,8 +188,6 @@ function uss_sport_render_settings_page() {
 	$tiebreakers      = uss_sport_get_tiebreaker_modes();
 	$og_image_id      = absint( $settings['default_og_image_id'] );
 	$og_image_preview = $og_image_id ? wp_get_attachment_image_url( $og_image_id, 'medium' ) : '';
-	$sp_active        = uss_sport_is_sportspress_active();
-	$match_slug       = uss_sport_get_match_rewrite_slug();
 	$table_ok         = uss_sport_match_players_table_exists();
 	$roster_rows      = uss_sport_count_published_match_players();
 	$cache_ver        = uss_sport_get_cache_version();
@@ -216,24 +212,6 @@ function uss_sport_render_settings_page() {
 
 			<table class="form-table" role="presentation">
 				<tbody>
-					<tr>
-						<th scope="row">Coabitazione Homepage</th>
-						<td>
-							<label for="uss_sport_enable_home_widget">
-								<input type="checkbox"
-									   id="uss_sport_enable_home_widget"
-									   name="uss_sport_settings[enable_home_widget]"
-									   value="1"
-									   <?php checked( (int) $settings['enable_home_widget'], 1 ); ?>>
-								<strong>Attiva nuovo modulo in Homepage</strong>
-							</label>
-							<p class="description">
-								Spento di default per garantire la coabitazione sicura con SportsPress fino al completamento della Fase 3.
-								Finché resta spento, la Homepage continua a mostrare invariato il widget esistente.
-							</p>
-						</td>
-					</tr>
-
 					<tr>
 						<th scope="row"><label for="uss_sport_primary_team_id">Squadra principale</label></th>
 						<td>
@@ -260,7 +238,7 @@ function uss_sport_render_settings_page() {
 									</option>
 								<?php endforeach; ?>
 							</select>
-							<p class="description">Sostituisce <code>uss_get_default_comp()</code> hardcoded in <code>functions.php</code>.</p>
+							<p class="description">Competizione mostrata all'apertura delle pagine sportive quando non è presente il parametro <code>?comp=</code> nell'URL.</p>
 						</td>
 					</tr>
 
@@ -314,22 +292,12 @@ function uss_sport_render_settings_page() {
 
 		<hr>
 
-		<h2>Stato Coabitazione, Database e Cache O(1)</h2>
+		<h2>Stato Database, Permalink e Cache O(1)</h2>
 		<table class="widefat striped" style="max-width:800px;margin-bottom:16px;">
 			<tbody>
 				<tr>
-					<th style="width:280px;">Stato plugin SportsPress</th>
-					<td>
-						<?php if ( $sp_active ) : ?>
-							<strong style="color:#d63638;">Attivo (modalità coabitazione)</strong>
-						<?php else : ?>
-							<strong style="color:#00a32a;">Disattivato (modulo custom attivo su <code>/partita/</code>)</strong>
-						<?php endif; ?>
-					</td>
-				</tr>
-				<tr>
-					<th>URL base partite (<code>uss_match</code>)</th>
-					<td><code>/<?php echo esc_html( $match_slug ); ?>/{slug}/</code></td>
+					<th style="width:280px;">URL base partite (<code>uss_match</code>)</th>
+					<td><code>/partita/{slug}/</code></td>
 				</tr>
 				<tr>
 					<th>Tabella <code><?php echo esc_html( uss_sport_get_match_players_table() ); ?></code></th>
@@ -353,7 +321,7 @@ function uss_sport_render_settings_page() {
 						<?php else : ?>
 							<ul style="margin:0;">
 								<?php foreach ( $redirects as $old_s => $new_s ) : ?>
-									<li><code>/partita/<?php echo esc_html( $old_s ); ?>/</code> &rarr; <code>/partita/<?php echo esc_html( $new_s ); ?>/</code> <?php echo $sp_active ? '<em>(si attiverà allo switch)</em>' : '<strong>(attivo)</strong>'; ?></li>
+									<li><code>/partita/<?php echo esc_html( $old_s ); ?>/</code> &rarr; <code>/partita/<?php echo esc_html( $new_s ); ?>/</code> <strong>(attivo)</strong></li>
 								<?php endforeach; ?>
 							</ul>
 						<?php endif; ?>

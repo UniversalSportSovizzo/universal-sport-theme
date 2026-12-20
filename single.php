@@ -76,7 +76,7 @@
 
             <?php 
             else : 
-                // Per le partite di SportsPress e Gallerie lascia tutto com'è
+                // Per le Gallerie e altri CPT lascia il contenuto standard
                 the_content();
                 if ( 'gallerie' === get_post_type() && function_exists( 'uss_sport_render_related_match_box' ) ) {
                     echo uss_sport_render_related_match_box( get_the_ID() );

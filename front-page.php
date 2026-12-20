@@ -20,19 +20,11 @@
     </section>
     
     <section class="vicenza-matches-widget container">
-        <?php if ( function_exists( 'uss_sport_is_home_enabled' ) && uss_sport_is_home_enabled() && function_exists( 'uss_sport_render_home_matches' ) ) : ?>
-            <?php echo uss_sport_render_home_matches(); ?>
-        <?php else : ?>
-            <div class="vicenza-match-section">
-                <h2 class="vicenza-widget-title"><span>Ultimo Risultato</span></h2>
-                <?php echo do_shortcode('[partite_mancity team="377" status="past" limit="1" show_month="no" default_comp="tutte"]'); ?>
-            </div>
-
-            <div class="vicenza-match-section home-match-spacing">
-                <h2 class="vicenza-widget-title"><span>Prossima Partita</span></h2>
-                <?php echo do_shortcode('[partite_mancity team="377" status="future" limit="1" show_month="no" default_comp="tutte"]'); ?>
-            </div>
-        <?php endif; ?>
+        <?php
+        if ( function_exists( 'uss_sport_render_home_matches' ) ) {
+            echo uss_sport_render_home_matches();
+        }
+        ?>
     </section>
     <?php 
     // Controlla se ci sono eventi futuri programmati (riutilizzato in cache da [eventi_home_split])

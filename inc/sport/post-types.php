@@ -17,8 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return void
  */
 function uss_sport_register_post_types_and_taxonomies() {
-	$match_slug = uss_sport_get_match_rewrite_slug();
-
 	// 1. CPT: Partite (unico CPT pubblicamente interrogabile)
 	register_post_type(
 		'uss_match',
@@ -46,7 +44,7 @@ function uss_sport_register_post_types_and_taxonomies() {
 			'has_archive'         => false,
 			'hierarchical'        => false,
 			'rewrite'             => array(
-				'slug'       => $match_slug,
+				'slug'       => 'partita',
 				'with_front' => false,
 			),
 			'supports'            => array( 'title', 'thumbnail' ),
@@ -226,10 +224,10 @@ function uss_sport_register_post_types_and_taxonomies() {
 		)
 	);
 
-	// Aggiorna automaticamente le rewrite rules se cambia lo slug uss_match (es. al passaggio da partita-preview a partita).
+	// Aggiorna automaticamente le rewrite rules se lo slug registrato di uss_match non è 'partita'.
 	$last_slug = get_option( 'uss_sport_registered_match_slug', '' );
-	if ( $last_slug !== $match_slug ) {
-		update_option( 'uss_sport_registered_match_slug', $match_slug, true );
+	if ( 'partita' !== $last_slug ) {
+		update_option( 'uss_sport_registered_match_slug', 'partita', true );
 		flush_rewrite_rules( false );
 	}
 }
@@ -741,18 +739,17 @@ add_filter(
 );
 
 /* ==========================================================================
-   REDIRECT 301 AUTOMATICO PER SLUG STORICI CORRETTI (ATTIVO ALLO SWITCH)
+   REDIRECT 301 AUTOMATICO PER SLUG STORICI CORRETTI
    ========================================================================== */
 
 /**
  * Gestisce i redirect 301 automatici per vecchi slug partita (es. refuso #416
  * 'univesal-sport-sovizzo-vs-atletico-vicentino' -> 'universal-sport-sovizzo-vs-atletico-vicentino').
- * Si attiva automaticamente appena SportsPress viene disattivato e uss_match acquisisce /partita/.
  *
  * @return void
  */
 function uss_sport_handle_legacy_slug_redirects() {
-	if ( is_admin() || uss_sport_is_sportspress_active() ) {
+	if ( is_admin() ) {
 		return;
 	}
 
@@ -774,7 +771,8 @@ function uss_sport_handle_legacy_slug_redirects() {
 
 		if ( isset( $redirects[ $old_slug ] ) && '' !== $redirects[ $old_slug ] ) {
 			$new_slug   = sanitize_title( $redirects[ $old_slug ] );
-			$target_url = home_url( '/' . $lang_prefix . 'partita/' . $new_slug . '/' );
+			$raw_home   = set_url_scheme( rtrim( (string) get_option( 'home' ), '/' ) );
+			$target_url = $raw_home . '/' . $lang_prefix . 'partita/' . $new_slug . '/';
 			wp_safe_redirect( $target_url, 301 );
 			exit;
 		}

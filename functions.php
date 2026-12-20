@@ -3,15 +3,10 @@
  * Universal Sport Sovizzo functions and definitions
  */
 
-// IL CUORE DEL SITO: Cambia questo slug per aggiornare l'intero sito alla nuova stagione! Ex. 'campionato-26-27'
-function uss_get_default_comp() {
-    return '1-rassegna-calcio-universale';
-}
-
 // Carica tutti gli shortcode del sito
 require_once get_template_directory() . '/inc/shortcodes.php';
 
-// Carica il modulo sportivo custom (Calcio Universale EISI - coabitazione sicura con SportsPress)
+// Carica il modulo sportivo custom (Calcio Universale EISI)
 require_once get_template_directory() . '/inc/sport/bootstrap.php';
 
 // FUNZIONE UNIFICATA: Contiene sia le immagini in evidenza che i menu
@@ -66,19 +61,10 @@ function universal_sport_scripts() {
         );
     }
 
-    if ( is_front_page() || is_singular( array( 'sp_event', 'sp_table', 'sp_list', 'sp_team', 'sp_player', 'sp_staff' ) ) || is_page( array( 'partite-giocate', 'prossime-partite', 'classifica', 'marcatori' ) ) ) {
-        wp_enqueue_style(
-            'universal-sport-sportspress',
-            get_template_directory_uri() . '/assets/css/sportspress.css',
-            array( 'universal-sport-style' ),
-            filemtime( get_template_directory() . '/assets/css/sportspress.css' )
-        );
-    }
-
-    // CSS dedicato del nuovo modulo sportivo custom (coabita in sicurezza con SportsPress)
-    $load_custom_sport_css = is_singular( 'uss_match' )
+    // CSS dedicato del modulo sportivo custom
+    $load_custom_sport_css = is_front_page()
+        || is_singular( 'uss_match' )
         || is_page_template( array( 'page-sport-results.php', 'page-sport-fixtures.php', 'page-sport-standings.php', 'page-sport-scorers.php' ) )
-        || ( is_front_page() && function_exists( 'uss_sport_is_home_enabled' ) && uss_sport_is_home_enabled() )
         || ( is_singular( array( 'post', 'gallerie' ) ) && function_exists( 'uss_sport_has_related_match' ) && uss_sport_has_related_match( get_queried_object_id() ) );
 
     if ( $load_custom_sport_css ) {
@@ -135,41 +121,10 @@ function universal_sport_disable_current_link( $atts, $item, $args ) {
 add_filter( 'nav_menu_link_attributes', 'universal_sport_disable_current_link', 10, 3 );
 
 /* ==========================================================================
-   CLASSIFICHE E MARCATORI DINAMICI
+   HELPER EVENTI HOME & CACHE SPONSOR
    ========================================================================== */
 
-// 1. Il traduttore (Trova l'ID della lega dallo slug)
-function uss_get_league_id_by_slug($slug) {
-    $league = get_term_by('slug', $slug, 'sp_league');
-    return $league ? $league->term_id : '';
-}
-
-// 2. FUNZIONE CHIAVE: Trova l'ID della Tabella o Lista associata a un Campionato
-function uss_get_sp_post_by_league($post_type, $league_id) {
-    $args = array(
-        'post_type'              => $post_type,
-        'posts_per_page'         => 1,
-        'post_status'            => 'publish',
-        'fields'                 => 'ids',
-        'no_found_rows'          => true,
-        'update_post_meta_cache' => false,
-        'update_post_term_cache' => false,
-        'tax_query'              => array(
-            array(
-                'taxonomy' => 'sp_league',
-                'field'    => 'term_id',
-                'terms'    => $league_id,
-            )
-        )
-    );
-    $query = new WP_Query($args);
-    if (!empty($query->posts)) {
-        return (int) $query->posts[0]; // Ritorna l'ID esatto della tabella trovata!
-    }
-    return false;
-}
-
-// 3. Helper condiviso (con cache in-request) per evitare doppie query eventi in Homepage
+// Helper condiviso (con cache in-request) per evitare doppie query eventi in Homepage
 function uss_get_upcoming_events( $limit = 2 ) {
     static $cache = array();
     $limit = max( 1, intval( $limit ) );
@@ -205,17 +160,7 @@ function uss_get_upcoming_events( $limit = 2 ) {
     return $cache[ $limit ];
 }
 
-// 4. Invalidazione automatica cache transient (Marcatori & Sponsor)
-function uss_bump_scorers_cache( $post_id = 0 ) {
-    if ( $post_id && get_post_type( $post_id ) !== 'sp_event' ) {
-        return;
-    }
-    update_option( 'uss_scorers_cache_ver', time(), true );
-}
-add_action( 'save_post_sp_event', 'uss_bump_scorers_cache' );
-add_action( 'trashed_post', 'uss_bump_scorers_cache' );
-add_action( 'deleted_post', 'uss_bump_scorers_cache' );
-
+// Invalidazione automatica cache transient (Sponsor)
 function uss_bump_sponsors_cache( $post_id = 0 ) {
     if ( $post_id && current_filter() !== 'edited_livello_sponsor' && current_filter() !== 'created_livello_sponsor' && current_filter() !== 'delete_livello_sponsor' && get_post_type( $post_id ) !== 'sponsor' ) {
         return;
@@ -228,134 +173,6 @@ add_action( 'deleted_post', 'uss_bump_sponsors_cache' );
 add_action( 'edited_livello_sponsor', 'uss_bump_sponsors_cache' );
 add_action( 'created_livello_sponsor', 'uss_bump_sponsors_cache' );
 add_action( 'delete_livello_sponsor', 'uss_bump_sponsors_cache' );
-
-/* ==========================================
-   RINOMINA "EVENTI" DI SPORTSPRESS IN "PARTITE"
-   ========================================== */
-function universal_sport_rename_sp_events( $args, $post_type ) {
-    if ( 'sp_event' === $post_type ) {
-        $args['labels']['name']               = 'Partite';
-        $args['labels']['singular_name']      = 'Partita';
-        $args['labels']['menu_name']          = 'Partite'; /* Aggiunto "Sport" per distinguerlo a colpo d'occhio */
-        $args['labels']['all_items']          = 'Tutte le partite';
-        $args['labels']['add_new']            = 'Aggiungi nuova';
-        $args['labels']['add_new_item']       = 'Aggiungi nuova partita';
-        $args['labels']['edit_item']          = 'Modifica partita';
-        $args['labels']['new_item']           = 'Nuova partita';
-        $args['labels']['view_item']          = 'Vedi partita';
-        $args['labels']['search_items']       = 'Cerca partite';
-        $args['labels']['not_found']          = 'Nessuna partita trovata';
-        $args['labels']['not_found_in_trash'] = 'Nessuna partita nel cestino';
-    }
-    return $args;
-}
-add_filter( 'register_post_type_args', 'universal_sport_rename_sp_events', 20, 2 );
-
-/* ==========================================
-   RINOMINA STADI IN CAMPI (SPORTSPRESS)
-   ========================================== */
-add_filter( 'register_taxonomy_args', 'uss_rinomina_stadi_sportspress', 10, 2 );
-function uss_rinomina_stadi_sportspress( $args, $taxonomy ) {
-    // Controlliamo se stiamo modificando la tassonomia dei luoghi di SportsPress
-    if ( 'sp_venue' === $taxonomy ) {
-        $args['labels']['name']                       = 'Campi';
-        $args['labels']['singular_name']              = 'Campo';
-        $args['labels']['menu_name']                  = 'Campi';
-        $args['labels']['all_items']                  = 'Tutti i campi';
-        $args['labels']['edit_item']                  = 'Modifica campo';
-        $args['labels']['view_item']                  = 'Vedi campo';
-        $args['labels']['update_item']                = 'Aggiorna campo';
-        $args['labels']['add_new_item']               = 'Aggiungi nuovo campo';
-        $args['labels']['new_item_name']              = 'Nuovo nome campo';
-        $args['labels']['search_items']               = 'Cerca campi';
-        $args['labels']['popular_items']              = 'Campi popolari';
-        $args['labels']['not_found']                  = 'Nessun campo trovato';
-        $args['labels']['no_terms']                   = 'Nessun campo';
-        $args['labels']['items_list']                 = 'Elenco campi';
-        $args['labels']['items_list_navigation']      = 'Navigazione elenco campi';
-    }
-    return $args;
-}
-
-
-/* ==========================================
-   SOSTITUZIONE DINAMICA E OTTIMIZZAZIONE INTERFACCIA
-   ========================================== */
-function uss_enhance_sportspress_ui() {
-    // Eseguito solo sulla singola partita (tutti gli altri template emettono già <h2> nativamente)
-    if ( ! is_singular( 'sp_event' ) ) {
-        return;
-    }
-    ?>
-    <script>
-    jQuery(document).ready(function($) {
-        $('h4.sp-table-caption').replaceWith(function() {
-            var newText = $(this).text().trim().toUpperCase() === 'STADIO' ? 'Luogo' : $(this).html();
-            return $('<h2/>', { class: this.className, html: newText });
-        });
-
-        // Fix link vuoto della mappa per l'accessibilità
-        $('.sp-event-venue-map-row a').attr('aria-label', 'Apri mappa ingrandita in una nuova finestra');
-    });
-    </script>
-    <?php
-}
-add_action( 'wp_footer', 'uss_enhance_sportspress_ui', 99 );
-
-
-/* ==========================================================================
-   VIGILE SEO: TITOLO E CANONICAL DINAMICI (ARCHIVIO COMPETIZIONI)
-   ========================================================================== */
-
-// 1. Modifica dinamica del Titolo SEO per Rank Math (SOLO per le 4 pagine sportive)
-add_filter( 'rank_math/frontend/title', function( $title ) {
-    
-    // Elenco delle pagine su cui vogliamo il titolo dinamico
-    $pagine_sportive = array( 'partite-giocate', 'prossime-partite', 'classifica', 'marcatori' );
-    
-    // Se NON siamo in una di queste 4 pagine, lascia il titolo originale e fermati
-    if ( ! is_page( $pagine_sportive ) ) {
-        return $title;
-    }
-
-    // Se c'è il parametro usa quello, altrimenti usa il default centralizzato
-    $slug = isset( $_GET['comp'] ) ? sanitize_text_field( $_GET['comp'] ) : uss_get_default_comp();
-    $league = get_term_by('slug', $slug, 'sp_league');
-    
-    if ( $league ) {
-        $page_title = get_the_title();
-        return $league->name . ' | ' . $page_title . ' - ' . get_bloginfo( 'name' );
-    }
-    
-    return $title;
-});
-
-add_filter( 'rank_math/frontend/canonical', function( $canonical ) {
-	$pagine_sportive = array( 'partite-giocate', 'prossime-partite', 'classifica', 'marcatori' );
-
-	if ( ! is_page( $pagine_sportive ) ) {
-		return $canonical;
-	}
-
-	$default_comp = uss_get_default_comp();
-
-	if ( isset( $_GET['comp'] ) ) {
-		$slug = sanitize_text_field( wp_unslash( $_GET['comp'] ) );
-
-		if ( $slug === $default_comp ) {
-			return remove_query_arg( 'comp', $canonical );
-		}
-
-		$is_valid_tutte = ( 'tutte' === $slug && ! is_page( 'classifica' ) );
-		$is_valid_term  = (bool) get_term_by( 'slug', $slug, 'sp_league' );
-
-		if ( $is_valid_tutte || $is_valid_term ) {
-			return add_query_arg( 'comp', rawurlencode( $slug ), remove_query_arg( 'comp', $canonical ) );
-		}
-	}
-
-	return remove_query_arg( 'comp', $canonical );
-} );
 
 // =========================================================================
 // REGISTRAZIONE CONTENUTI PERSONALIZZATI E TASSONOMIE
@@ -443,221 +260,6 @@ function universal_sport_custom_post_types() {
     ));
 }
 add_action( 'init', 'universal_sport_custom_post_types' );
-
-/* ==========================================================================
-   STATO COMPETIZIONE (Term Meta personalizzato per sp_league)
-   ========================================================================== */
-
-// 1. Mostra il campo quando CREI una nuova lega
-add_action('sp_league_add_form_fields', 'uss_add_league_status_field');
-function uss_add_league_status_field() {
-    ?>
-    <div class="form-field">
-        <label for="league_status">Stato Competizione</label>
-        <select name="league_status" id="league_status">
-            <option value="in_corso">In corso</option>
-            <option value="non_iniziata">Non iniziata</option>
-            <option value="finita">Finita</option>
-        </select>
-        <p>Seleziona lo stato attuale del campionato per mostrare il badge corretto nelle pagine.</p>
-    </div>
-    <?php
-}
-
-// 2. Mostra il campo quando MODIFICHI una lega esistente
-add_action('sp_league_edit_form_fields', 'uss_edit_league_status_field', 10, 2);
-function uss_edit_league_status_field($term, $taxonomy) {
-    $status = get_term_meta($term->term_id, 'league_status', true);
-    if (!$status) $status = 'in_corso'; // Default
-    ?>
-    <tr class="form-field">
-        <th scope="row"><label for="league_status">Stato Competizione</label></th>
-        <td>
-            <select name="league_status" id="league_status">
-                <option value="in_corso" <?php selected($status, 'in_corso'); ?>>In corso</option>
-                <option value="non_iniziata" <?php selected($status, 'non_iniziata'); ?>>Non iniziata</option>
-                <option value="finita" <?php selected($status, 'finita'); ?>>Finita</option>
-            </select>
-        </td>
-    </tr>
-    <?php
-}
-
-// 3. Salva il dato nel database
-add_action('created_sp_league', 'uss_save_league_status_meta');
-add_action('edited_sp_league', 'uss_save_league_status_meta');
-function uss_save_league_status_meta($term_id) {
-    $tax = get_taxonomy('sp_league');
-    if ( ! $tax || ! current_user_can($tax->cap->edit_terms) ) {
-        return;
-    }
-
-    if (isset($_POST['league_status'])) {
-        $status = sanitize_text_field( wp_unslash($_POST['league_status']) );
-        if ( in_array($status, array('in_corso', 'non_iniziata', 'finita'), true) ) {
-            update_term_meta($term_id, 'league_status', $status);
-        }
-    }
-}
-
-/* ==========================================================================
-   VISIBILITÀ COMPETIZIONE (Nascondi dal selettore pillole)
-   ========================================================================== */
-
-// 1. Mostra la spunta quando CREI un nuovo campionato
-add_action('sp_league_add_form_fields', 'uss_add_league_visibility_field');
-function uss_add_league_visibility_field() {
-    ?>
-    <div class="form-field">
-        <label for="league_hide">
-            <input type="checkbox" name="league_hide" id="league_hide" value="1"> 
-            <strong>Nascondi dal selettore pubblico</strong>
-        </label>
-        <p>Spunta questa casella per non far apparire questa competizione nelle "pillole" del sito (utile per campionati in preparazione).</p>
-    </div>
-    <?php
-}
-
-// 2. Mostra la spunta quando MODIFICHI un campionato esistente
-add_action('sp_league_edit_form_fields', 'uss_edit_league_visibility_field');
-function uss_edit_league_visibility_field($term) {
-    $hidden = get_term_meta($term->term_id, 'league_hide', true);
-    ?>
-    <tr class="form-field">
-        <th scope="row"><label for="league_hide">Visibilità Pubblica</label></th>
-        <td>
-            <label>
-                <input type="checkbox" name="league_hide" id="league_hide" value="1" <?php checked($hidden, '1'); ?>> 
-                Nascondi questa competizione dalle pillole del sito
-            </label>
-        </td>
-    </tr>
-    <?php
-}
-
-// 3. Salva la spunta nel database (Compatibile con Modifica Rapida)
-add_action('created_sp_league', 'uss_save_league_visibility_meta');
-add_action('edited_sp_league', 'uss_save_league_visibility_meta');
-function uss_save_league_visibility_meta($term_id) {
-    $tax = get_taxonomy('sp_league');
-    if ( ! $tax || ! current_user_can($tax->cap->edit_terms) ) {
-        return;
-    }
-
-    // Controlliamo che stiamo salvando da un form valido (Normale o Modifica Rapida)
-    $action = isset($_POST['action']) ? sanitize_text_field( wp_unslash($_POST['action']) ) : '';
-    if ( ! in_array($action, array('add-tag', 'editedtag', 'inline-save-tax'), true) ) {
-        return;
-    }
-
-    if (isset($_POST['league_hide']) && '1' === (string) wp_unslash($_POST['league_hide'])) {
-        update_term_meta($term_id, 'league_hide', '1');
-    } else {
-        // Se togliamo la spunta, eliminiamo il dato
-        delete_term_meta($term_id, 'league_hide');
-    }
-}
-
-/* ==========================================================================
-   MODIFICA RAPIDA PER STATO E VISIBILITÀ (Schermata Campionati)
-   ========================================================================== */
-
-// 1. Aggiunge le colonne "Stato" e "Visibilità" nella tabella dei campionati
-add_filter('manage_edit-sp_league_columns', function($columns) {
-    $columns['league_status'] = 'Stato';
-    $columns['league_visibility'] = 'Visibilità';
-    return $columns;
-});
-
-// 2. Riempie le colonne con il valore corrente (AGGIUNTI DATA-VAL PER SICUREZZA)
-add_filter('manage_sp_league_custom_column', function($content, $column_name, $term_id) {
-    if ($column_name === 'league_status') {
-        $status = get_term_meta($term_id, 'league_status', true);
-        if ($status === 'finita') {
-            $content = '<span class="uss-status-val" data-val="finita" style="color:#6c757d; font-weight:bold;">Conclusa</span>';
-        } elseif ($status === 'non_iniziata') {
-            $content = '<span class="uss-status-val" data-val="non_iniziata" style="color:#e67e22; font-weight:bold;">In arrivo</span>';
-        } else {
-            $content = '<span class="uss-status-val" data-val="in_corso" style="color:#28a745; font-weight:bold;">In corso</span>';
-        }
-    }
-    if ($column_name === 'league_visibility') {
-        $hidden = get_term_meta($term_id, 'league_hide', true);
-        if ($hidden == '1') {
-            $content = '<span class="uss-vis-val" data-val="1" style="color:#dc3545; font-weight:bold;">Nascosta</span>';
-        } else {
-            $content = '<span class="uss-vis-val" data-val="0" style="color:#28a745; font-weight:bold;">Visibile</span>';
-        }
-    }
-    return $content;
-}, 10, 3);
-
-// 3. Stampa i campi all'interno del box della Modifica Rapida
-add_action('quick_edit_custom_box', function($column_name, $screen, $taxonomy) {
-    if ($taxonomy !== 'sp_league') return;
-    
-    // Stampiamo i campi solo una volta (WordPress chiama questo hook per ogni colonna)
-    if ($column_name === 'league_status') {
-        ?>
-        <fieldset class="inline-edit-col-right">
-            <div class="inline-edit-col">
-                <label class="inline-edit-group">
-                    <span class="title">Stato Campionato</span>
-                    <select name="league_status" class="league-status-select">
-                        <option value="in_corso">In corso</option>
-                        <option value="non_iniziata">In arrivo</option>
-                        <option value="finita">Conclusa</option>
-                    </select>
-                </label>
-                <label class="inline-edit-group" style="margin-top: 15px;">
-                    <span class="title">Visibilità</span>
-                    <input type="checkbox" name="league_hide" class="league-hide-checkbox" value="1">
-                    <span class="checkbox-title">Nascondi dalle pillole</span>
-                </label>
-            </div>
-        </fieldset>
-        <?php
-    }
-}, 10, 3);
-
-// 4. JavaScript per passare i dati letti dalla tabella dentro al box di Modifica Rapida
-add_action('admin_footer', function() {
-    $screen = get_current_screen();
-    if ($screen && $screen->taxonomy === 'sp_league') {
-        ?>
-        <script>
-        jQuery(document).ready(function($) {
-            $('#the-list').on('click', '.editinline', function() {
-                var row = $(this).closest('tr');
-                var termId = row.attr('id').replace('tag-', '');
-                
-                // Leggiamo i valori sicuri dagli attributi data-val
-                var statusVal = row.find('.uss-status-val').data('val');
-                var isHidden = row.find('.uss-vis-val').data('val');
-                
-                // Usiamo un setTimeout per "battere sul tempo" WordPress,
-                // che altrimenti cancella tutte le spunte appena si apre la modifica rapida!
-                setTimeout(function() {
-                    var $editRow = $('#edit-' + termId);
-                    
-                    // Imposta lo stato
-                    if (statusVal) {
-                        $editRow.find('.league-status-select').val(statusVal);
-                    }
-                    
-                    // Imposta la spunta della visibilità
-                    if (isHidden == '1') {
-                        $editRow.find('.league-hide-checkbox').prop('checked', true);
-                    } else {
-                        $editRow.find('.league-hide-checkbox').prop('checked', false);
-                    }
-                }, 50); // 50 millisecondi di ritardo
-            });
-        });
-        </script>
-        <?php
-    }
-});
 
 /* ==========================================================================
    TRADUZIONE AUTOMATICA ALT TEXT DEEPL (VERSIONE DEFINITIVA E CORRETTA)
@@ -793,36 +395,19 @@ function uss_translate_rankmath_description( $description ) {
     return $description;
 }
 
-// 2. Traduzione Personalizzata / Ibrida dei Titoli Browser (dopo il filtro sportivo a priorità 10)
+// 2. Traduzione Personalizzata / Ibrida dei Titoli Browser (pagine istituzionali + fallback DeepL)
 add_filter( 'rank_math/frontend/title', 'uss_translate_rankmath_title_hybrid', 20 );
 function uss_translate_rankmath_title_hybrid( $title ) {
     if ( ! uss_is_english() || empty( $title ) ) {
         return $title;
     }
 
-    // A. Pagine sportive: preserva il nome competizione dinamico se presente
-    $sports_titles = array(
-        'partite-giocate'  => 'Results',
-        'prossime-partite' => 'Fixtures',
-        'classifica'       => 'Table',
-        'marcatori'        => 'Top Scorers',
-    );
-    foreach ( $sports_titles as $slug => $en_page_title ) {
-        if ( is_page( $slug ) ) {
-            $comp_slug = isset( $_GET['comp'] ) ? sanitize_text_field( wp_unslash( $_GET['comp'] ) ) : uss_get_default_comp();
-            if ( $slug === 'classifica' && $comp_slug === 'tutte' ) {
-                $comp_slug = uss_get_default_comp();
-            }
-            $league = ( 'tutte' !== $comp_slug ) ? get_term_by( 'slug', $comp_slug, 'sp_league' ) : false;
-            if ( $league ) {
-                $en_league = uss_deepl_auto_translate_alt( $league->name );
-                return $en_league . ' | ' . $en_page_title . ' - ' . get_bloginfo( 'name' );
-            }
-            return $en_page_title . ' - ' . get_bloginfo( 'name' );
-        }
+    // I 4 Page Template sportivi sono gestiti direttamente da inc/sport/seo.php (priorità 25)
+    if ( function_exists( 'uss_sport_get_current_template_view' ) && '' !== uss_sport_get_current_template_view() ) {
+        return $title;
     }
 
-    // B. Pagine istituzionali con traduzioni forzate manuali
+    // A. Pagine istituzionali con traduzioni forzate manuali
     $custom_titles = array(
         'direttivo'                => 'Board of Directors - Universal Sport Sovizzo',
         'chi-siamo'                => 'About Us - Universal Sport Sovizzo',
@@ -838,7 +423,7 @@ function uss_translate_rankmath_title_hybrid( $title ) {
         }
     }
 
-    // C. Fallback automatico DeepL per articoli, eventi e altre pagine
+    // B. Fallback automatico DeepL per articoli, eventi e altre pagine
     return uss_deepl_auto_translate_alt( $title );
 }
 
@@ -1033,19 +618,6 @@ function uss_add_back_to_top_button() {
 add_action('wp_footer', 'uss_add_back_to_top_button');
 
 /* ==========================================================================
-   OTTIMIZZAZIONE QUALITÀ LOGHI SPORTSPRESS (DOPPIO TAGLIO)
-   ========================================================================== */
-
-// 1. Taglio per i Report singoli (Qualità altissima, es. 1000px)
-add_image_size('uss-logo-report', 1000, 1000, false);
-
-// 2. Diciamo a SportsPress nativo di usare il taglio gigante nei report
-function uss_custom_sportspress_logo_size($size) {
-    return 'uss-logo-report';
-}
-add_filter('sportspress_logo_size', 'uss_custom_sportspress_logo_size');
-
-/* ==========================================================================
    FIX ANTEPRIMA WHATSAPP: FORZA IMMAGINI LEGGERE IN RANK MATH (OG:IMAGE)
    ========================================================================== */
 add_filter( 'rank_math/opengraph/facebook/image', function( $attachment_url ) {
@@ -1060,24 +632,12 @@ add_filter( 'rank_math/opengraph/facebook/image', function( $attachment_url ) {
 });
 
 /* ==========================================================================
-   DISATTIVA CSS E JS NON NECESSARI NEL FRONTEND (SPORTSPRESS + CF7)
+   DISATTIVA CSS E JS NON NECESSARI NEL FRONTEND (CF7 + DASHICONS)
    ========================================================================== */
-add_action( 'wp_enqueue_scripts', 'uss_clean_sportspress_assets', 999 );
-function uss_clean_sportspress_assets() {
+add_action( 'wp_enqueue_scripts', 'uss_clean_frontend_assets', 999 );
+function uss_clean_frontend_assets() {
     // Eseguiamo la pulizia SOLO sul sito pubblico, non nel pannello wp-admin
     if ( ! is_admin() ) {
-        
-        // Deregistra i fogli di stile (CSS) di SportsPress
-        wp_dequeue_style( 'sportspress-general' );
-        wp_dequeue_style( 'sportspress-style' );
-        wp_dequeue_style( 'sportspress-style-ltr' );
-        wp_dequeue_style( 'sportspress-icons' );
-        wp_dequeue_style( 'sportspress-roboto' );
-        
-        // Deregistra gli script (JS) di SportsPress
-        wp_dequeue_script( 'sportspress' );
-        wp_dequeue_script( 'jquery-datatables' );
-
         // Carica Contact Form 7 solo nella pagina Contatti
         if ( ! is_page( 'contatti' ) ) {
             wp_dequeue_style( 'contact-form-7' );
@@ -1089,10 +649,6 @@ function uss_clean_sportspress_assets() {
         if ( ! is_user_logged_in() ) {
             wp_dequeue_style( 'dashicons' );
         }
-        
-        // NOTA: Non stiamo disattivando 'leaflet_stylesheet' e 'leaflet_js'.
-        // Questi sono i file della mappa (OpenStreetMaps) che ci servono ancora 
-        // per far comparire correttamente la cartina nella sezione "Luogo".
     }
 }
 

@@ -11,33 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Verifica se il plugin SportsPress è attualmente attivo.
- * Utilizzato per la coabitazione sicura (slug temporaneo /partita-preview/).
- *
- * @return bool
- */
-function uss_sport_is_sportspress_active() {
-	return class_exists( 'SportsPress' ) || defined( 'SP_VERSION' );
-}
-
-/**
- * Restituisce lo slug URL pubblico per le singole partite.
- * Finché SportsPress è attivo usa 'partita-preview' per evitare conflitti con sp_event ('partita').
- *
- * @return string
- */
-function uss_sport_get_match_rewrite_slug() {
-	return uss_sport_is_sportspress_active() ? 'partita-preview' : 'partita';
-}
-
-/**
  * Restituisce i valori predefiniti delle impostazioni del modulo sportivo.
  *
  * @return array
  */
 function uss_sport_get_default_settings() {
 	return array(
-		'enable_home_widget'  => 0,
 		'primary_team_id'     => 0,
 		'default_competition' => 'auto',
 		'default_season'      => 'auto',
@@ -72,15 +51,6 @@ function uss_sport_get_option( $key, $default = null ) {
 		return $settings[ $key ];
 	}
 	return $default;
-}
-
-/**
- * Verifica se il nuovo modulo è abilitato in Homepage (spento di default per coabitazione sicura).
- *
- * @return bool
- */
-function uss_sport_is_home_enabled() {
-	return ! empty( uss_sport_get_option( 'enable_home_widget', 0 ) );
 }
 
 /**

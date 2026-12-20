@@ -4,7 +4,6 @@
  *
  * Gestisce titoli dinamici IT/EN (con DeepL), canonical pulito (escludendo ?vista= e ?stagione=),
  * og:description parlanti per le partite, fallback og:image a cascata e Schema.org SportsEvent.
- * Coabita senza interferenze con i filtri legacy delle 4 pagine SportsPress.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -132,8 +131,7 @@ function uss_sport_get_match_og_image_url( $match_id ) {
    ========================================================================== */
 
 /**
- * Titoli dinamici IT e EN (priorità 25, dopo il filtro legacy in functions.php a priorità 20)
- * applicati esclusivamente ai 4 nuovi Page Template sportivi.
+ * Titoli dinamici IT e EN (priorità 25) applicati esclusivamente ai 4 Page Template sportivi.
  */
 add_filter(
 	'rank_math/frontend/title',
