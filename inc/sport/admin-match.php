@@ -33,9 +33,9 @@ function uss_sport_enqueue_admin_assets( $hook_suffix ) {
 	$is_sport_screen = in_array( $screen->post_type, $sport_post_types, true )
 		|| in_array( $screen->taxonomy, $sport_taxonomies, true )
 		|| ( strpos( (string) $hook_suffix, 'uss-sport' ) !== false );
-	$is_post_editor  = ( 'post' === $screen->post_type );
+	$is_linked_editor = in_array( $screen->post_type, array( 'post', 'gallerie' ), true );
 
-	if ( ! $is_sport_screen && ! $is_post_editor ) {
+	if ( ! $is_sport_screen && ! $is_linked_editor ) {
 		return;
 	}
 
@@ -1365,3 +1365,169 @@ function uss_sport_save_post_sport_hub_metabox( $post_id ) {
 	}
 }
 add_action( 'save_post_post', 'uss_sport_save_post_sport_hub_metabox', 15 );
+
+/* ==========================================================================
+   METABOX COMPETIZIONE E NEWS COLLEGATE SU GALLERIE (gallerie)
+   ========================================================================== */
+
+/**
+ * Registra il metabox leggero "Calcio Universale: Competizione e News collegate" nell'editor delle Gallerie.
+ *
+ * @return void
+ */
+function uss_sport_register_gallery_hub_metabox() {
+	add_meta_box(
+		'uss-gallery-sport-hub-box',
+		'Calcio Universale: Competizione e News collegate',
+		'uss_sport_render_gallery_sport_hub_metabox',
+		'gallerie',
+		'normal',
+		'default'
+	);
+}
+add_action( 'add_meta_boxes_gallerie', 'uss_sport_register_gallery_hub_metabox' );
+
+/**
+ * Renderizza il metabox Competizione e News collegate per le Gallerie.
+ *
+ * @param WP_Post $post Galleria corrente.
+ * @return void
+ */
+function uss_sport_render_gallery_sport_hub_metabox( $post ) {
+	wp_nonce_field( 'uss_sport_save_gallery_hub', 'uss_sport_gallery_hub_nonce' );
+
+	$saved = get_post_meta( $post->ID, '_uss_gallery_links', true );
+	if ( ! is_array( $saved ) ) {
+		$saved = array();
+	}
+	$links = wp_parse_args(
+		$saved,
+		array(
+			'competition_id' => 0,
+			'news_id'        => 0,
+		)
+	);
+
+	$all_comps = get_terms(
+		array(
+			'taxonomy'   => 'uss_competition',
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+	if ( is_wp_error( $all_comps ) ) {
+		$all_comps = array();
+	}
+
+	$parents  = array();
+	$children = array();
+	foreach ( $all_comps as $c ) {
+		if ( 0 === (int) $c->parent ) {
+			$parents[] = $c;
+		} else {
+			$children[ (int) $c->parent ][] = $c;
+		}
+	}
+
+	$news_posts = get_posts(
+		array(
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		)
+	);
+	?>
+	<div class="uss-admin-grid">
+		<div class="uss-admin-field">
+			<label for="uss_gallery_competition_id">Competizione collegata (opzionale)</label>
+			<select id="uss_gallery_competition_id" name="uss_gallery_links[competition_id]">
+				<option value="0">— Nessuna competizione collegata —</option>
+				<?php foreach ( $parents as $p ) : ?>
+					<option value="<?php echo esc_attr( $p->term_id ); ?>" <?php selected( absint( $links['competition_id'] ), (int) $p->term_id ); ?>>
+						<?php echo esc_html( $p->name ); ?>
+					</option>
+					<?php if ( ! empty( $children[ (int) $p->term_id ] ) ) : ?>
+						<?php foreach ( $children[ (int) $p->term_id ] as $ch ) : ?>
+							<option value="<?php echo esc_attr( $ch->term_id ); ?>" <?php selected( absint( $links['competition_id'] ), (int) $ch->term_id ); ?>>
+								&nbsp;&nbsp;&mdash; <?php echo esc_html( $ch->name ); ?>
+							</option>
+						<?php endforeach; ?>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</select>
+			<span class="description">Ideale per gallerie torneo o multi-partita: mostra la card Competizione collegata con link rapidi a Partite Giocate, Classifica e Marcatori.</span>
+		</div>
+
+		<div class="uss-admin-field">
+			<label for="uss_gallery_news_id">Articolo News collegato (opzionale)</label>
+			<select id="uss_gallery_news_id" name="uss_gallery_links[news_id]">
+				<option value="0">— Nessun articolo collegato —</option>
+				<?php foreach ( $news_posts as $np ) : ?>
+					<option value="<?php echo esc_attr( $np->ID ); ?>" <?php selected( absint( $links['news_id'] ), (int) $np->ID ); ?>>
+						<?php echo esc_html( $np->post_title ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<span class="description">Mostra la card dell'articolo News collegato accanto alla Competizione o alla Partita collegata.</span>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Sanitizza e salva il metabox Competizione e News collegate sulle Gallerie (gallerie).
+ *
+ * @param int $post_id ID galleria corrente.
+ * @return void
+ */
+function uss_sport_save_gallery_sport_hub_metabox( $post_id ) {
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	if ( ! isset( $_POST['uss_sport_gallery_hub_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['uss_sport_gallery_hub_nonce'] ) ), 'uss_sport_save_gallery_hub' ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+
+	$prev     = get_post_meta( $post_id, '_uss_gallery_links', true );
+	$had_prev = is_array( $prev ) && ( ! empty( $prev['competition_id'] ) || ! empty( $prev['news_id'] ) );
+
+	$raw     = ( isset( $_POST['uss_gallery_links'] ) && is_array( $_POST['uss_gallery_links'] ) ) ? wp_unslash( $_POST['uss_gallery_links'] ) : array();
+	$comp_id = isset( $raw['competition_id'] ) ? absint( $raw['competition_id'] ) : 0;
+	if ( $comp_id > 0 ) {
+		$comp_term = get_term( $comp_id, 'uss_competition' );
+		if ( ! $comp_term || is_wp_error( $comp_term ) ) {
+			$comp_id = 0;
+		}
+	}
+
+	$news_id = isset( $raw['news_id'] ) ? absint( $raw['news_id'] ) : 0;
+	if ( $news_id > 0 && 'post' !== get_post_type( $news_id ) ) {
+		$news_id = 0;
+	}
+
+	$has_new = ( $comp_id > 0 || $news_id > 0 );
+
+	if ( ! $has_new ) {
+		delete_post_meta( $post_id, '_uss_gallery_links' );
+	} else {
+		$clean = array(
+			'competition_id' => $comp_id,
+			'news_id'        => $news_id,
+		);
+		update_post_meta( $post_id, '_uss_gallery_links', $clean );
+	}
+
+	if ( $had_prev || $has_new ) {
+		uss_sport_bump_cache();
+	}
+}
+add_action( 'save_post_gallerie', 'uss_sport_save_gallery_sport_hub_metabox', 15 );

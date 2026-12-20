@@ -1604,6 +1604,285 @@ function uss_sport_get_competition_news_id( array $comp_term_ids ) {
 }
 
 /**
+ * Restituisce i collegamenti sportivi normalizzati salvati su una Galleria (gallerie).
+ *
+ * @param int $post_id ID galleria.
+ * @return array{competition_id:int, news_id:int}
+ */
+function uss_sport_get_gallery_links( $post_id ) {
+	$defaults = array(
+		'competition_id' => 0,
+		'news_id'        => 0,
+	);
+
+	$post_id = absint( $post_id );
+	if ( ! $post_id || 'gallerie' !== get_post_type( $post_id ) ) {
+		return $defaults;
+	}
+
+	$saved = get_post_meta( $post_id, '_uss_gallery_links', true );
+	if ( ! is_array( $saved ) ) {
+		return $defaults;
+	}
+
+	$data    = wp_parse_args( $saved, $defaults );
+	$comp_id = absint( $data['competition_id'] );
+	if ( $comp_id > 0 ) {
+		$term = get_term( $comp_id, 'uss_competition' );
+		if ( ! $term || is_wp_error( $term ) ) {
+			$comp_id = 0;
+		}
+	}
+
+	$news_id = absint( $data['news_id'] );
+	if ( $news_id > 0 && ( 'post' !== get_post_type( $news_id ) || 'publish' !== get_post_status( $news_id ) ) ) {
+		$news_id = 0;
+	}
+
+	return array(
+		'competition_id' => $comp_id,
+		'news_id'        => $news_id,
+	);
+}
+
+/**
+ * Verifica rapidamente se una Galleria ha almeno un collegamento sportivo attivo
+ * (competizione, articolo News o partita collegata).
+ * Usato per l'enqueue condizionale di assets/css/sport.css su single.php.
+ *
+ * @param int $post_id ID galleria.
+ * @return bool
+ */
+function uss_sport_has_gallery_hub( $post_id ) {
+	if ( ! $post_id || 'gallerie' !== get_post_type( $post_id ) ) {
+		return false;
+	}
+	$links = uss_sport_get_gallery_links( $post_id );
+	if ( $links['competition_id'] > 0 || $links['news_id'] > 0 ) {
+		return true;
+	}
+	return uss_sport_has_related_match( $post_id );
+}
+
+/**
+ * Renderizza la card verticale "Competizione collegata" con testata blu compatta e link rapidi.
+ * Riutilizzata su articoli News e pagine Galleria.
+ *
+ * @param int       $competition_id Term ID uss_competition.
+ * @param bool|null $is_en          Lingua inglese opzionale (auto se null).
+ * @return string
+ */
+function uss_sport_render_competition_card( $competition_id, $is_en = null ) {
+	$competition_id = absint( $competition_id );
+	if ( ! $competition_id ) {
+		return '';
+	}
+
+	$comp_term = get_term( $competition_id, 'uss_competition' );
+	if ( ! $comp_term || is_wp_error( $comp_term ) ) {
+		return '';
+	}
+
+	if ( null === $is_en ) {
+		$is_en = uss_sport_is_english();
+	}
+
+	$parent_term  = null;
+	$filter_slug  = $comp_term->slug;
+	$comp_display = $comp_term->name;
+
+	if ( (int) $comp_term->parent > 0 ) {
+		$maybe_parent = get_term( (int) $comp_term->parent, 'uss_competition' );
+		if ( $maybe_parent && ! is_wp_error( $maybe_parent ) ) {
+			$parent_term  = $maybe_parent;
+			$filter_slug  = $parent_term->slug;
+			$comp_display = $parent_term->name . ' — ' . $comp_term->name;
+		}
+	}
+
+	$season_id = absint( get_term_meta( $comp_term->term_id, 'comp_season_id', true ) );
+	if ( 0 === $season_id && $parent_term ) {
+		$season_id = absint( get_term_meta( $parent_term->term_id, 'comp_season_id', true ) );
+	}
+	$season_name = '';
+	if ( $season_id > 0 ) {
+		$season_term = get_term( $season_id, 'uss_season' );
+		if ( $season_term && ! is_wp_error( $season_term ) ) {
+			$season_name = $season_term->name;
+		}
+	}
+
+	$status = (string) get_term_meta( $comp_term->term_id, 'comp_status', true );
+	if ( '' === $status && $parent_term ) {
+		$status = (string) get_term_meta( $parent_term->term_id, 'comp_status', true );
+	}
+	if ( '' === $status ) {
+		$status = 'in_corso';
+	}
+
+	$badge_html = '';
+	if ( 'in_corso' === $status ) {
+		$lbl        = $is_en ? 'In progress' : 'In corso';
+		$aria       = $is_en ? 'Competition status: In progress' : 'Stato della competizione: In corso';
+		$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-corso" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-play" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
+	} elseif ( 'finita' === $status ) {
+		$lbl        = $is_en ? 'Finished' : 'Conclusa';
+		$aria       = $is_en ? 'Competition status: Finished' : 'Stato della competizione: Conclusa';
+		$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-finita" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-check" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
+	} elseif ( 'non_iniziata' === $status ) {
+		$lbl        = $is_en ? 'Upcoming' : 'In arrivo';
+		$aria       = $is_en ? 'Competition status: Upcoming' : 'Stato della competizione: In arrivo';
+		$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-attesa" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
+	}
+
+	$standings_mode = (string) get_term_meta( $comp_term->term_id, 'comp_standings_mode', true );
+	if ( '' === $standings_mode && $parent_term ) {
+		$standings_mode = (string) get_term_meta( $parent_term->term_id, 'comp_standings_mode', true );
+	}
+	if ( '' === $standings_mode ) {
+		$standings_mode = 'auto';
+	}
+
+	$default_comp = uss_sport_get_default_competition_slug();
+	$q_args       = ( $filter_slug !== $default_comp ) ? array( 'comp' => $filter_slug ) : array();
+
+	$out  = '<article class="uss-linked-card uss-hub-tournament-card">';
+	$out .= '<div class="uss-hub-comp-header">';
+	$out .= '<div class="uss-hub-tournament-top">';
+	$out .= '<span class="uss-linked-card-kicker"><i class="fa-solid fa-trophy" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Linked Competition' : 'Competizione collegata' ) . '</span>';
+	if ( '' !== $badge_html ) {
+		$out .= $badge_html;
+	}
+	$out .= '</div>';
+
+	$out .= '<div class="uss-hub-comp-identity">';
+	$out .= '<h3>' . esc_html( $comp_display ) . '</h3>';
+	if ( '' !== $season_name ) {
+		$out .= '<p class="uss-hub-season-line"><i class="fa-regular fa-calendar" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Season ' . $season_name : 'Stagione ' . $season_name ) . '</p>';
+	}
+	$out .= '</div>';
+	$out .= '</div>';
+
+	$out .= '<div class="uss-linked-card-body uss-hub-comp-body">';
+	$out .= '<div class="uss-hub-quick-links">';
+	$out .= '<a href="' . esc_url( uss_sport_get_view_url( 'results', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-futbol" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Results' : 'Partite Giocate' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+	if ( 'none' !== $standings_mode ) {
+		$out .= '<a href="' . esc_url( uss_sport_get_view_url( 'standings', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-list-ol" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Table' : 'Classifica' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+	}
+	$out .= '<a href="' . esc_url( uss_sport_get_view_url( 'scorers', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-award" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Top Scorers' : 'Marcatori' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+	$out .= '</div>';
+	$out .= '</div>';
+	$out .= '</article>';
+
+	return $out;
+}
+
+/**
+ * Renderizza la card verticale "Articolo News" identica a quella del Match Center.
+ *
+ * @param int       $news_id ID articolo News (post).
+ * @param bool|null $is_en   Lingua inglese opzionale (auto se null).
+ * @return string
+ */
+function uss_sport_render_news_card( $news_id, $is_en = null ) {
+	$news_id = absint( $news_id );
+	if ( ! $news_id || 'post' !== get_post_type( $news_id ) || 'publish' !== get_post_status( $news_id ) ) {
+		return '';
+	}
+
+	if ( null === $is_en ) {
+		$is_en = uss_sport_is_english();
+	}
+
+	$n_url   = get_permalink( $news_id );
+	$n_title = get_the_title( $news_id );
+	$n_thumb = has_post_thumbnail( $news_id ) ? get_the_post_thumbnail( $news_id, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+
+	$out = '<article class="uss-linked-card uss-hub-news-card">';
+	if ( '' !== $n_thumb ) {
+		$out .= '<a href="' . esc_url( $n_url ) . '" class="uss-linked-card-thumb" aria-hidden="true" tabindex="-1">' . $n_thumb . '</a>';
+	}
+	$out .= '<div class="uss-linked-card-body">';
+	$out .= '<span class="uss-linked-card-kicker"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Match Report / News' : 'Articolo News' ) . '</span>';
+	$out .= '<h3><a href="' . esc_url( $n_url ) . '">' . esc_html( $n_title ) . '</a></h3>';
+	$out .= '<a href="' . esc_url( $n_url ) . '" class="uss-linked-card-cta">' . esc_html( $is_en ? 'Read article' : 'Leggi articolo' ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+	$out .= '</div>';
+	$out .= '</article>';
+
+	return $out;
+}
+
+/**
+ * Renderizza la nuova card verticale "Partita collegata" coerente con .uss-linked-card e .uss-hub-tournament-card.
+ *
+ * @param int       $match_id ID partita uss_match.
+ * @param bool|null $is_en    Lingua inglese opzionale (auto se null).
+ * @return string
+ */
+function uss_sport_render_linked_match_card( $match_id, $is_en = null ) {
+	$match_id = absint( $match_id );
+	if ( ! $match_id || 'uss_match' !== get_post_type( $match_id ) || 'publish' !== get_post_status( $match_id ) ) {
+		return '';
+	}
+
+	if ( null === $is_en ) {
+		$is_en = uss_sport_is_english();
+	}
+
+	$home_id   = absint( get_post_meta( $match_id, '_uss_home_team_id', true ) );
+	$away_id   = absint( get_post_meta( $match_id, '_uss_away_team_id', true ) );
+	$home_name = $home_id ? get_the_title( $home_id ) : '';
+	$away_name = $away_id ? get_the_title( $away_id ) : '';
+	$home_logo = $home_id ? get_the_post_thumbnail( $home_id, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+	$away_logo = $away_id ? get_the_post_thumbnail( $away_id, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+	$h_score   = (string) get_post_meta( $match_id, '_uss_home_score', true );
+	$a_score   = (string) get_post_meta( $match_id, '_uss_away_score', true );
+	$status    = (string) get_post_meta( $match_id, '_uss_status', true ) ?: 'scheduled';
+	$dt_raw    = (string) get_post_meta( $match_id, '_uss_match_date', true ) ?: get_post_field( 'post_date', $match_id );
+	$ts        = $dt_raw ? strtotime( $dt_raw ) : 0;
+	$date_str  = $ts ? date_i18n( 'd M Y', $ts ) : '';
+	$time_str  = $ts ? date_i18n( 'H:i', $ts ) : '';
+	$has_score = in_array( $status, array( 'played', 'forfeit' ), true ) && '' !== $h_score && '' !== $a_score;
+	$permalink = get_permalink( $match_id );
+
+	$badge_lbl = $is_en ? 'Linked Match' : 'Partita collegata';
+	$cta_lbl   = $is_en ? 'View match report' : 'Vedi tabellino';
+
+	if ( $has_score ) {
+		$center_html = '<span class="uss-linked-match-score">' . esc_html( $h_score . ' - ' . $a_score ) . '</span>';
+	} elseif ( 'cancelled' === $status ) {
+		$center_html = '<span class="uss-linked-match-score is-time">—</span>';
+	} elseif ( '' !== $time_str && '00:00' !== $time_str ) {
+		$center_html = '<span class="uss-linked-match-score is-time">' . esc_html( $time_str ) . '</span>';
+	} else {
+		$center_html = '<span class="uss-linked-match-score is-time">vs</span>';
+	}
+
+	$out  = '<article class="uss-linked-card uss-linked-match-card">';
+	$out .= '<div class="uss-linked-match-header">';
+	$out .= '<span class="uss-linked-card-kicker"><i class="fa-solid fa-futbol" aria-hidden="true"></i> ' . esc_html( $badge_lbl ) . '</span>';
+	if ( '' !== $date_str ) {
+		$out .= '<span class="uss-linked-match-date">' . esc_html( $date_str ) . '</span>';
+	}
+	$out .= '</div>';
+
+	$out .= '<div class="uss-linked-match-body">';
+	$out .= '<div class="uss-linked-match-teams">';
+	$out .= '<div class="uss-linked-match-team">' . $home_logo . '<strong>' . esc_html( $home_name ) . '</strong></div>';
+	$out .= $center_html;
+	$out .= '<div class="uss-linked-match-team">' . $away_logo . '<strong>' . esc_html( $away_name ) . '</strong></div>';
+	$out .= '</div>';
+	$out .= '</div>';
+
+	$out .= '<div class="uss-linked-match-footer">';
+	$out .= '<a href="' . esc_url( $permalink ) . '" class="uss-linked-card-cta">' . esc_html( $cta_lbl ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+	$out .= '</div>';
+	$out .= '</article>';
+
+	return $out;
+}
+
+/**
  * Renderizza l'Hub Torneo e Media (card torneo con CTA dirette, galleria foto e video YouTube)
  * sugli articoli News che hanno collegamenti impostati.
  *
@@ -1628,95 +1907,7 @@ function uss_sport_render_article_sport_hub( $post_id ) {
 
 	// 1. Card Torneo collegato (stile coerente con le card verticali del Match Center)
 	if ( $hub['competition_id'] > 0 ) {
-		$comp_term = get_term( $hub['competition_id'], 'uss_competition' );
-		if ( $comp_term && ! is_wp_error( $comp_term ) ) {
-			$parent_term  = null;
-			$filter_slug  = $comp_term->slug;
-			$comp_display = $comp_term->name;
-
-			if ( (int) $comp_term->parent > 0 ) {
-				$maybe_parent = get_term( (int) $comp_term->parent, 'uss_competition' );
-				if ( $maybe_parent && ! is_wp_error( $maybe_parent ) ) {
-					$parent_term  = $maybe_parent;
-					$filter_slug  = $parent_term->slug;
-					$comp_display = $parent_term->name . ' — ' . $comp_term->name;
-				}
-			}
-
-			$season_id = absint( get_term_meta( $comp_term->term_id, 'comp_season_id', true ) );
-			if ( 0 === $season_id && $parent_term ) {
-				$season_id = absint( get_term_meta( $parent_term->term_id, 'comp_season_id', true ) );
-			}
-			$season_name = '';
-			if ( $season_id > 0 ) {
-				$season_term = get_term( $season_id, 'uss_season' );
-				if ( $season_term && ! is_wp_error( $season_term ) ) {
-					$season_name = $season_term->name;
-				}
-			}
-
-			$status = (string) get_term_meta( $comp_term->term_id, 'comp_status', true );
-			if ( '' === $status && $parent_term ) {
-				$status = (string) get_term_meta( $parent_term->term_id, 'comp_status', true );
-			}
-			if ( '' === $status ) {
-				$status = 'in_corso';
-			}
-
-			$badge_html = '';
-			if ( 'in_corso' === $status ) {
-				$lbl        = $is_en ? 'In progress' : 'In corso';
-				$aria       = $is_en ? 'Competition status: In progress' : 'Stato della competizione: In corso';
-				$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-corso" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-play" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
-			} elseif ( 'finita' === $status ) {
-				$lbl        = $is_en ? 'Finished' : 'Conclusa';
-				$aria       = $is_en ? 'Competition status: Finished' : 'Stato della competizione: Conclusa';
-				$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-finita" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-check" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
-			} elseif ( 'non_iniziata' === $status ) {
-				$lbl        = $is_en ? 'Upcoming' : 'In arrivo';
-				$aria       = $is_en ? 'Competition status: Upcoming' : 'Stato della competizione: In arrivo';
-				$badge_html = '<span class="uss-status-badge uss-status-badge--compact uss-badge-attesa" role="status" aria-label="' . esc_attr( $aria ) . '"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> ' . esc_html( $lbl ) . '</span>';
-			}
-
-			$standings_mode = (string) get_term_meta( $comp_term->term_id, 'comp_standings_mode', true );
-			if ( '' === $standings_mode && $parent_term ) {
-				$standings_mode = (string) get_term_meta( $parent_term->term_id, 'comp_standings_mode', true );
-			}
-			if ( '' === $standings_mode ) {
-				$standings_mode = 'auto';
-			}
-
-			$default_comp = uss_sport_get_default_competition_slug();
-			$q_args       = ( $filter_slug !== $default_comp ) ? array( 'comp' => $filter_slug ) : array();
-
-			$cards_html .= '<article class="uss-linked-card uss-hub-tournament-card">';
-			$cards_html .= '<div class="uss-hub-comp-header">';
-			$cards_html .= '<div class="uss-hub-tournament-top">';
-			$cards_html .= '<span class="uss-linked-card-kicker"><i class="fa-solid fa-trophy" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Linked Competition' : 'Competizione collegata' ) . '</span>';
-			if ( '' !== $badge_html ) {
-				$cards_html .= $badge_html;
-			}
-			$cards_html .= '</div>';
-
-			$cards_html .= '<div class="uss-hub-comp-identity">';
-			$cards_html .= '<h3>' . esc_html( $comp_display ) . '</h3>';
-			if ( '' !== $season_name ) {
-				$cards_html .= '<p class="uss-hub-season-line"><i class="fa-regular fa-calendar" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Season ' . $season_name : 'Stagione ' . $season_name ) . '</p>';
-			}
-			$cards_html .= '</div>';
-			$cards_html .= '</div>';
-
-			$cards_html .= '<div class="uss-linked-card-body uss-hub-comp-body">';
-			$cards_html .= '<div class="uss-hub-quick-links">';
-			$cards_html .= '<a href="' . esc_url( uss_sport_get_view_url( 'results', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-futbol" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Results' : 'Partite Giocate' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
-			if ( 'none' !== $standings_mode ) {
-				$cards_html .= '<a href="' . esc_url( uss_sport_get_view_url( 'standings', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-list-ol" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Table' : 'Classifica' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
-			}
-			$cards_html .= '<a href="' . esc_url( uss_sport_get_view_url( 'scorers', $q_args ) ) . '" class="uss-linked-card-cta uss-hub-quick-link"><span><i class="fa-solid fa-award" aria-hidden="true"></i> ' . esc_html( $is_en ? 'Top Scorers' : 'Marcatori' ) . '</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
-			$cards_html .= '</div>';
-			$cards_html .= '</div>';
-			$cards_html .= '</article>';
-		}
+		$cards_html .= uss_sport_render_competition_card( $hub['competition_id'], $is_en );
 	}
 
 	// 2. Card Galleria Foto collegata (identico layout verticale del Match Center)
@@ -1756,7 +1947,135 @@ function uss_sport_render_article_sport_hub( $post_id ) {
 }
 
 /**
- * Renderizza il box discreto "Partita collegata → Vedi tabellino" su News e Gallerie.
+ * Renderizza la barra compatta "Partita collegata" in cima alle gallerie di singola partita
+ * (subito sotto il testo descrittivo e sopra la griglia foto).
+ * Non stampa nulla se la galleria ha una Competizione collegata impostata manualmente.
+ *
+ * @param int $post_id ID galleria corrente.
+ * @return string
+ */
+function uss_sport_render_gallery_match_bar( $post_id ) {
+	$post_id = absint( $post_id );
+	if ( ! $post_id || 'gallerie' !== get_post_type( $post_id ) ) {
+		return '';
+	}
+
+	$links = uss_sport_get_gallery_links( $post_id );
+	if ( $links['competition_id'] > 0 ) {
+		return '';
+	}
+
+	$match_ids = uss_sport_get_related_match_ids( $post_id );
+	if ( empty( $match_ids ) ) {
+		return '';
+	}
+
+	$is_en = uss_sport_is_english();
+	$bars  = '';
+
+	foreach ( $match_ids as $mid ) {
+		if ( 'uss_match' !== get_post_type( $mid ) || 'publish' !== get_post_status( $mid ) ) {
+			continue;
+		}
+
+		$home_id   = absint( get_post_meta( $mid, '_uss_home_team_id', true ) );
+		$away_id   = absint( get_post_meta( $mid, '_uss_away_team_id', true ) );
+		$home_name = $home_id ? get_the_title( $home_id ) : '';
+		$away_name = $away_id ? get_the_title( $away_id ) : '';
+		$home_logo = $home_id ? get_the_post_thumbnail( $home_id, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+		$away_logo = $away_id ? get_the_post_thumbnail( $away_id, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+		$h_score   = (string) get_post_meta( $mid, '_uss_home_score', true );
+		$a_score   = (string) get_post_meta( $mid, '_uss_away_score', true );
+		$status    = (string) get_post_meta( $mid, '_uss_status', true ) ?: 'scheduled';
+		$dt_raw    = (string) get_post_meta( $mid, '_uss_match_date', true ) ?: get_post_field( 'post_date', $mid );
+		$ts        = $dt_raw ? strtotime( $dt_raw ) : 0;
+		$date_str  = $ts ? date_i18n( 'd M Y', $ts ) : '';
+		$time_str  = $ts ? date_i18n( 'H:i', $ts ) : '';
+		$has_score = in_array( $status, array( 'played', 'forfeit' ), true ) && '' !== $h_score && '' !== $a_score;
+		$permalink = get_permalink( $mid );
+
+		$meta_lbl = $is_en ? 'Match' : 'Partita';
+		$cta_lbl  = $is_en ? 'View match report' : 'Vedi tabellino';
+
+		if ( $has_score ) {
+			$center_html = '<span class="uss-gmb-score">' . esc_html( $h_score . ' - ' . $a_score ) . '</span>';
+		} elseif ( 'cancelled' === $status ) {
+			$center_html = '<span class="uss-gmb-score is-time">—</span>';
+		} elseif ( '' !== $time_str && '00:00' !== $time_str ) {
+			$center_html = '<span class="uss-gmb-score is-time">' . esc_html( $time_str ) . '</span>';
+		} else {
+			$center_html = '<span class="uss-gmb-score is-time">vs</span>';
+		}
+
+		$bars .= '<div class="uss-gallery-match-bar">';
+		$bars .= '<span class="uss-gmb-meta">';
+		$bars .= '<i class="fa-solid fa-futbol" aria-hidden="true"></i>';
+		$bars .= '<span class="uss-gmb-label">' . esc_html( $meta_lbl ) . '</span>';
+		if ( '' !== $date_str ) {
+			$bars .= '<span class="uss-gmb-sep" aria-hidden="true">&middot;</span>';
+			$bars .= '<span class="uss-gmb-date">' . esc_html( $date_str ) . '</span>';
+		}
+		$bars .= '</span>';
+		$bars .= '<span class="uss-gmb-divider" aria-hidden="true"></span>';
+		$bars .= '<div class="uss-gmb-match">';
+		$bars .= '<span class="uss-gmb-team">' . $home_logo . '<strong>' . esc_html( $home_name ) . '</strong></span>';
+		$bars .= $center_html;
+		$bars .= '<span class="uss-gmb-team">' . $away_logo . '<strong>' . esc_html( $away_name ) . '</strong></span>';
+		$bars .= '</div>';
+		$bars .= '<span class="uss-gmb-divider" aria-hidden="true"></span>';
+		$bars .= '<a href="' . esc_url( $permalink ) . '" class="uss-gmb-cta">' . esc_html( $cta_lbl ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
+		$bars .= '</div>';
+	}
+
+	if ( '' === $bars ) {
+		return '';
+	}
+
+	$aria_lbl = $is_en ? 'Linked match' : 'Partita collegata';
+	return '<div class="uss-gallery-match-bar-wrap uss-related-match-wrap" role="region" aria-label="' . esc_attr( $aria_lbl ) . '">' . $bars . '</div>';
+}
+
+/**
+ * Renderizza il blocco dei contenuti collegati in fondo alle pagine Galleria (gallerie):
+ * - Competizione collegata (.uss-hub-tournament-card) e/o Articolo News collegato (.uss-hub-news-card).
+ * - La singola Partita collegata viene invece mostrata in cima tramite uss_sport_render_gallery_match_bar(),
+ *   evitando duplicazioni in fondo alla pagina.
+ *
+ * @param int $post_id ID galleria corrente.
+ * @return string
+ */
+function uss_sport_render_gallery_sport_hub( $post_id ) {
+	if ( ! $post_id || 'gallerie' !== get_post_type( $post_id ) ) {
+		return '';
+	}
+
+	$links      = uss_sport_get_gallery_links( $post_id );
+	$is_en      = uss_sport_is_english();
+	$cards_html = '';
+
+	if ( $links['competition_id'] > 0 ) {
+		$cards_html .= uss_sport_render_competition_card( $links['competition_id'], $is_en );
+	}
+
+	if ( $links['news_id'] > 0 ) {
+		$cards_html .= uss_sport_render_news_card( $links['news_id'], $is_en );
+	}
+
+	if ( '' === $cards_html ) {
+		return '';
+	}
+
+	$section_lbl = $is_en ? 'Related content' : 'Contenuti collegati';
+	$out         = '<section class="uss-article-hub uss-related-match-wrap uss-gallery-sport-hub" aria-label="' . esc_attr( $section_lbl ) . '">';
+	$out        .= '<div class="uss-gallery-hub-divider"><span>' . esc_html( $section_lbl ) . '</span></div>';
+	$out        .= '<div class="uss-article-hub-cards">' . $cards_html . '</div>';
+	$out        .= '</section>';
+
+	return $out;
+}
+
+/**
+ * Renderizza la card verticale "Partita collegata → Vedi tabellino" su articoli News.
  * Se un articolo News ha già una Competizione collegata nell'Hub, evita la ridondanza dei box partita.
  *
  * @param int $post_id ID della News o Galleria corrente.
@@ -1775,50 +2094,20 @@ function uss_sport_render_related_match_box( $post_id ) {
 		return '';
 	}
 
-	$is_en = uss_sport_is_english();
-	$out   = '<section class="uss-related-match-wrap" aria-label="' . esc_attr( $is_en ? 'Related match' : 'Partita collegata' ) . '">';
+	$is_en      = uss_sport_is_english();
+	$cards_html = '';
 
 	foreach ( $match_ids as $mid ) {
-		$home_id    = absint( get_post_meta( $mid, '_uss_home_team_id', true ) );
-		$away_id    = absint( get_post_meta( $mid, '_uss_away_team_id', true ) );
-		$home_name  = $home_id ? get_the_title( $home_id ) : '';
-		$away_name  = $away_id ? get_the_title( $away_id ) : '';
-		$home_logo  = $home_id ? get_the_post_thumbnail( $home_id, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) : '';
-		$away_logo  = $away_id ? get_the_post_thumbnail( $away_id, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) : '';
-		$h_score    = (string) get_post_meta( $mid, '_uss_home_score', true );
-		$a_score    = (string) get_post_meta( $mid, '_uss_away_score', true );
-		$status     = (string) get_post_meta( $mid, '_uss_status', true ) ?: 'scheduled';
-		$dt_raw     = (string) get_post_meta( $mid, '_uss_match_date', true ) ?: get_post_field( 'post_date', $mid );
-		$date_str   = $dt_raw ? date_i18n( 'd M Y', strtotime( $dt_raw ) ) : '';
-		$has_score  = in_array( $status, array( 'played', 'forfeit' ), true ) && '' !== $h_score && '' !== $a_score;
-		$permalink  = get_permalink( $mid );
-
-		$badge_lbl  = $is_en ? 'Related match' : 'Partita collegata';
-		$cta_lbl    = $is_en ? 'View match report' : 'Vedi tabellino';
-
-		$out .= '<div class="uss-related-match-card">';
-		$out .= '<div class="uss-related-match-meta">';
-		$out .= '<span class="uss-related-match-kicker"><i class="fa-solid fa-futbol" aria-hidden="true"></i> ' . esc_html( $badge_lbl ) . '</span>';
-		if ( '' !== $date_str ) {
-			$out .= '<span class="uss-related-match-date">' . esc_html( $date_str ) . '</span>';
-		}
-		$out .= '</div>';
-
-		$out .= '<div class="uss-related-match-main">';
-		$out .= '<div class="uss-related-match-teams">';
-		$out .= '<span class="uss-rm-team">' . $home_logo . '<strong>' . esc_html( $home_name ) . '</strong></span>';
-		if ( $has_score ) {
-			$out .= '<span class="uss-rm-score">' . esc_html( $h_score . ' - ' . $a_score ) . '</span>';
-		} else {
-			$out .= '<span class="uss-rm-score uss-rm-vs">vs</span>';
-		}
-		$out .= '<span class="uss-rm-team">' . $away_logo . '<strong>' . esc_html( $away_name ) . '</strong></span>';
-		$out .= '</div>';
-		$out .= '<a href="' . esc_url( $permalink ) . '" class="uss-related-match-cta">' . esc_html( $cta_lbl ) . ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>';
-		$out .= '</div>';
-		$out .= '</div>';
+		$cards_html .= uss_sport_render_linked_match_card( $mid, $is_en );
 	}
 
+	if ( '' === $cards_html ) {
+		return '';
+	}
+
+	$out  = '<section class="uss-article-hub uss-related-match-wrap" aria-label="' . esc_attr( $is_en ? 'Linked match' : 'Partita collegata' ) . '">';
+	$out .= '<div class="uss-article-hub-cards">' . $cards_html . '</div>';
 	$out .= '</section>';
+
 	return $out;
 }

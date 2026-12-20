@@ -656,7 +656,8 @@ ul.contact-list li { padding-left: 0 !important; display: grid; grid-template-co
 /* Blocchi Gutenberg: Loop Query Automatica (Design Editorial) */
 .wp-block-group { padding: 0px !important; }
 .wp-block-query { margin-top: 30px !important; }
-.wp-block-query .wp-block-post-template { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 40px !important; list-style: none !important; padding: 0 !important; margin: 0 !important; }
+.wp-block-query .wp-block-post-template { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 40px !important; list-style: none !important; padding: 0 !important; margin: 0 !important; }
+.wp-block-query .wp-block-post-template > li.wp-block-post { flex: 0 0 calc((100% - 80px) / 3) !important; max-width: calc((100% - 80px) / 3) !important; box-sizing: border-box !important; }
 .wp-block-post { position: relative !important; display: flex !important; flex-direction: column !important; cursor: pointer !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 0 !important; border: none !important; gap: 0 !important; }
 .wp-block-post-featured-image { margin: 0 0 15px 0 !important; overflow: hidden !important; aspect-ratio: 3/2 !important; width: 100% !important; border: none !important; }
 .wp-block-post-featured-image img, .wp-block-post-featured-image a img { width: 100% !important; height: 100% !important; object-fit: cover !important; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1) !important; display: block !important; }
@@ -673,7 +674,10 @@ ul.contact-list li { padding-left: 0 !important; display: grid; grid-template-co
 .entry-content .wp-block-post h2, .wp-block-post-title { border-left: none !important; padding-left: 0 !important; margin: 5px 0 10px 0 !important; }
 .wp-block-post:hover .wp-block-post-title a { text-decoration: underline !important; text-underline-offset: 4px !important; }
 /* Responsive Grid */
-@media (max-width: 992px) { .wp-block-query .wp-block-post-template { grid-template-columns: repeat(2, 1fr) !important; gap: 30px !important; } }
+@media (max-width: 992px) {
+    .wp-block-query .wp-block-post-template { gap: 30px !important; }
+    .wp-block-query .wp-block-post-template > li.wp-block-post { flex: 0 0 calc((100% - 30px) / 2) !important; max-width: calc((100% - 30px) / 2) !important; }
+}
 
 /* Blocchi Gutenberg: Gallerie Native, Effetto Pinterest e Video */
 .back-link-gallery { display: flex; justify-content: center; align-items: center; color: var(--primary-blue); font-weight: 900; text-transform: uppercase; font-size: 0.85rem; margin: 0 auto 30px; transition: all 0.3s ease; text-decoration: none; width: 100%; }
@@ -768,7 +772,8 @@ main.container.page-content:has(.wp-block-gallery:not(.galleria-slider)):not(:ha
     .wp-block-table th, .wp-block-table td { padding: 12px 8px !important; }
 }
 @media (max-width: 600px) {
-    .wp-block-query .wp-block-post-template { grid-template-columns: 1fr !important; gap: 40px !important; }
+    .wp-block-query .wp-block-post-template { gap: 40px !important; }
+    .wp-block-query .wp-block-post-template > li.wp-block-post { flex: 0 0 100% !important; max-width: 100% !important; }
     .wp-block-post-featured-image { aspect-ratio: 16/9 !important; }
     .wp-block-gallery:not(.galleria-slider) { column-count: 1 !important; }
 }

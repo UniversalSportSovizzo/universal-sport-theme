@@ -79,10 +79,31 @@
 
             <?php 
             else : 
-                // Per le Gallerie e altri CPT lascia il contenuto standard
-                the_content();
-                if ( 'gallerie' === get_post_type() && function_exists( 'uss_sport_render_related_match_box' ) ) {
-                    echo uss_sport_render_related_match_box( get_the_ID() );
+                // Per le Gallerie gestisce barra partita compatta sopra le foto e contenuti collegati in fondo
+                if ( 'gallerie' === get_post_type() ) {
+                    $gallery_content = apply_filters( 'the_content', get_the_content() );
+                    $match_bar_html  = function_exists( 'uss_sport_render_gallery_match_bar' )
+                        ? uss_sport_render_gallery_match_bar( get_the_ID() )
+                        : '';
+
+                    if ( '' !== $match_bar_html ) {
+                        $injected = preg_replace(
+                            '/(<figure\b[^>]*\bwp-block-gallery\b)/i',
+                            $match_bar_html . '$1',
+                            $gallery_content,
+                            1,
+                            $injected_count
+                        );
+                        echo ( $injected_count > 0 && is_string( $injected ) ) ? $injected : ( $match_bar_html . $gallery_content );
+                    } else {
+                        echo $gallery_content;
+                    }
+
+                    if ( function_exists( 'uss_sport_render_gallery_sport_hub' ) ) {
+                        echo uss_sport_render_gallery_sport_hub( get_the_ID() );
+                    }
+                } else {
+                    the_content();
                 }
             endif;
 
